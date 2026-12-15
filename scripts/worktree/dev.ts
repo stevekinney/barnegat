@@ -89,7 +89,7 @@ export interface DevelopmentWorld {
   bun: string;
 }
 
-class Refusal extends Error {}
+export class Refusal extends Error {}
 
 /** A record the supervisor wrote, or `undefined` for anything else. */
 export function parseRecord(text: string): InstanceRecord | undefined {
@@ -156,20 +156,29 @@ export function descendsFrom(
   return false;
 }
 
-function listensUnder(port: number, ancestor: number): boolean {
-  const listeners = spawnSync('lsof', ['-nP', `-iTCP:${port}`, '-sTCP:LISTEN', '-t'], {
-    encoding: 'utf8',
-  });
-  const pids = listeners.stdout
+/** `lsof` answers which process listens on a port; without it no server can be confirmed. */
+export function listenerPids(result: { error?: Error; stdout: string | null }): number[] {
+  if (result.error !== undefined || result.stdout === null) {
+    throw new Refusal(
+      `Could not run lsof (${result.error?.message ?? 'no output'}), which status and start need to confirm a server; install it, such as with apt-get install lsof. Stop works without it.`,
+    );
+  }
+  return result.stdout
     .split('\n')
     .filter((line) => /^\d+$/.test(line))
     .map(Number);
+}
+
+function listensUnder(port: number, ancestor: number): boolean {
+  const pids = listenerPids(
+    spawnSync('lsof', ['-nP', `-iTCP:${port}`, '-sTCP:LISTEN', '-t'], { encoding: 'utf8' }),
+  );
   if (pids.length === 0) return false;
   const table = spawnSync('ps', ['-ax', '-o', 'pid=,ppid='], {
     encoding: 'utf8',
   });
   const parents = new Map<number, number>();
-  for (const line of table.stdout.split('\n')) {
+  for (const line of (table.stdout ?? '').split('\n')) {
     const [child, parent] = line.trim().split(/\s+/).map(Number);
     if (child !== undefined && parent !== undefined) parents.set(child, parent);
   }
@@ -213,20 +222,31 @@ export function taskCommand(identity: CheckoutIdentity, bun: string): string {
 interface Observation {
   owned: PueueTask[];
   live: PueueTask[];
+  /** The recorded server once it answers; see `liveServer`. */
   server: InstanceRecord | undefined;
+  /**
+   * The record whenever the process that wrote it lives, answering or not, so a server that is
+   * still starting, or one started outside a task, is never read as stopped.
+   */
+  recorded?: InstanceRecord | undefined;
+}
+
+function recordedServer(world: DevelopmentWorld, identity: CheckoutIdentity) {
+  const record = world.readRecord(identity.recordPath);
+  return record !== undefined && world.isAlive(record.pid) ? record : undefined;
 }
 
 /** The recorded server when its supervisor lives, its own child listens, and it answers. */
-async function liveServer(world: DevelopmentWorld, identity: CheckoutIdentity) {
-  const record = world.readRecord(identity.recordPath);
-  if (record === undefined || !world.isAlive(record.pid)) return undefined;
+async function liveServer(record: InstanceRecord | undefined, world: DevelopmentWorld) {
+  if (record === undefined) return undefined;
   if (!world.listensUnder(Number(new URL(record.url).port), record.pid)) return undefined;
   return (await world.answers(record.url)) ? record : undefined;
 }
 
 /**
- * Read this checkout's tasks and server. With `pueueOptional`, an unreadable Pueue counts as no
- * task, so `stop` never needs the daemon when there is nothing to stop.
+ * Read this checkout's tasks and server. With `pueueOptional`, used by `stop`, an unreadable Pueue
+ * counts as no task, so `stop` never needs the daemon when there is nothing to stop, and the server
+ * is known by its record alone, so `stop` needs neither the server nor `lsof`.
  */
 async function observe(
   world: DevelopmentWorld,
@@ -241,17 +261,19 @@ async function observe(
     tasks = [];
   }
   const owned = ownedTasks(tasks, identity.taskLabel, identity.root);
+  const recorded = recordedServer(world, identity);
   return {
     owned,
     live: owned.filter((task) => isLive(task.state)),
-    server: await liveServer(world, identity),
+    server: pueueOptional ? undefined : await liveServer(recorded, world),
+    recorded,
   };
 }
 
 export function stateOf(
   observation: Observation,
 ): Omit<DevelopmentStatus, 'checkoutPath' | 'observedAt'> {
-  const { live, owned, server } = observation;
+  const { live, owned, server, recorded } = observation;
   if (live.length > 1) {
     return {
       state: 'unavailable',
@@ -286,6 +308,14 @@ export function stateOf(
       url: server.url,
       namedUrl: server.namedUrl,
       reason: `process ${server.pid} serves this checkout and no task of this checkout runs it`,
+    };
+  }
+  if (recorded !== undefined) {
+    return {
+      state: 'external',
+      url: recorded.url,
+      namedUrl: recorded.namedUrl,
+      reason: `process ${recorded.pid} is recorded as this checkout's server, has not answered yet, and no task of this checkout runs it`,
     };
   }
   const last = owned.at(-1);
@@ -418,9 +448,9 @@ export async function developmentStop(
     }
     const task = observation.live[0];
     if (task === undefined) {
-      if (observation.server !== undefined) {
+      if (observation.recorded !== undefined) {
         throw new Refusal(
-          `A server this checkout's task did not start answers at ${observation.server.url} (process ${observation.server.pid}); stop it where it was started.`,
+          `A server this checkout's task did not start is recorded at ${observation.recorded.url} (process ${observation.recorded.pid}); stop it where it was started.`,
         );
       }
       if (observation.owned.length > 0) removeFinished(world, observation.owned);
@@ -440,15 +470,19 @@ export async function developmentStop(
       world.pueue.kill(task.id);
       await waitForEnd(world, identity, task.id);
     }
-    const after = await observe(world, identity);
+    const after = await observe(world, identity, true);
     removeFinished(world, after.owned);
     if (after.live.length > 0) throw new Refusal(`Task ${task.id} is still live after kill.`);
-    if (after.server !== undefined) {
+    if (after.recorded !== undefined) {
       throw new Refusal(
-        `Task ${task.id} ended but a server still answers at ${after.server.url} (process ${after.server.pid}).`,
+        `Task ${task.id} ended but process ${after.recorded.pid} is still recorded as this checkout's server at ${after.recorded.url}.`,
       );
     }
-    return developmentStatus(world, identity);
+    return {
+      checkoutPath: identity.root,
+      state: 'stopped',
+      observedAt: new Date(world.now()).toISOString(),
+    };
   });
 }
 

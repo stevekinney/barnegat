@@ -8,7 +8,7 @@ Each checkout of Barnegat, the main one or any worktree, runs its own developmen
 
 ## One-time setup on each machine
 
-Install Worktrunk and Pueue, start Pueue's daemon with `pueued -d`, and run `bun install --frozen-lockfile`.
+Install Worktrunk and Pueue, start Pueue's daemon with `pueued -d`, and run `bun install --frozen-lockfile`. `status` and `start` also need `lsof`, which macOS ships and many Linux images don't (`apt-get install lsof`); without it they say so and exit 1, and `stop` still works.
 
 Run `bunx portless trust` once, so the browser trusts Portless's local certificate. It asks for your password. Until then, the named address works only with certificate errors ignored, as in `curl -k`.
 
@@ -37,7 +37,7 @@ Every command takes `--json`. `status` reports one of these states:
 | `external`    | A server started by hand serves this checkout, and no task runs it           |
 | `unavailable` | Pueue can't be read, or several live tasks claim this checkout               |
 
-`stop` ends only what this checkout's own task started. With nothing to stop, it doesn't need the Pueue daemon. It refuses to end a server someone started by hand, and names that server instead.
+`stop` ends only what this checkout's own task started. With nothing to stop, it doesn't need the Pueue daemon. It refuses to end a server someone started by hand, and names that server instead. It knows such a server by its record from the moment the server starts, before it answers.
 
 To run the server in the foreground without Pueue or Portless, use `bun run --filter @barnegat/application development` from the root. It serves `http://127.0.0.1:8787` and records itself as the supervisor does, so `status` reports it as `external` and `stop`, and with it `wt remove`, refuse while it runs. Stop it with Ctrl-C. It refuses to start while another server of this checkout runs.
 
