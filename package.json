@@ -1,0 +1,29 @@
+{
+  "name": "barnegat",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "packageManager": "bun@1.4.4",
+  "workspaces": [
+    "applications/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun scripts/worktree/dev.ts start --wait",
+    "build": "bun run --filter @barnegat/application build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "oxlint --deny-warnings --type-aware --tsconfig ./tsconfig.json",
+    "typecheck": "tsc --noEmit --project tsconfig.json && bun run --filter '*' typecheck",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.4",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "portless": "0.19.0",
+    "prettier": "3.10.3",
+    "prettier-plugin-svelte": "4.2.0",
+    "typescript": "6.0.3"
+  }
+}

@@ -1,0 +1,8 @@
+[install]
+# Write exact versions, never ^ or ~.
+exact = true
+
+[test]
+# Only the workspace's own tests; Velveteen's build output and dependencies hold none of ours.
+root = "."
+pathIgnorePatterns = ["**/node_modules/**", "**/.velveteen/**", "**/.wrangler/**", "**/dist/**"]
