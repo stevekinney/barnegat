@@ -10,9 +10,23 @@ import {
 import { launchCommand } from './supervisor.ts';
 
 describe('branchSlug', () => {
-  it('keeps a branch that is already a DNS label, turning slashes into dashes', () => {
+  it('keeps a branch that is already a DNS label', () => {
     expect(branchSlug('main')).toBe('main');
-    expect(branchSlug('steve/development-stack')).toBe('steve-development-stack');
+    expect(branchSlug('fix-the-thing')).toBe('fix-the-thing');
+  });
+
+  it('adds a hash to a branch whose slashes or capitals it changed', () => {
+    expect(branchSlug('steve/development-stack')).toMatch(/^steve-development-stack-[0-9a-f]{6}$/);
+    expect(branchSlug('Main')).toMatch(/^main-[0-9a-f]{6}$/);
+  });
+
+  it('never gives two branches one address, whatever they normalize to', () => {
+    const pairs = [
+      ['feature/foo', 'feature-foo'],
+      ['Feature', 'feature'],
+      ['a--b', 'a-b'],
+    ] as const;
+    for (const [first, second] of pairs) expect(branchSlug(first)).not.toBe(branchSlug(second));
   });
 
   it('adds a hash when it had to drop characters, so two branches never share an address', () => {
@@ -34,8 +48,9 @@ describe('branchSlug', () => {
 describe('identityFor', () => {
   it('names the address from the branch and the port and label from the path', () => {
     const identity = identityFor('/work/barnegat', 'steve/development-stack');
-    expect(identity.hostname).toBe('steve-development-stack.barnegat.localhost');
-    expect(identity.portlessName).toBe('steve-development-stack.barnegat');
+    const slug = branchSlug('steve/development-stack');
+    expect(identity.hostname).toBe(`${slug}.barnegat.localhost`);
+    expect(identity.portlessName).toBe(`${slug}.barnegat`);
     expect(identity.port).toBe(portForPath('/work/barnegat'));
     expect(identity.taskLabel).toBe(taskLabelFor('/work/barnegat'));
     expect(identity.taskLabel).toMatch(/^barnegat-dev-[0-9a-f]{8}$/);

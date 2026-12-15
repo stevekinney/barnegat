@@ -32,7 +32,7 @@ Board A3 plans three packages: `packages/protocol/` (the operation catalog), `pa
 
 - Create a worktree with `wt switch --create <branch> --base origin/main`. Worktrunk's `pre-start` hook installs it.
 - An agent-created worktree runs `bun install --frozen-lockfile` before anything else.
-- Start this checkout's server with `bun run dev`, which waits until it answers and prints its address, such as `https://<branch>.barnegat.localhost`. `bun scripts/worktree/dev.ts status`, `logs` and `stop` do the rest, and each takes `--json`.
+- Start this checkout's server with `bun run dev`, which waits until it answers and prints its address, named for the branch, such as `https://main.barnegat.localhost`. `bun scripts/worktree/dev.ts status`, `logs` and `stop` do the rest, and each takes `--json`.
 - Never stop a server by process name or port. Use `bun scripts/worktree/dev.ts stop`, which ends only what this checkout started.
 
 The mechanics, and the one-time setup each machine needs, are in `documentation/development-environment.md`.

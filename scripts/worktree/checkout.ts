@@ -73,17 +73,18 @@ export function portForPath(path: string): number {
 
 /**
  * The branch as one DNS label: lowercase, each run of characters outside `a-z` and `0-9` becomes a
- * single `-`, and the ends are trimmed. A slug that had to drop anything besides `/` and `-`, that
- * is empty, or that is longer than a label allows ends in `-` and a short hash of the branch name,
- * so two branches never share an address.
+ * single `-`, and the ends are trimmed. Only a branch that is already exactly that label keeps it
+ * as is. Any other branch, one with a slash, a capital or a doubled dash included, ends in `-` and a
+ * short hash of its name, because the rewrite can turn two branch names into one label.
  */
 export function branchSlug(branch: string): string {
-  const lowered = branch.toLowerCase();
-  const slug = lowered.replaceAll(/[^a-z0-9]+/g, '-').replaceAll(/^-+|-+$/g, '');
+  const slug = branch
+    .toLowerCase()
+    .replaceAll(/[^a-z0-9]+/g, '-')
+    .replaceAll(/^-+|-+$/g, '');
   const hash = sha256(branch).slice(0, SLUG_HASH_LENGTH);
   if (slug === '') return `checkout-${hash}`;
-  const lossy = /[^a-z0-9/-]/.test(lowered);
-  if (!lossy && slug.length <= MAXIMUM_LABEL_LENGTH) return slug;
+  if (slug === branch && slug.length <= MAXIMUM_LABEL_LENGTH) return slug;
   const suffix = `-${hash}`;
   return `${slug.slice(0, MAXIMUM_LABEL_LENGTH - suffix.length).replace(/-+$/, '')}${suffix}`;
 }

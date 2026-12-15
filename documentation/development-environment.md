@@ -45,7 +45,7 @@ To run the server in the foreground without Pueue or Portless, use `bun run --fi
 
 `scripts/worktree/checkout.ts` derives everything from the checkout:
 
-- **The address** comes from the branch: `steve/development-stack` serves at `https://steve-development-stack.barnegat.localhost`. A branch that had to lose characters to become a DNS label gets a short hash, so two branches never share an address.
+- **The address** comes from the branch. A branch that is already a DNS label keeps its name: `main` serves at `https://main.barnegat.localhost`. Any other branch, such as `steve/development-stack`, becomes a label with a short hash of its name added (`steve-development-stack-<hash>`), because the rewrite could otherwise give `feature/foo` and `feature-foo` one address. `bun run dev` prints the address.
 - **The port** comes from a hash of the checkout's canonical path, between 6100 and 6799. The server binds it strictly: when something else holds it, the task fails rather than taking another port.
 - **The Pueue label** is `barnegat-dev-` and eight hex characters from the same path. A task is this checkout's only when its label and its working directory both match.
 
@@ -77,4 +77,4 @@ bun scripts/worktree/dev.ts stop && wt remove --no-hooks
 ## Known limits
 
 - Velveteen 0.5.0 doesn't forward WebSocket upgrades from its front server to the Worker, so Backchannel's live feed can't be exercised through the development server yet.
-- When the derived port is taken, Velveteen 0.5.0 leaves its Wrangler process running after the task fails (COR-3145). Find it with `ps -ax -o pid,ppid,command | grep wrangler` and end it by its process group.
+- When the derived port is taken, Velveteen 0.5.0 leaves its Wrangler process running after the task fails (COR-3145). Nothing here can tell which leftover Wrangler belongs to which checkout, so don't end one by name or port: report it, and the fix lands with the Velveteen release that closes COR-3145.
