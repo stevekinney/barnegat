@@ -27,6 +27,7 @@ Board A3 plans three packages: `packages/protocol/` (the operation catalog), `pa
 - Tests use `bun test`. Code that needs a real Worker runtime uses `@lostgradient/workerd-testing`.
 - Settings come from `@lostgradient/environmentalist` through `applications/barnegat/src/environment-configuration.ts`, never from `process.env` or a binding read directly.
 - Use a Cinder component before writing a bespoke one, and compose a bespoke one from Cinder.
+- Interface work, design canvas boards included, follows `ui.rules.md`. Read Loupe's `ui-rules` cards before drawing or building a screen, and run `ui-verify` on what you drew or built before you publish it or call it done.
 
 ## Worktrees and the development server
 
