@@ -4,33 +4,12 @@
 //
 // Usage: bun scripts/worktree/foreground.ts [--port <number>]   (default 8787)
 import { spawn } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { resolveCheckout, type CheckoutIdentity } from './checkout.ts';
-import { parseRecord } from './dev.ts';
-import { removeOwnRecord, type InstanceRecord } from './supervisor.ts';
+import { claimRecord, removeOwnRecord } from './supervisor.ts';
 
 export const FOREGROUND_PORT = 8787;
-
-function processAlive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return error instanceof Error && 'code' in error && error.code === 'EPERM';
-  }
-}
-
-/** The record of a server that still runs for this checkout, whoever started it. */
-function runningRecord(path: string): InstanceRecord | undefined {
-  try {
-    const record = parseRecord(readFileSync(path, 'utf8'));
-    return record !== undefined && processAlive(record.pid) ? record : undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 /**
  * Run `command` as this checkout's server, recorded under this process's id, and resolve with its
@@ -43,19 +22,16 @@ export async function runForeground(options: {
   cwd: string;
 }): Promise<number> {
   const { identity, command, port, cwd } = options;
-  const running = runningRecord(identity.recordPath);
-  if (running !== undefined) {
-    process.stderr.write(
-      `Process ${running.pid} already serves this checkout at ${running.url}. Stop it first.\n`,
-    );
-    return 1;
-  }
   const [program, ...rest] = command;
   if (program === undefined) return 1;
   const url = `http://127.0.0.1:${port}`;
-  const record: InstanceRecord = { pid: process.pid, url, namedUrl: url };
-  mkdirSync(dirname(identity.recordPath), { recursive: true });
-  writeFileSync(identity.recordPath, `${JSON.stringify(record)}\n`);
+  const holder = claimRecord(identity.recordPath, { pid: process.pid, url, namedUrl: url });
+  if (holder !== undefined) {
+    process.stderr.write(
+      `Process ${holder.pid} already serves this checkout at ${holder.url}. Stop it first.\n`,
+    );
+    return 1;
+  }
   const server = spawn(program, rest, { cwd, stdio: 'inherit' });
   const forward = (signal: NodeJS.Signals) => () => server.kill(signal);
   const onInterrupt = forward('SIGINT');
