@@ -59,7 +59,7 @@ export function recordFor(identity: CheckoutIdentity, pid: number): InstanceReco
   };
 }
 
-function removeOwnRecord(path: string, pid: number): void {
+export function removeOwnRecord(path: string, pid: number): void {
   try {
     const record: unknown = JSON.parse(readFileSync(path, 'utf8'));
     if (typeof record === 'object' && record !== null && 'pid' in record && record.pid === pid) {

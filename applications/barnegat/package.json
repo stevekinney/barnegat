@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "development": "bun scripts/develop.ts",
+    "development": "bun ../../scripts/worktree/foreground.ts",
     "sync": "bun scripts/sync.ts",
     "build": "bun scripts/build.ts",
     "typecheck": "bun scripts/sync.ts && tsc --noEmit --project tsconfig.json && svelte-check --workspace src --tsconfig ../tsconfig.json --fail-on-warnings"
