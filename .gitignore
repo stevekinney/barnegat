@@ -1,0 +1,21 @@
+node_modules/
+dist/
+
+# Velveteen's generated route types and builds.
+.velveteen/
+
+# Wrangler's local state (Durable Objects, D1, R2) for this checkout.
+.wrangler/
+
+# Local secrets for `velveteen dev`. Copy `.dev.vars.example` to start one.
+.dev.vars
+
+# The worktree scripts' lock and the dev server's record. Git must ignore them, or `wt remove` refuses.
+tmp/
+
+.DS_Store
+*.log
+
+# Local agent settings.
+.claude/settings.local.json
+CLAUDE.local.md

@@ -1,0 +1,13 @@
+# Worktrunk project hooks for Barnegat. Approve them once per machine, from a checkout that has this
+# file, with `wt config approvals add`; Worktrunk refuses unapproved hooks when it has no terminal
+# to ask on. Automation runs `wt` with `--no-hooks` and calls the same scripts itself. See
+# documentation/development-environment.md.
+
+# Blocking: the checkout is installed when `wt switch --create` returns. It starts no server.
+[pre-start]
+bootstrap = "bun scripts/worktree/bootstrap.ts"
+
+# Stop this checkout's development server, if its Pueue task runs one, before the folder goes away.
+# A server started by hand refuses the removal instead of being ended.
+[pre-remove]
+stop-dev-server = "bun scripts/worktree/dev.ts stop"

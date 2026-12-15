@@ -1,0 +1,15 @@
+{
+  "extraKnownMarketplaces": {
+    "stevekinney": {
+      "source": {
+        "source": "github",
+        "repo": "stevekinney/agent-plugins",
+        "ref": "main"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "peanut-gallery@stevekinney": true,
+    "loupe@stevekinney": true
+  }
+}

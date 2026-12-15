@@ -1,0 +1,20 @@
+// The one Worker that serves Barnegat. `velveteen dev` reads this file and supplies the generated
+// `./velveteen-manifest.js` and `./velveteen-registry.js` that `worker.ts` imports.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "barnegat",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  // Velveteen keeps request context in AsyncLocalStorage.
+  "compatibility_flags": ["nodejs_compat"],
+  // Velveteen supplies the asset directory; the binding is all the Worker names.
+  "assets": { "binding": "ASSETS" },
+  // Production starts at barnegat.lostgradient.workers.dev until a domain is registered.
+  "workers_dev": true,
+  "vars": { "ENVIRONMENT": "development" },
+  "env": {
+    "production": {
+      "vars": { "ENVIRONMENT": "production" },
+    },
+  },
+}
