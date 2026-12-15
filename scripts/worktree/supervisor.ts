@@ -59,63 +59,7 @@ export function recordFor(identity: CheckoutIdentity, pid: number): InstanceReco
   };
 }
 
-export function processAlive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return error instanceof Error && 'code' in error && error.code === 'EPERM';
-  }
-}
-
-function errorCode(error: unknown): unknown {
-  return error instanceof Error && 'code' in error ? error.code : undefined;
-}
-
-/**
- * Register `record` as this checkout's one server, created exclusively so two launches can't both
- * succeed. Returns the record that already holds the registration when its process lives, and
- * `undefined` once `record` is written. A record whose process has exited, or that can't be read,
- * is taken over.
- */
-export function claimRecord(
-  path: string,
-  record: InstanceRecord,
-  isAlive: (pid: number) => boolean = processAlive,
-): InstanceRecord | undefined {
-  mkdirSync(dirname(path), { recursive: true });
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    try {
-      writeFileSync(path, `${JSON.stringify(record)}\n`, { flag: 'wx' });
-      return undefined;
-    } catch (error) {
-      if (errorCode(error) !== 'EEXIST') throw error;
-    }
-    let holder: unknown;
-    try {
-      holder = JSON.parse(readFileSync(path, 'utf8'));
-    } catch {
-      holder = undefined;
-    }
-    if (
-      typeof holder === 'object' &&
-      holder !== null &&
-      'pid' in holder &&
-      typeof holder.pid === 'number' &&
-      'url' in holder &&
-      typeof holder.url === 'string' &&
-      'namedUrl' in holder &&
-      typeof holder.namedUrl === 'string' &&
-      isAlive(holder.pid)
-    ) {
-      return { pid: holder.pid, url: holder.url, namedUrl: holder.namedUrl };
-    }
-    rmSync(path, { force: true });
-  }
-  throw new Error(`Could not register a server at ${path}: it keeps changing.`);
-}
-
-export function removeOwnRecord(path: string, pid: number): void {
+function removeOwnRecord(path: string, pid: number): void {
   try {
     const record: unknown = JSON.parse(readFileSync(path, 'utf8'));
     if (typeof record === 'object' && record !== null && 'pid' in record && record.pid === pid) {
@@ -134,20 +78,14 @@ if (import.meta.main) {
   }
   const [program, ...rest] = launchCommand(identity, process.execPath);
   if (program === undefined) process.exit(1);
-  // Register before starting anything, so a foreground server and this one never both run.
-  const holder = claimRecord(identity.recordPath, recordFor(identity, process.pid));
-  if (holder !== undefined) {
-    process.stderr.write(
-      `Process ${holder.pid} already serves this checkout at ${holder.url}. Stop it first.\n`,
-    );
-    process.exit(1);
-  }
   // Its own process group, so one signal reaches Portless, which passes it to the server it runs.
   const server = spawn(program, rest, {
     cwd: join(identity.root, 'applications', 'barnegat'),
     detached: true,
     stdio: 'inherit',
   });
+  mkdirSync(dirname(identity.recordPath), { recursive: true });
+  writeFileSync(identity.recordPath, `${JSON.stringify(recordFor(identity, process.pid))}\n`);
   let stopping = false;
   const signalGroup = (signal: NodeJS.Signals) => {
     if (server.pid === undefined) return;

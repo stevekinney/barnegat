@@ -39,7 +39,7 @@ Every command takes `--json`. `status` reports one of these states:
 
 `stop` ends only what this checkout's own task started. With nothing to stop, it doesn't need the Pueue daemon. It refuses to end a server someone started by hand, and names that server instead. It knows such a server by its record from the moment the server starts, before it answers.
 
-To run the server in the foreground without Pueue or Portless, use `bun run --filter @barnegat/application development` from the root. It serves `http://127.0.0.1:8787` and records itself as the supervisor does, so `status` reports it as `external` and `stop`, and with it `wt remove`, refuse while it runs. Stop it with Ctrl-C. It refuses to start while another server of this checkout runs.
+`bun run dev` is the only way to start a checkout's server: the supervisor that Pueue runs is the one process that writes the checkout's record, so `status`, `stop` and `wt remove` always see the server. Watch it with `bun scripts/worktree/dev.ts logs`.
 
 ## How a checkout is named
 
