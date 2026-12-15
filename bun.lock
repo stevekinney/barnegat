@@ -18,7 +18,7 @@
       "name": "@barnegat/application",
       "dependencies": {
         "@lostgradient/cinder": "0.33.0",
-        "@lostgradient/environmentalist": "0.2.0",
+        "@lostgradient/environmentalist": "0.2.1",
         "@lostgradient/velveteen": "0.5.0",
         "svelte": "5.61.1",
         "zod": "4.6.7",
@@ -213,7 +213,7 @@
 
     "@lostgradient/cinder": ["@lostgradient/cinder@0.33.0", "", { "dependencies": { "@codemirror/autocomplete": "6.20.3", "@codemirror/commands": "6.11.1", "@codemirror/lang-json": "6.0.2", "@codemirror/language": "6.13.1", "@codemirror/lint": "6.9.7", "@codemirror/state": "6.7.6", "@codemirror/view": "6.43.14", "@floating-ui/dom": "1.7.6", "@lezer/highlight": "1.2.3", "@lostgradient/markdown": "0.8.0", "@lucide/svelte": "^1.56.0", "@shikijs/engine-oniguruma": "^3.21.0", "@shikijs/langs": "^3.21.0", "@shikijs/themes": "^3.21.0", "@shikijs/types": "^3.21.0", "@tanstack/virtual-core": "^3.17.1", "ajv-formats": "^3.0.1", "culori": "^4.0.2", "esm-env": "^1.2.0", "json-schema-library": "11.6.2", "libphonenumber-js": "^1.13.3", "postcss-value-parser": "^4.2.0", "qrcode": "^1.5.4", "shiki": "^3.21.0", "zod": "^4.6.6" }, "peerDependencies": { "svelte": "^5.57.1" } }, "sha512-tQEdRv8aW2qtPkV11vF88G5hohZlc04y5zSsJ3pMXsPIueaCvwF1veZPArlOwut+94ZzOzV56tM1KvYLYAx3RA=="],
 
-    "@lostgradient/environmentalist": ["@lostgradient/environmentalist@0.2.0", "", { "dependencies": { "change-case": "^5.4.4", "dotenv": "^17.2.0", "jiti": "^2.4.2", "toml": "^5.0.0", "yaml": "^2.8.0" }, "optionalDependencies": { "ts-morph": "^28.0.0" }, "peerDependencies": { "react": ">=18", "svelte": ">=5", "zod": "^4" }, "optionalPeers": ["react", "svelte"], "bin": { "environmentalist": "dist/cli.js" } }, "sha512-sDkw0oO3i/fhtr8ddM8pAIdcl33rns1Cr/vuVxRQxyDXTYXpwuZQP8afQo2Y9Kr4yPcwB5TovnQbhjEmwtb7TQ=="],
+    "@lostgradient/environmentalist": ["@lostgradient/environmentalist@0.2.1", "", { "dependencies": { "change-case": "^5.4.4", "dotenv": "^17.2.0", "jiti": "^2.4.2", "toml": "^5.0.0", "yaml": "^2.8.0" }, "optionalDependencies": { "ts-morph": "^28.0.0" }, "peerDependencies": { "react": ">=18", "svelte": ">=5", "zod": "^4" }, "optionalPeers": ["react", "svelte"], "bin": { "environmentalist": "dist/cli.js" } }, "sha512-dgImGmE1W0lT3R9RYOjPBeVZIGzND9bZvH6KvtsMVsbKzsHF1m5N7QmzpViYfwhVbPwCW33taPfiaabkKXEswA=="],
 
     "@lostgradient/markdown": ["@lostgradient/markdown@0.8.0", "", { "dependencies": { "@shikijs/engine-oniguruma": "^3.21.0", "@shikijs/langs": "^3.21.0", "@shikijs/types": "^3.21.0", "@types/mdast": "^4.0.4", "@types/unist": "^3.0.0", "comlink": "^4.4.2", "diff-match-patch": "^1.0.5", "hast-util-sanitize": "^5.0.0", "js-yaml": "^4.1.0", "rehype-katex": "^7.0.1", "rehype-sanitize": "^6.0.0", "rehype-stringify": "^10.0.1", "remark-gfm": "^4.0.1", "remark-math": "^6.0.0", "remark-parse": "^11.0.0", "remark-rehype": "^11.1.2", "remark-stringify": "^11.0.0", "shiki": "^3.21.0", "unified": "^11.0.5", "unist-util-visit": "^5.0.0" } }, "sha512-D94EdWEKOpU+1wrAZ5kMdTOHdhBFZdDzBXFtVeKVTbccNsxpzU8aYQ1is2uRAmePr9BmVTAjkdt/mhOl+xj7Vw=="],
 

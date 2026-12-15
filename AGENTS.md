@@ -5,7 +5,7 @@ A personal Getting Things Done application on Cloudflare Workers: Svelte 5 on Ve
 ## Tracking
 
 - Linear team `BAR` (Barnegat), a sub-team of `ENG`. File Barnegat work there, never in `ENG`.
-- GitHub repository `stevekinney/barnegat`. Pull requests go straight into `main`, and only the owner merges (D13).
+- GitHub repository `stevekinney/barnegat`. Pull requests go straight into `main`. An agent may merge its own pull request once its checks pass and its review threads are resolved; the owner said so on 2026-12-15, overriding the canvas's D13 line that only the owner merges.
 - A defect in a `@lostgradient/*` package is filed upstream: Velveteen, Cinder and Backchannel in `COR`, and environmentalist on its own GitHub repository. Link it to the Barnegat issue it blocks with a native `blocked by` relation, and don't patch around it here.
 
 ## Layout
