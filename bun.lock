@@ -19,7 +19,7 @@
       "dependencies": {
         "@lostgradient/cinder": "0.33.0",
         "@lostgradient/environmentalist": "0.2.1",
-        "@lostgradient/velveteen": "0.5.0",
+        "@lostgradient/velveteen": "0.6.0",
         "svelte": "5.61.1",
         "zod": "4.6.7",
       },
@@ -217,7 +217,7 @@
 
     "@lostgradient/markdown": ["@lostgradient/markdown@0.8.0", "", { "dependencies": { "@shikijs/engine-oniguruma": "^3.21.0", "@shikijs/langs": "^3.21.0", "@shikijs/types": "^3.21.0", "@types/mdast": "^4.0.4", "@types/unist": "^3.0.0", "comlink": "^4.4.2", "diff-match-patch": "^1.0.5", "hast-util-sanitize": "^5.0.0", "js-yaml": "^4.1.0", "rehype-katex": "^7.0.1", "rehype-sanitize": "^6.0.0", "rehype-stringify": "^10.0.1", "remark-gfm": "^4.0.1", "remark-math": "^6.0.0", "remark-parse": "^11.0.0", "remark-rehype": "^11.1.2", "remark-stringify": "^11.0.0", "shiki": "^3.21.0", "unified": "^11.0.5", "unist-util-visit": "^5.0.0" } }, "sha512-D94EdWEKOpU+1wrAZ5kMdTOHdhBFZdDzBXFtVeKVTbccNsxpzU8aYQ1is2uRAmePr9BmVTAjkdt/mhOl+xj7Vw=="],
 
-    "@lostgradient/velveteen": ["@lostgradient/velveteen@0.5.0", "", { "dependencies": { "@jridgewell/remapping": "2.3.5", "devalue": "5.9.4", "typescript": "6.0.3" }, "peerDependencies": { "svelte": "^5.57.1", "wrangler": "^4.169.1" }, "optionalPeers": ["wrangler"], "bin": { "velveteen": "src/development/cli.ts" } }, "sha512-F3Lz5h0PMxGhAb9F0FfzuhX6OJdyL5KZvPECxRxMM9u1HzGVt88pGW1N5APFBosI+EpLrd/HdJXYvI2bQx+8ng=="],
+    "@lostgradient/velveteen": ["@lostgradient/velveteen@0.6.0", "", { "dependencies": { "@jridgewell/remapping": "2.3.5", "devalue": "5.9.4", "typescript": "6.0.3" }, "peerDependencies": { "svelte": "^5.57.1", "wrangler": "^4.169.1" }, "optionalPeers": ["wrangler"], "bin": { "velveteen": "src/development/cli.ts" } }, "sha512-uo9MpBRKVegU7JC8eTVpcGX3x5MO3cpwDeQzz/8o48xN7glqEFSDOxagp9A3fA4ZNsT7/pT2Bhz3DXP/RzBH7Q=="],
 
     "@lucide/svelte": ["@lucide/svelte@1.92.0", "", { "peerDependencies": { "svelte": "^5" } }, "sha512-dcz3GF3CRZ16nEGV4wp8XwZNvoJLr8ccqKu3+XSn2DlYbWU6AL7C1CfCGfz9txtKX/REC9D+M5fBby5piY/Big=="],
 
