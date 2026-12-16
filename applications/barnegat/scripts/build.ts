@@ -16,9 +16,9 @@ const generation = await buildProduction({
   routesDirectory: join(project, 'src/routes'),
   outputDirectory: join(project, '.velveteen/production'),
   mode: 'production',
-  // Server code runs in workerd. Velveteen resolves it with the `bun` condition, so name the
-  // Workers conditions too; a package that lists them first then resolves to its Workers build.
-  serverConditions: ['workerd', 'worker'],
+  // Server code runs in workerd, so build it for Workers: packages resolve to their Workers build
+  // through the `workerd` and `worker` export conditions.
+  runtime: 'workers',
 });
 
 // The generated registry imports server files by relative path, so the entry is bundled from

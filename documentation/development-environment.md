@@ -53,9 +53,9 @@ Every command takes `--json`. `status` reports one of these states:
 
 `bun run dev` runs `scripts/worktree/dev.ts start --wait`. That adds one task to the `barnegat-dev` Pueue group, which allows unlimited parallel tasks. The task is `exec <bun> scripts/worktree/supervisor.ts`, so the task's process is the supervisor itself. A package manager or `sh -c` in between would swallow the stop signal.
 
-The supervisor starts `portless <name> --app-port <port>` around `applications/barnegat/scripts/develop.ts`, which runs Velveteen's development server on that port. It records itself in `tmp/worktree-dev/instance.json`, forwards SIGTERM to the server, and removes the record when the server exits. `dev.ts` counts a server as this checkout's only when the record's supervisor is alive, the process listening on the port descends from it, and the port answers.
+The supervisor starts `portless <name> --app-port <port>` around `velveteen dev --port <port> --ip 127.0.0.1`, Velveteen's development server, run from `applications/barnegat`. It records itself in `tmp/worktree-dev/instance.json`, forwards SIGTERM to the server, and removes the record when the server exits. `dev.ts` counts a server as this checkout's only when the record's supervisor is alive, the process listening on the port descends from it, and the port answers.
 
-`develop.ts` exists because `velveteen dev` can't set the server graph's export conditions, which Barnegat needs; see COR-3144. Velveteen picks its own ports for Wrangler and the inspector. Only the front port is derived.
+Since Velveteen 0.6.0, `velveteen dev` builds server code for Workers, so packages resolve to their Workers builds without a wrapper (COR-3144). Velveteen picks its own ports for Wrangler and the inspector. Only the front port is derived.
 
 `pueue add` records the adding shell's environment in Pueue's state file. `dev.ts` unsets credential-named variables (keys, tokens, secrets, passwords) before adding the task. Don't print raw `pueue status --json`, which includes every task's environment.
 
@@ -76,5 +76,4 @@ bun scripts/worktree/dev.ts stop && wt remove --no-hooks
 
 ## Known limits
 
-- Velveteen 0.5.0 doesn't forward WebSocket upgrades from its front server to the Worker, so Backchannel's live feed can't be exercised through the development server yet.
-- When the derived port is taken, Velveteen 0.5.0 leaves its Wrangler process running after the task fails (COR-3145). Nothing here can tell which leftover Wrangler belongs to which checkout, so don't end one by name or port: report it, and the fix lands with the Velveteen release that closes COR-3145.
+- Velveteen 0.6.0 doesn't forward WebSocket upgrades from its front server to the Worker, so Backchannel's live feed can't be exercised through the development server yet.

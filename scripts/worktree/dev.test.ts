@@ -46,7 +46,7 @@ describe('parseRecord', () => {
 });
 
 describe('descendsFrom', () => {
-  // 40 supervisor -> 41 portless -> 42 develop.ts; 50 is a stranger under launchd.
+  // 40 supervisor -> 41 portless -> 42 velveteen dev; 50 is a stranger under launchd.
   const parents = new Map([
     [41, 40],
     [42, 41],
