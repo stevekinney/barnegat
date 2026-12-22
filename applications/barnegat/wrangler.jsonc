@@ -1,20 +1,83 @@
-// The one Worker that serves Barnegat. `velveteen dev` reads this file and supplies the generated
-// `./velveteen-manifest.js` and `./velveteen-registry.js` that `worker.ts` imports.
+// The one Worker that serves Barnegat, and the only Cloudflare configuration in the repository.
+// `velveteen dev` reads the top level, which is the development machine: it serves
+// `worker.development.ts` and supplies the generated `./velveteen-manifest.js` and
+// `./velveteen-registry.js` that the entry imports. `scripts/build.ts` writes `dist/wrangler.json`
+// from this file with the production entry, and `scripts/deploy.ts` deploys that with `--env`.
+// A named environment inherits the top level's settings, such as the object migration and the
+// logs, but none of its bindings or variables, so each one lists its own of those.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "barnegat",
-  "main": "worker.ts",
+  "name": "barnegat-development",
+  "main": "worker.development.ts",
   "compatibility_date": "2026-12-01",
   // Velveteen keeps request context in AsyncLocalStorage.
   "compatibility_flags": ["nodejs_compat"],
   // Velveteen supplies the asset directory; the binding is all the Worker names.
   "assets": { "binding": "ASSETS" },
-  // Production starts at barnegat.lostgradient.workers.dev until a domain is registered.
-  "workers_dev": true,
-  "vars": { "ENVIRONMENT": "development" },
+  // Nothing is deployed from the top level, so it has no address.
+  "workers_dev": false,
+  "preview_urls": false,
+  // Workers Logs keeps each request's log line, which carries its request id.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": true } },
+  // One SQLite object for each person, named by the person's id.
+  "durable_objects": { "bindings": [{ "name": "PEOPLE", "class_name": "Person" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Person"] }],
+  // Local SQLite under `.wrangler/state`. The id only names the local file.
+  "d1_databases": [
+    {
+      "binding": "DIRECTORY",
+      "database_name": "barnegat-directory-development",
+      "database_id": "00000000-0000-4000-8000-000000000000",
+      "migrations_dir": "migrations/directory",
+    },
+  ],
+  "vars": {
+    "ENVIRONMENT": "development",
+    // The development server passes the checkout's named address in place of this one.
+    "PUBLIC_ORIGIN": "http://localhost:8787",
+    "COMMIT": "unreleased",
+  },
   "env": {
+    // Deployed by `bun run deploy preview` when an issue needs it. It keeps its workers.dev address.
+    "preview": {
+      "name": "barnegat-preview",
+      "workers_dev": true,
+      "preview_urls": false,
+      "durable_objects": { "bindings": [{ "name": "PEOPLE", "class_name": "Person" }] },
+      "d1_databases": [
+        {
+          "binding": "DIRECTORY",
+          "database_name": "barnegat-directory-preview",
+          "database_id": "a969b883-e69f-4589-986d-5b23418a7009",
+          "migrations_dir": "migrations/directory",
+        },
+      ],
+      "vars": {
+        "ENVIRONMENT": "preview",
+        "PUBLIC_ORIGIN": "https://barnegat-preview.lostgradient.workers.dev",
+        "COMMIT": "unreleased",
+      },
+    },
+    // Deployed by `bun run deploy`. It answers only at its own domain.
     "production": {
-      "vars": { "ENVIRONMENT": "production" },
+      "name": "barnegat",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [{ "pattern": "tasks.stevekinney.com", "custom_domain": true }],
+      "durable_objects": { "bindings": [{ "name": "PEOPLE", "class_name": "Person" }] },
+      "d1_databases": [
+        {
+          "binding": "DIRECTORY",
+          "database_name": "barnegat-directory",
+          "database_id": "ddf20bdb-33e4-473a-96ff-7b41a5aa0f20",
+          "migrations_dir": "migrations/directory",
+        },
+      ],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "PUBLIC_ORIGIN": "https://tasks.stevekinney.com",
+        "COMMIT": "unreleased",
+      },
     },
   },
 }
