@@ -58,6 +58,11 @@ export const captureTextSchema = z
   .max(CAPTURE_TEXT_MAXIMUM_LENGTH, {
     error: `A capture is at most ${CAPTURE_TEXT_MAXIMUM_LENGTH} characters`,
   })
+  // Half of a surrogate pair cannot be written as UTF-8, which is what the store keeps. Saved, it
+  // would read back as other words, and the same request again would no longer match the first.
+  .refine((value) => value.isWellFormed(), {
+    error: 'A capture is text: a surrogate must be half of a pair',
+  })
   .refine((value) => !isBlankCapture(value), { error: 'A capture needs some words' })
   .meta({ description: 'The words as typed. They are stored exactly as sent.' });
 

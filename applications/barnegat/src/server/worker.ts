@@ -14,7 +14,7 @@ import { resolveEnvironment, type WorkerBindings } from '../environment-configur
 import { createPersonRouter } from '../person-router.ts';
 import { isRecognizedHost, isSameOriginWrite, isWrite } from './guards.ts';
 import { operationsFor, type ServerOperations } from './operations.ts';
-import { REQUEST_ID_HEADER, logFailure, logRequest } from './request-log.ts';
+import { REQUEST_ID_HEADER, answerLogged, logFailure } from './request-log.ts';
 import type { Session, SessionContext, SessionProvider, SignInLink } from './session.ts';
 
 type ApplicationOptions = Parameters<typeof createApplication>[0];
@@ -152,17 +152,12 @@ export function createWorker(options: WorkerOptions): ExportedHandler<WorkerBind
         logFailure(requestId, new URL(request.url).pathname, failure);
         response = json(500, { error: 'internal_error' });
       }
-      // A response from a binding or a stub has headers that can't be changed.
-      const answered = new Response(response.body, response);
-      answered.headers.set(REQUEST_ID_HEADER, requestId);
-      logRequest({
+      return answerLogged(response, {
         requestId,
         method: request.method,
         path: new URL(request.url).pathname,
-        status: answered.status,
         durationMilliseconds: Date.now() - started,
       });
-      return answered;
     },
   };
 }

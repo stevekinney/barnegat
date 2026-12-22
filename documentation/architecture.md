@@ -20,6 +20,18 @@ The **person object** (`packages/person-object`) is one SQLite Durable Object fo
 
 The **directory** is a D1 database bound as `DIRECTORY`. It holds who exists: the `people` table. Lookups read from the primary, so a person added a moment ago is found by the next request.
 
+## Failures and the log
+
+Workers Logs keeps what the Worker writes to its console, and every line is one JSON object with the request's id in `requestId`.
+
+- The Worker writes one `request` line for each request. Its `level` is `error` when the request failed and `warn` when it took a second or more.
+- A person object writes a `person object failed` line when something inside it fails, with the operation, the transport and what was thrown. A caller is told only "internal error", so this line is where the cause is. It never holds what the operation was given.
+- The Worker writes a `request failed` line when a page or the Worker itself throws.
+
+Something an operation throws is a failure unless it is a fault, which is an answer such as "not found". A failure always answers "internal error", whatever its words say. JSON-RPC answers 200 even then, so the object marks that answer with the `x-barnegat-server-fault` header. The Worker reads the header, logs the request at `error` with the fault's name in `fault`, and takes the header off before the answer leaves.
+
+A live feed that fails after its response has started can't change its status. The follower gets an `error` event, the object writes its line, and the request's own line was already written as a 200.
+
 ## The operation catalog
 
 `packages/protocol/src/catalog.ts` holds one entry for each operation: its name, input and output schemas, the scope it needs, the faults it can answer with and its REST route. Everything else is derived from an entry:
@@ -47,7 +59,7 @@ In the browser, `applications/barnegat/src/browser/live-updates.ts` applies each
 
 A person object migrates itself the first time it wakes after a deploy. Its migrations are in `packages/person-object/migrations/`, numbered from 1, and each runs in one transaction with the record of having run. The directory's are SQL files in `applications/barnegat/migrations/directory/`, which `bun run deploy` applies before it deploys.
 
-Migrations only add. The Worker deployed before this one keeps answering while the new one goes out, and must still work against the new schema. Remove a column in a later deploy, once no deployed code reads it. A test fails on a migration that drops or renames something.
+Migrations only add. The Worker deployed before this one keeps answering while the new one goes out, and must still work against the new schema. A migration may hold three kinds of statement: `CREATE TABLE`, `CREATE INDEX` and `ALTER TABLE … ADD`. `scripts/repository-rules.test.ts` reads every statement of both sets of migrations and fails on any other kind, so a drop, a rename or a change to rows fails it. Extend the list in `packages/person-object/src/migrations.ts` when a migration needs another kind of statement that only adds.
 
 ## Settings
 

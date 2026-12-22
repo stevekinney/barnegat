@@ -6,7 +6,7 @@ import {
   SCHEMA_VERSION_KEY,
   assertMigrationOrder,
   migrate,
-  removingStatements,
+  statementsThatDoNotAdd,
   type Migration,
   type MigrationStorage,
 } from './migrations.ts';
@@ -57,8 +57,10 @@ describe('the migrations a person object ships with', () => {
     expect(MIGRATIONS.length).toBeGreaterThan(0);
   });
 
-  test('only add: none drops or renames anything', () => {
-    for (const each of MIGRATIONS) expect(removingStatements(each)).toEqual([]);
+  test('only add: every statement makes a table, an index or a column', () => {
+    const statements = MIGRATIONS.flatMap((each) => each.statements);
+    expect(statements.length).toBeGreaterThan(0);
+    expect(statements.flatMap(statementsThatDoNotAdd)).toEqual([]);
   });
 
   test('make only the tables this issue names', () => {
@@ -69,29 +71,67 @@ describe('the migrations a person object ships with', () => {
   });
 });
 
-describe('removingStatements', () => {
+describe('statementsThatDoNotAdd', () => {
   test.each([
     'DROP TABLE items',
     'drop table if exists items',
     'ALTER TABLE items DROP COLUMN text',
+    // SQLite reads this without the word COLUMN.
+    'ALTER TABLE items DROP zz',
     'DROP INDEX items_by_state',
     'ALTER TABLE items RENAME TO things',
     'ALTER TABLE items RENAME COLUMN text TO words',
+    'ALTER TABLE items RENAME text TO words',
+    'ALTER TABLE "items" RENAME "text" TO "words"',
     'DROP   VIEW open_items',
     'DROP TRIGGER on_change',
+    'alter\n  table items\n  drop\n  column text',
+    'ALTER TABLE items /* ADD */ DROP COLUMN text',
+    'ALTER TABLE items -- ADD COLUMN\n DROP COLUMN text',
+    'DELETE FROM items',
+    "UPDATE items SET state = 'gone'",
+    'PRAGMA writable_schema = 1',
+    'CREATE TABLE things AS SELECT * FROM items; DROP TABLE items',
   ])('finds %s', (statement) => {
-    expect(removingStatements(migration(2, 'CREATE TABLE a (b TEXT) STRICT', statement))).toEqual([
-      statement,
-    ]);
+    const found = statementsThatDoNotAdd(`CREATE TABLE a (b TEXT) STRICT; ${statement}`);
+    expect(found).toHaveLength(1);
+    expect(statement).toEndWith(found[0] ?? 'nothing found');
+  });
+
+  test('finds each statement in a string that holds several', () => {
+    expect(
+      statementsThatDoNotAdd(
+        `CREATE TABLE a (b TEXT) STRICT;
+         DROP TABLE items; -- gone
+         ALTER TABLE a ADD COLUMN c TEXT;
+         ALTER TABLE a DROP b;`,
+      ),
+    ).toEqual(['DROP TABLE items', 'ALTER TABLE a DROP b']);
+  });
+
+  test('reads a semicolon inside a string, a name or a comment as part of the statement', () => {
+    expect(
+      statementsThatDoNotAdd(
+        `CREATE TABLE a (b TEXT DEFAULT 'x; DROP TABLE a', "c;d" TEXT, [e;f] TEXT, \`g;h\` TEXT) STRICT;
+         /* one; two */ CREATE INDEX a_by_b ON a (b); -- three; four`,
+      ),
+    ).toEqual([]);
   });
 
   test.each([
     'CREATE TABLE notes (id TEXT PRIMARY KEY) STRICT',
+    'create table if not exists notes (id TEXT PRIMARY KEY) STRICT',
     'ALTER TABLE items ADD COLUMN note TEXT',
+    'ALTER TABLE "items" ADD note TEXT',
     'CREATE INDEX items_by_state ON items (state)',
+    'CREATE UNIQUE INDEX IF NOT EXISTS items_by_text ON items (text)',
     "CREATE TABLE dropped_things (renamed TEXT DEFAULT 'drop') STRICT",
+    `CREATE TABLE "drop" ("rename" TEXT DEFAULT 'it''s; DROP TABLE x') STRICT`,
+    '-- DROP TABLE items\nCREATE TABLE notes (id TEXT PRIMARY KEY) STRICT;',
+    '',
+    ' ;; ',
   ])('passes %s', (statement) => {
-    expect(removingStatements(migration(2, statement))).toEqual([]);
+    expect(statementsThatDoNotAdd(statement)).toEqual([]);
   });
 });
 

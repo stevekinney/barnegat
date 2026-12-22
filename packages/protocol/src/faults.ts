@@ -28,6 +28,13 @@ export const REST_FAULTS = {
   EngineFailure: { status: 500, error: 'internal_error' },
 } as const satisfies Record<FaultCode, { status: number; error: string }>;
 
+/**
+ * A header a person's object puts on an answer whose status hides a server fault, as JSON-RPC's
+ * 200 does. It names the fault for the Worker's request log, and the Worker takes it off before
+ * the answer leaves, so no client ever sees it.
+ */
+export const SERVER_FAULT_HEADER = 'x-barnegat-server-fault';
+
 export type RestFaultBody = {
   readonly error: string;
   readonly issues?: ReadonlyArray<{ readonly path: string; readonly message: string }>;

@@ -1,11 +1,12 @@
 // Runs inside workerd, beside the person object, so it can read the object's tables directly and
 // break them on purpose. The host file is person.integration.test.ts.
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, spyOn, test } from 'bun:test';
 import { env } from 'cloudflare:workers';
 import { evictDurableObject, runInDurableObject } from '@lostgradient/workerd-testing/runtime';
-import { SCOPES } from '@barnegat/protocol';
+import { SCOPES, SERVER_FAULT_HEADER } from '@barnegat/protocol';
 import { MIGRATIONS } from '../migrations/index.ts';
 import { createChangeFeed } from './change-feed.ts';
+import { z } from 'zod';
 import { SCHEMA_VERSION_KEY, type Migration } from './migrations.ts';
 import type { PersonCaller } from './person.ts';
 import {
@@ -50,27 +51,77 @@ function inside<Result>(name: string, callback: (storage: Storage) => Result): P
   });
 }
 
-async function rpc(name: string, method: string, params: unknown, who = name): Promise<RpcReply> {
-  const response = await person(name).serve(
+/** A JSON-RPC call on `name`'s object, answered with the response as the router would get it. */
+function rpcResponse(
+  name: string,
+  method: string,
+  params: unknown,
+  caller: PersonCaller = callerFor(name),
+): Promise<Response> {
+  return person(name).serve(
     new Request('https://person.test/jsonrpc', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
     }),
-    callerFor(who),
+    caller,
   );
+}
+
+async function rpc(name: string, method: string, params: unknown, who = name): Promise<RpcReply> {
+  const response = await rpcResponse(name, method, params, callerFor(who));
   return rpcReplySchema.parse(await response.json());
 }
 
-async function follow(name: string, fromCursor?: string) {
+/** A REST request to `name`'s object, as that person. */
+function restCall(
+  name: string,
+  method: string,
+  path: string,
+  body?: unknown,
+  requestId = 'suite',
+): Promise<Response> {
+  return person(name).serve(
+    new Request(`https://person.test${path}`, {
+      method,
+      ...(body === undefined
+        ? {}
+        : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+    }),
+    { ...callerFor(name), requestId },
+  );
+}
+
+async function follow(name: string, fromCursor?: string, requestId = 'suite') {
   const query = fromCursor === undefined ? '' : `?fromCursor=${fromCursor}`;
   const response = await person(name).serve(
     new Request(`https://person.test/v1/subscriptions/changes.subscribe${query}`, {
       headers: { accept: 'text/event-stream' },
     }),
-    callerFor(name),
+    { ...callerFor(name), requestId },
   );
   return { response, frames: readFrames(streamOf(response)) };
+}
+
+const jsonObjectSchema = z.record(z.string(), z.unknown());
+
+/** What the object wrote to the error log while `run` ran: one parsed object for each line. */
+async function errorLog<Result>(
+  run: () => Promise<Result>,
+): Promise<{ result: Result; lines: Array<Record<string, unknown>> }> {
+  const written: unknown[] = [];
+  const spy = spyOn(console, 'error').mockImplementation((...line: unknown[]) => {
+    written.push(line[0]);
+  });
+  try {
+    const result = await run();
+    return {
+      result,
+      lines: written.map((line) => jsonObjectSchema.parse(JSON.parse(String(line)))),
+    };
+  } finally {
+    spy.mockRestore();
+  }
 }
 
 const counts = (storage: Storage) => ({
@@ -318,6 +369,74 @@ describe('a repeated write', () => {
     await rpc(other, 'settings.update', { appearance: 'system' });
     expect((await inside(other, counts)).version).toBe(0);
   });
+});
+
+describe('words that cannot be kept as sent', () => {
+  // Half of a surrogate pair is not text. SQLite keeps UTF-8, which cannot write one, so the words
+  // read back would differ from the words sent and the same request again would look like another
+  // capture taking a used id.
+  for (const [label, text] of [
+    ['the first half of a pair', 'note \ud83d'],
+    ['the second half of a pair', '\ude00 note'],
+    ['a pair the wrong way round', 'note \ude00\ud83d'],
+  ] as const) {
+    test(`${label} is refused on every transport, and nothing is written`, async () => {
+      const name = fresh('malformed');
+      const captureId = id();
+      const before = await inside(name, counts);
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        const overRpc = await rpc(name, 'inbox.capture', { id: captureId, text });
+        expect(overRpc.error?.data.weftCode).toBe('InvalidParams');
+        const overRest = await restCall(name, 'PUT', `/v1/inbox/${captureId}`, { text });
+        expect(overRest.status).toBe(400);
+        expect(await overRest.json()).toMatchObject({
+          error: 'invalid_params',
+          issues: [{ path: 'text' }],
+        });
+      }
+      expect(await inside(name, counts)).toEqual(before);
+    });
+  }
+
+  test('a time zone with half of a pair in it is refused', async () => {
+    const name = fresh('malformed');
+    const refused = await rpc(name, 'settings.update', { timeZone: 'Asia/Kolkata\ud83d' });
+    expect(refused.error?.data.weftCode).toBe('InvalidParams');
+    expect((await inside(name, counts)).version).toBe(0);
+  });
+});
+
+describe('words SQLite could change', () => {
+  for (const [label, text] of [
+    ['an emoji outside the basic plane', 'note \u{1f600}'],
+    ['the replacement character itself', 'note \ufffd'],
+    ['a byte order mark', '\ufeffnote'],
+    ['a null character', 'a\u0000b'],
+    ['a combining mark that is not composed', 'cafe\u0301'],
+    ['line endings of three kinds', 'a\r\nb\u2028c\n'],
+    ['a noncharacter', 'a\uffffb'],
+  ] as const) {
+    test(`${label} is read back as sent, and the same words again are a retry`, async () => {
+      const name = fresh('exact');
+      const captureId = id();
+      const first = await restCall(name, 'PUT', `/v1/inbox/${captureId}`, { text });
+      expect(first.status).toBe(200);
+      const saved = jsonObjectSchema.parse(await first.json());
+      const read = await rpc(name, 'inbox.get', { id: captureId });
+      expect(itemOf(read).text).toBe(text);
+      const stored = await inside(name, (storage) =>
+        storage.sql.exec<{ text: string }>('SELECT text FROM items').toArray(),
+      );
+      expect(stored).toEqual([{ text }]);
+      const before = await inside(name, counts);
+      const again = await restCall(name, 'PUT', `/v1/inbox/${captureId}`, { text });
+      expect(again.status).toBe(200);
+      expect(await again.json()).toEqual(saved);
+      const overRpc = await rpc(name, 'inbox.capture', { id: captureId, text });
+      expect(overRpc.result).toEqual(saved);
+      expect(await inside(name, counts)).toEqual(before);
+    });
+  }
 });
 
 describe('the store', () => {
@@ -596,6 +715,187 @@ describe('following the feed', () => {
     // The next write finds nobody listening and still commits.
     const saved = await rpc(name, 'inbox.capture', { id: id(), text: 'nobody is listening' });
     expect(saved.result?.['version']).toBe(1);
+  });
+});
+
+/** A person whose `items` table has gone, so every read of the Inbox fails in the store. */
+async function withoutItems(): Promise<string> {
+  const name = fresh('broken');
+  await rpc(name, 'inbox.capture', { id: id(), text: 'Something earlier' });
+  await inside(name, (storage) => storage.sql.exec('ALTER TABLE items RENAME TO items_elsewhere'));
+  return name;
+}
+
+describe('a failure inside the object', () => {
+  const cause = {
+    name: expect.any(String),
+    message: expect.stringContaining('no such table: items'),
+    stack: expect.any(String),
+  };
+
+  test('over JSON-RPC is logged with the request, the operation and the cause, and marked for the Worker', async () => {
+    const name = await withoutItems();
+    const { result: response, lines } = await errorLog(() =>
+      rpcResponse(name, 'inbox.list', {}, { ...callerFor(name), requestId: 'request-rpc' }),
+    );
+    // JSON-RPC carries the fault inside a 200, so the status alone says nothing went wrong.
+    expect(response.status).toBe(200);
+    expect(response.headers.get(SERVER_FAULT_HEADER)).toBe('EngineFailure');
+    const reply = rpcReplySchema.parse(await response.json());
+    expect(reply.error?.data).toMatchObject({ weftCode: 'EngineFailure', httpStatus: 500 });
+    expect(reply.error?.message).toBe('internal error');
+    expect(lines).toEqual([
+      {
+        message: 'person object failed',
+        level: 'error',
+        requestId: 'request-rpc',
+        operation: 'inbox.list',
+        transport: 'jsonRpcHttp',
+        error: cause,
+      },
+    ]);
+  });
+
+  test('over REST is logged with the request, the operation and the cause', async () => {
+    const name = await withoutItems();
+    const { result: response, lines } = await errorLog(() =>
+      restCall(name, 'GET', '/v1/inbox', undefined, 'request-rest'),
+    );
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ error: 'internal_error' });
+    expect(lines).toEqual([
+      {
+        message: 'person object failed',
+        level: 'error',
+        requestId: 'request-rest',
+        operation: 'inbox.list',
+        transport: 'http-rest',
+        error: cause,
+      },
+    ]);
+  });
+
+  test('with words that sound like a refusal is still a failure, and its log has none of what was typed', async () => {
+    for (const words of ['record not found', 'it already exists', 'storage timeout']) {
+      const name = fresh('broken');
+      await inside(name, (storage) =>
+        storage.sql.exec(
+          `CREATE TRIGGER forced_failure BEFORE INSERT ON items
+           BEGIN SELECT RAISE(ABORT, '${words}'); END`,
+        ),
+      );
+      const captureId = id();
+      const text = 'PRIVATE WORDS';
+      const overRest = await errorLog(() =>
+        restCall(name, 'PUT', `/v1/inbox/${captureId}`, { text }, 'request-rest'),
+      );
+      expect(overRest.result.status).toBe(500);
+      expect(await overRest.result.json()).toEqual({ error: 'internal_error' });
+      const overRpc = await errorLog(() =>
+        rpcResponse(name, 'inbox.capture', { id: captureId, text }),
+      );
+      const reply = rpcReplySchema.parse(await overRpc.result.json());
+      expect(reply.error?.data).toMatchObject({ weftCode: 'EngineFailure', httpStatus: 500 });
+      for (const { lines } of [overRest, overRpc]) {
+        expect(lines).toHaveLength(1);
+        expect(lines[0]).toMatchObject({
+          level: 'error',
+          operation: 'inbox.capture',
+          error: { message: expect.stringContaining(words) },
+        });
+        expect(JSON.stringify(lines)).not.toContain(text);
+        expect(JSON.stringify(lines)).not.toContain(captureId);
+      }
+    }
+  });
+
+  test('that is an answer the operation may not give is logged, though nothing was thrown', async () => {
+    const name = fresh('broken');
+    await rpc(name, 'settings.update', { appearance: 'dark' });
+    // The person's version is read from here. A version below zero fits no operation's output.
+    await inside(name, (storage) =>
+      storage.sql.exec(`UPDATE sqlite_sequence SET seq = -1 WHERE name = 'changes'`),
+    );
+    const { result: response, lines } = await errorLog(() =>
+      rpcResponse(name, 'settings.get', {}, { ...callerFor(name), requestId: 'request-output' }),
+    );
+    expect(response.headers.get(SERVER_FAULT_HEADER)).toBe('EngineFailure');
+    const reply = rpcReplySchema.parse(await response.json());
+    expect(reply.error?.data.weftCode).toBe('EngineFailure');
+    expect(lines).toEqual([
+      {
+        message: 'person object failed',
+        level: 'error',
+        requestId: 'request-output',
+        path: '/jsonrpc',
+        status: 200,
+        fault: 'EngineFailure',
+        detail: 'internal error',
+      },
+    ]);
+    const overRest = await errorLog(() =>
+      restCall(name, 'GET', '/v1/settings', undefined, 'request-output-rest'),
+    );
+    expect(overRest.result.status).toBe(500);
+    expect(overRest.lines).toEqual([
+      {
+        message: 'person object failed',
+        level: 'error',
+        requestId: 'request-output-rest',
+        path: '/v1/settings',
+        status: 500,
+      },
+    ]);
+  });
+
+  test('in a feed that has already started is logged, and the follower is told only that it failed', async () => {
+    const name = fresh('broken');
+    await rpc(name, 'inbox.capture', { id: id(), text: 'PRIVATE WORDS' });
+    await inside(name, (storage) => storage.sql.exec(`UPDATE changes SET records = 'not json'`));
+    const { result: frame, lines } = await errorLog(async () => {
+      const { response, frames } = await follow(name, '0', 'request-feed');
+      expect(response.status).toBe(200);
+      expect(response.headers.get(SERVER_FAULT_HEADER)).toBeNull();
+      for (;;) {
+        const next = await frames.next();
+        if (next.event === 'error') return next;
+      }
+    });
+    expect(JSON.parse(frame.data)).toMatchObject({ code: 'EngineFailure' });
+    expect(lines).toEqual([
+      {
+        message: 'person object failed',
+        level: 'error',
+        requestId: 'request-feed',
+        operation: 'changes.subscribe',
+        transport: 'http-rest',
+        error: { name: 'SyntaxError', message: expect.any(String), stack: expect.any(String) },
+      },
+    ]);
+  });
+
+  test('is not what a refusal is: nothing is logged and nothing is marked', async () => {
+    const name = fresh('refused');
+    const captureId = id();
+    await rpc(name, 'inbox.capture', { id: captureId, text: 'Buy stamps' });
+    const { result: responses, lines } = await errorLog(() =>
+      Promise.all([
+        rpcResponse(name, 'inbox.get', { id: id() }),
+        rpcResponse(name, 'inbox.capture', { id: captureId, text: 'Buy envelopes' }),
+        rpcResponse(name, 'inbox.capture', { id: 'not an id', text: 'Buy stamps' }),
+        rpcResponse(name, 'inbox.list', {}, callerFor(name, [])),
+        rpcResponse(name, 'inbox.nothing', {}),
+        rpcResponse(name, 'inbox.list', {}),
+        restCall(name, 'GET', `/v1/inbox/${id()}`),
+        restCall(name, 'PUT', `/v1/inbox/${captureId}`, { text: 'Buy envelopes' }),
+        restCall(name, 'GET', '/v1/nowhere'),
+      ]),
+    );
+    expect(responses.map((response) => response.status)).toEqual([
+      200, 200, 200, 200, 200, 200, 404, 409, 404,
+    ]);
+    for (const response of responses) expect(response.headers.get(SERVER_FAULT_HEADER)).toBeNull();
+    expect(lines).toEqual([]);
   });
 });
 

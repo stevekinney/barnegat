@@ -11,9 +11,12 @@ import {
   createReplayAwareClosableIterable,
   createScopeVocabulary,
   defineOperation,
+  type FaultPolicy,
   type OperationContext,
   type OperationFault,
   type OperationHandlerOptions,
+  type OperationInterceptor,
+  type Principal,
 } from '@lostgradient/backchannel';
 import {
   PAGE_SIZE,
@@ -27,7 +30,18 @@ import {
 } from '@barnegat/protocol';
 import type { z } from 'zod';
 import { cursorOf, type ChangeFeed } from './change-feed.ts';
+import { isFault } from './failure-log.ts';
 import { CaptureConflictError, type Store } from './store.ts';
+
+/** An operation that failed, for whoever keeps the log: who called it, and what was thrown. */
+export type OperationFailure = {
+  readonly principal: Principal;
+  readonly operation: string;
+  readonly transport: string;
+  readonly error: unknown;
+};
+
+export type ReportFailure = (failure: OperationFailure) => void;
 
 /** What an operation reaches inside the object. */
 export type PersonHost = {
@@ -35,7 +49,47 @@ export type PersonHost = {
   readonly changeFeed: ChangeFeed;
   /** Tell everyone following live about a write that has committed. */
   readonly publish: (change: Change | undefined) => void;
+  /** Write down a failure that happens after an operation has answered, as a feed's can. */
+  readonly reportFailure: ReportFailure;
 };
+
+/**
+ * Wraps every operation so that what one throws is written down before Backchannel turns it into
+ * "internal error", which is all a caller is told. A fault is an answer, not a failure, so it
+ * passes through unreported.
+ */
+export function reportingFailures(report: ReportFailure): OperationInterceptor {
+  return async ({ principal, name, transport }, next) => {
+    try {
+      return await next();
+    } catch (error) {
+      if (!isFault(error)) report({ principal, operation: name, transport, error });
+      throw error;
+    }
+  };
+}
+
+/**
+ * Anything an operation throws that is not a fault is an internal failure. Without this,
+ * Backchannel reads the error's words and answers "not found", "conflict" or "timeout" when it
+ * sees those words in them, so a storage failure could be told to a caller as a refusal.
+ */
+export const faultPolicy: FaultPolicy = {
+  classifyError: () => ({ code: 'EngineFailure', message: 'internal error', data: {} }),
+};
+
+/** `source`, with a failure partway through it handed to `failed` before it is thrown on. */
+async function* watched<Event>(
+  source: AsyncIterable<Event>,
+  failed: (error: unknown) => void,
+): AsyncGenerator<Event> {
+  try {
+    yield* source;
+  } catch (error) {
+    failed(error);
+    throw error;
+  }
+}
 
 /** The scopes a credential can carry. A scope name outside this list is dropped. */
 export const scopeVocabulary = createScopeVocabulary(SCOPES);
@@ -168,19 +222,31 @@ export function bindOperations(): OperationHandlerOptions<PersonHost>['operation
         input,
         host,
         signal,
+        principal,
+        transport,
       }: OperationContext<z.output<typeof changesSubscribe.input>, PersonHost>) => {
         // No place given means "from now": a new follower has just read everything it needs.
         const fromCursor = input.fromCursor ?? cursorOf(host.store.version());
         const stop = new AbortController();
+        const ended = signal === undefined ? stop.signal : AbortSignal.any([signal, stop.signal]);
         const subscriptionId = crypto.randomUUID();
-        // The feed says when the replay is over, so a follower knows it has caught up.
+        // The feed says when the replay is over, so a follower knows it has caught up. By then the
+        // response has started, so a failure in it can only be written down, not answered.
         const iterable = createReplayAwareClosableIterable(
           (onReplayComplete) =>
-            host.changeFeed.feed.subscribe({
-              fromCursor,
-              signal: signal === undefined ? stop.signal : AbortSignal.any([signal, stop.signal]),
-              onReplayComplete,
-            }),
+            watched(
+              host.changeFeed.feed.subscribe({ fromCursor, signal: ended, onReplayComplete }),
+              (error) => {
+                // A follower that left is not a failure, and neither is a fault.
+                if (ended.aborted || isFault(error)) return;
+                host.reportFailure({
+                  principal,
+                  operation: changesSubscribe.name,
+                  transport,
+                  error,
+                });
+              },
+            ),
           { close: () => stop.abort() },
         );
         return {

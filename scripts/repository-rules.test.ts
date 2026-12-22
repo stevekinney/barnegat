@@ -10,6 +10,9 @@ import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { MIGRATIONS } from '../packages/person-object/migrations/index.ts';
+import { statementsThatDoNotAdd } from '../packages/person-object/src/migrations.ts';
+
 const root = join(import.meta.dir, '..');
 
 const listed = Bun.spawnSync(['git', 'ls-files', '--cached', '--others', '--exclude-standard'], {
@@ -283,5 +286,54 @@ describe('the workspace', () => {
     const exported = read('packages/person-object/src/index.ts');
     expect(exported).toMatch(/export \{[^}]*\bPerson\b[^}]*\} from '\.\/person\.ts'/);
     expect(exported).toContain("from './operations.ts'");
+  });
+});
+
+describe('migrations', () => {
+  // The Worker deployed before this one keeps answering against the same tables, and the
+  // directory's migrations are applied before the new Worker goes out.
+  const DIRECTORY = 'applications/barnegat/migrations/directory/';
+  const PERSON_OBJECT = 'packages/person-object/migrations/';
+
+  test('are kept in the two places a deploy runs them from', () => {
+    const elsewhere = files.filter(
+      (path) =>
+        (path.endsWith('.sql') || /(^|\/)migrations\//.test(path)) &&
+        !path.startsWith(DIRECTORY) &&
+        !path.startsWith(PERSON_OBJECT),
+    );
+    expect(elsewhere).toEqual([]);
+    const configuration = read('applications/barnegat/wrangler.jsonc');
+    const directories = [...configuration.matchAll(/"migrations_dir":\s*"([^"]+)"/g)].map(
+      (match) => match[1],
+    );
+    expect(directories.length).toBeGreaterThan(0);
+    expect(new Set(directories)).toEqual(new Set(['migrations/directory']));
+  });
+
+  test("the directory's only add: every statement makes a table, an index or a column", () => {
+    const migrations = files.filter((path) => path.startsWith(DIRECTORY));
+    expect(migrations).toContain(`${DIRECTORY}0001_people.sql`);
+    // Wrangler applies every SQL file here, so a file of another kind would be one nobody reads.
+    expect(migrations.filter((path) => !path.endsWith('.sql'))).toEqual([]);
+    const found = migrations.flatMap((path) =>
+      statementsThatDoNotAdd(read(path)).map((statement) => ({ path, statement })),
+    );
+    expect(found).toEqual([]);
+  });
+
+  test("the person object's only add, and every file there is one it runs", () => {
+    const found = MIGRATIONS.flatMap(({ name, statements }) =>
+      statements.flatMap(statementsThatDoNotAdd).map((statement) => ({ name, statement })),
+    );
+    expect(found).toEqual([]);
+    const written = files.filter(
+      (path) => path.startsWith(PERSON_OBJECT) && path !== `${PERSON_OBJECT}index.ts`,
+    );
+    expect(written.length).toBe(MIGRATIONS.length);
+    const index = read(`${PERSON_OBJECT}index.ts`);
+    for (const path of written) {
+      expect(index).toContain(`'./${path.slice(PERSON_OBJECT.length)}'`);
+    }
   });
 });

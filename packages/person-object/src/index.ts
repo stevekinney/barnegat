@@ -12,7 +12,7 @@ export {
   SCHEMA_VERSION_KEY,
   assertMigrationOrder,
   migrate,
-  removingStatements,
+  statementsThatDoNotAdd,
   type Migration,
 } from './migrations.ts';
 export { bindOperations, scopeVocabulary, type PersonHost } from './operations.ts';

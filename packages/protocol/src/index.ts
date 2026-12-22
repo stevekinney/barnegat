@@ -25,6 +25,7 @@ export {
 } from './catalog.ts';
 export {
   REST_FAULTS,
+  SERVER_FAULT_HEADER,
   restErrorForStatus,
   restFaultBody,
   restFaultResponse,
