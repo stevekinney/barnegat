@@ -18,6 +18,8 @@ These settle what the boards leave open, and where they disagree with each other
 - **Storage**: the person object's records and the directory are ordinary SQL tables. `storage-cloudflare` holds Weft's state, and `storage-d1` holds the OAuth grants. Narrows A3-014 and A3-087.
 - **Change rows**: one row for each write, keyed by the person's version. `kind` and `id` name the main record, and one more column lists every record the write changed.
 - **Who the person is**: always the one in the verified session or token. There is no configured owner.
+- **Settings modules**: a workspace has an `environment-configuration.ts`, with one schema, only when it reads a setting. `packages/domain` and `packages/protocol` read none. Narrows A3-021, A3-054 and A9-028.
+- **Packages beside ours**: `svelte`, `zod` and `@tanstack/svelte-query` are run-time dependencies beside the `@lostgradient` packages, because A1-002, A9-028 and A3-080 call for them. Any other one needs a line here. Narrows A3-064.
 - **Test helpers**: `@lostgradient/testing` isn't published, so A3-055 doesn't apply.
 - **Nothing to build**: A1-056 to A1-059, A2-014, A2-015, A2-025, A2-026, A4-043, A6-042, A6-054, A6-055, A6-063 and A6-064 describe the boards themselves.
 
