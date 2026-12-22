@@ -13,7 +13,7 @@ These settle what the boards leave open, and where they disagree with each other
 - **Passkeys**: passkeys, invite codes, recovery codes and sessions come from `@lostgradient/credentials`. Replaces A3-013, A3-023, A3-047, A3-048 and A3-049.
 - **Limits**: sign-in allows 5 tries a minute and `/mcp` 60 calls a minute for each client. Lists page by 50 and MCP tools by 25. The change feed keeps the last 1,000 rows or 7 days, whichever is fewer. A person can store 1 GiB of files.
 - **Device codes**: 8 characters from `BCDFGHJKLMNPQRSTVWXZ`, shown as `BCDF-GHJK`, valid for 10 minutes.
-- **Errors**: another person's record answers 404 with `{"error":"not_found"}`. A missing scope answers 403 with `insufficient_scope`. A cursor that is too old gets `{"type":"reload"}`.
+- **Errors**: another person's record answers 404 with `{"error":"not_found"}`. A missing scope answers 403 with `insufficient_scope`. A cursor that is too old gets a message with `"type": "reload"` and the cursor to continue from.
 - **Features that ship later**: a control, badge, link or sentence about a feature that hasn't shipped isn't shown, and copy never promises it. The issue that ships the feature adds it, restores the drawn copy and checks the row again.
 - **Storage**: the person object's records and the directory are ordinary SQL tables. `storage-cloudflare` holds Weft's state, and `storage-d1` holds the OAuth grants. Narrows A3-014 and A3-087.
 - **Change rows**: one row for each write, keyed by the person's version. `kind` and `id` name the main record, and one more column lists every record the write changed.
@@ -31,7 +31,7 @@ These settle what the boards leave open, and where they disagree with each other
 - **Suggestions**: on from the start, and prepared when a capture is opened (2026-12-22). They never skip a question.
 - **Page requests**: Exa fetches pages, and only addresses from the approved brief or its own results. Barnegat drops a page whose returned address differs from the one it asked for.
 - **Restarts**: a research run resumes at its recorded step. "Interrupted" shows only when that step can't safely be repeated. Narrows B52-043 and B52-055.
-- **Research from a connected client**: it can propose a run, never start one. The label is "Propose research". Replaces the wording in A6-011 and A6-035.
+- **Research from a connected client**: it can propose a run, never start one. The label is "Propose research". Replaces the wording in A6-011 and A6-035, and B62-022 then applies only to a permission that doesn't exist.
 - **MCP App page**: there is one, a finished research report, and it ships with research. It covers A3-046, A6-027, A6-036 and A6-038.
 - **Search**: Exa, called by Barnegat's own search tool, which refuses a query the person didn't approve. The interface never names it. Settles A2-007.
 - **Research limits**: 5 minutes, 40 pages and $0.50 for each run by default. A brief holds at most 4,000 characters.
@@ -63,12 +63,11 @@ These settle what the boards leave open, and where they disagree with each other
 ## Clarify
 
 - **04**: Confirm is always the fourth step, and its Save commits. A failed draft save reads "Draft not saved. Retrying…".
-- **04**: by hand there are four short steps, with nothing preselected (2026-12-22). Meaning confirms or rewords the text and offers "Discard it". Decision is the question in B06-004. Details is board 8 for an action, a choice of project, action or loose idea with an optional date for someday, and optional links for reference. Confirm is B04-067. The assistant later fills in the same steps.
+- **04**: by hand there are four short steps, with nothing preselected (2026-12-22). Meaning confirms or rewords the text and offers "Discard it". Decision is the question in B06-004. Details is board 8 for an action, a choice of project, action or loose idea with an optional date for someday, and optional links for reference. Confirm is B04-067. "Next" moves on from the first three steps, and only Confirm has "Save". Board 8 starts with no choice, so "Next" is disabled with "Choose how it moves forward." Narrows B04-049, B06-009, B07-012, B08-009, B08-011 and B08-017. The assistant later fills in the same steps.
 - **04**: when a draft is stale, an alert shows both versions with "Use the latest" and "Keep my answers".
 - **31b**: the card replaces the editable title only for suggested action wording, in the summary and on Confirm. Its caption, B31b-001, isn't built.
 - **05**: a failed Undo or Redo keeps the receipt and offers "Try again".
 - **06**: Save is disabled, with the reason, until a flagged answer is settled. "The capture" line shows on all three branches.
-- **07**: the footer button is "Save", not "Continue".
 - **07**: by hand, the question appears when a word in the capture matches the first or full name of two or more people. "More likely" shows only when exactly one of them is linked to the chosen project.
 - **08**: time offers 5, 15, 30 and 45 minutes, 1 hour, 2 hours and "Not set". An action stores a list of contexts, and the screen edits one.
 - **08**: follow-up copy follows the date field. Save is disabled until the person, agreement and commitment are chosen. "Someone new…" gets a name field.
@@ -89,12 +88,12 @@ These settle what the boards leave open, and where they disagree with each other
 - **15**: date help on the person's own promise reads "What you said". "Remind me" moves the follow-up date and drops the badge.
 - **17**: a project with a recorded wait is Waiting, not missing a next action. A future-dated action with no wait reads "The next action isn’t available until <date>."
 - **17**: a project page shows the waiting panel, not the "No next action" strip, whenever the attention table says Waiting. Narrows B17-011. The table also wins over the examples in B16-011 and B16-033.
-- **17**: a project can be deleted (2026-12-22). "Delete project" is in its menu, and an inline confirmation counts what it affects. Its actions, promises and reference stay, with no project. Its files, plan and notes go with it. Undo puts everything back. A deleted project is hidden everywhere at once and removed for good after 30 days. Receipts then say "Deleted project".
+- **17**: a project can be deleted (2026-12-22). "Delete project" is in its menu, and an inline confirmation counts what it affects. Its actions, promises and reference stay, with no project, and the open actions of a Someday project become Someday actions. Its files, plan and notes go with it. The project is hidden everywhere at once. Receipts say "Deleted project". Undo is on the notice, and the project's old address offers "Restore" for 30 days, after which it is removed for good. Restoring brings back only links that haven't changed since, and lists what it left alone.
 - **18**: "Complete it" on a repeating action ends the series, and the result line says so.
 - **18**: moving an item with no project chosen blocks the save. "Closes right away" still needs the button.
 - **19**: "Use this wording" and "Keep mine" stay, because they compare a suggestion with the person's own words. "Move" opens a menu of the other groups. On a conflict, "See the latest" shows both versions, and "Keep my choices" dismisses it until the next save checks again.
 - **20**: "Add a person" sits above the list and opens the same form as "Edit". With nobody yet, the list reads "No people yet".
-- **20**: two people can be merged (2026-12-22). "Merge with…" in a person's menu picks the person to keep and lists what moves. Every link, agenda topic and note moves to the person kept, and the other name still finds them. Where both have a value, the kept person's wins. Undo separates them again. An old link to the merged person opens the one kept.
+- **20**: two people can be merged (2026-12-22). "Merge with…" in a person's menu picks the person to keep and lists what moves. Every link and agenda topic moves to the person kept, and the other name still finds them. The kept person's name, relationship and area win, and the other person's notes are added under their name. A record linked to both keeps one link. A promise between them names the same person twice, and the confirmation says so. Undo is on the notice and in the kept person's menu for 30 days, with the same rule for links changed since. An old link to the merged person opens the one kept.
 - **20**: "Edit" is an inline form. An empty person page keeps the "New topic" field.
 - **24**: search matches any part of a title or a capture's text, ignoring case. Captures are the last group and open Clarify. A discarded one opens Capture history at its row. Replaces the destination in B24-029.
 - **24**: commands also list People, Library, Settings, Capture and New project. The first result is selected in every mode. The results list is at most 440 pixels tall.
@@ -119,6 +118,8 @@ These settle what the boards leave open, and where they disagree with each other
 - **25**: a context has a "Remove" button and an area an "Archive" button. Add and Rename use an inline name field. Limits are positive, and the monthly cap is at least the limit for one run. Sections live at `/settings/<section>`.
 - **25**: quiet hours start as 22:00 to 07:00. An export link lasts 24 hours.
 - **25**: a notification shows the title and the reason, and opens that item (2026-12-22). Ones held overnight become one, such as "3 things came back", that opens Home.
+- **25**: a revoked device loses its open live feed at once.
+- **25**: until the assistant ships, "Group available work into sessions" and a link "Edit How I work" sit in General.
 - **25**: the time zone comes from the browser on first use, or Los Angeles if it's unknown. The list holds every time zone. Contexts start as Calls, Home, Computer and Errands.
 - **25**: archiving an area moves everything in it that isn't finished, and the dialog counts it all.
 - **47**: an invite code lasts 7 days. The last passkey can never be removed, even with a recovery code on file.
