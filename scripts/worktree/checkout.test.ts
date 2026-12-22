@@ -7,7 +7,7 @@ import {
   portForPath,
   taskLabelFor,
 } from './checkout.ts';
-import { launchCommand } from './supervisor.ts';
+import { launchCommand, migrateCommand } from './supervisor.ts';
 
 describe('branchSlug', () => {
   it('keeps a branch that is already a DNS label', () => {
@@ -89,6 +89,34 @@ describe('launchCommand', () => {
       port,
       '--ip',
       '127.0.0.1',
+      '--',
+      '--var',
+      'PUBLIC_ORIGIN:https://main.barnegat.localhost',
     ]);
+  });
+
+  it("tells the Worker each checkout's own named address", () => {
+    const identity = identityFor('/work/barnegat', 'steve/development-stack');
+    expect(launchCommand(identity, '/bin/bun').at(-1)).toBe(
+      `PUBLIC_ORIGIN:https://${identity.hostname}`,
+    );
+  });
+});
+
+describe('migrateCommand', () => {
+  it("applies the DIRECTORY migrations to this checkout's local database, never a remote one", () => {
+    const command = migrateCommand('/bin/bun');
+    expect(command).toEqual([
+      '/bin/bun',
+      'x',
+      'wrangler',
+      'd1',
+      'migrations',
+      'apply',
+      'DIRECTORY',
+      '--local',
+    ]);
+    expect(command).not.toContain('--remote');
+    expect(command).not.toContain('--env');
   });
 });

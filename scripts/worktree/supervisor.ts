@@ -1,8 +1,9 @@
 /**
  * The one process a checkout's Pueue task runs (`exec bun scripts/worktree/supervisor.ts`). It
- * starts the development server behind Portless at this checkout's name and derived port, records
- * the server in `tmp/worktree-dev/instance.json`, and forwards SIGTERM or SIGINT to the server's
- * whole process group. A package manager or `sh -c` would not pass the signal on, which is why the
+ * brings this checkout's local `DIRECTORY` database up to date, starts the development server
+ * behind Portless at this checkout's name and derived port, records the server in
+ * `tmp/worktree-dev/instance.json`, and forwards SIGTERM or SIGINT to the server's whole process
+ * group. A package manager or `sh -c` would not pass the signal on, which is why the
  * task is this process and not `bun run dev`.
  *
  *   bun scripts/worktree/supervisor.ts
@@ -12,7 +13,7 @@
  * @module supervisor
  */
 
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { resolveCheckout, type CheckoutIdentity } from './checkout.ts';
@@ -34,6 +35,21 @@ export interface InstanceRecord {
   namedUrl: string;
 }
 
+/** Where the application, its Wrangler configuration and its local state are. */
+function applicationDirectory(identity: CheckoutIdentity): string {
+  return join(identity.root, 'applications', 'barnegat');
+}
+
+/**
+ * What the supervisor runs first: the migrations of the local `DIRECTORY` database, which is a
+ * SQLite file under this checkout's `.wrangler/state`. Wrangler applies only the ones the file
+ * has not had, so this is safe to run at every start.
+ */
+export function migrateCommand(bun: string): string[] {
+  // `bun x` runs the application's own Wrangler on Node, which is what Wrangler needs.
+  return [bun, 'x', 'wrangler', 'd1', 'migrations', 'apply', 'DIRECTORY', '--local'];
+}
+
 /** What the supervisor runs: Portless, naming the route, around the development server. */
 export function launchCommand(identity: CheckoutIdentity, bun: string): string[] {
   const port = String(identity.port);
@@ -43,12 +59,17 @@ export function launchCommand(identity: CheckoutIdentity, bun: string): string[]
     '--app-port',
     port,
     bun,
-    join(identity.root, 'applications', 'barnegat', 'node_modules', '.bin', 'velveteen'),
+    join(applicationDirectory(identity), 'node_modules', '.bin', 'velveteen'),
     'dev',
     '--port',
     port,
     '--ip',
     '127.0.0.1',
+    // What follows goes to Wrangler. The Worker answers only at its public origin, which here is
+    // this checkout's named address, and not the one the Wrangler configuration holds.
+    '--',
+    '--var',
+    `PUBLIC_ORIGIN:https://${identity.hostname}`,
   ];
 }
 
@@ -77,11 +98,22 @@ if (import.meta.main) {
     process.stderr.write(`${process.cwd()} is not inside a git checkout.\n`);
     process.exit(1);
   }
+  const [migrator, ...migration] = migrateCommand(process.execPath);
   const [program, ...rest] = launchCommand(identity, process.execPath);
-  if (program === undefined) process.exit(1);
+  if (migrator === undefined || program === undefined) process.exit(1);
+  const migrated = spawnSync(migrator, migration, {
+    cwd: applicationDirectory(identity),
+    stdio: 'inherit',
+    // Wrangler asks before it applies a migration unless it is told nobody is there to answer.
+    env: { ...process.env, CI: 'true' },
+  });
+  if (migrated.status !== 0) {
+    process.stderr.write('Could not apply the local DIRECTORY migrations.\n');
+    process.exit(migrated.status ?? 1);
+  }
   // Its own process group, so one signal reaches Portless, which passes it to the server it runs.
   const server = spawn(program, rest, {
-    cwd: join(identity.root, 'applications', 'barnegat'),
+    cwd: applicationDirectory(identity),
     detached: true,
     stdio: 'inherit',
   });
