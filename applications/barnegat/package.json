@@ -8,10 +8,10 @@
     "typecheck": "bun scripts/sync.ts && tsc --noEmit --project tsconfig.json && svelte-check --workspace src --tsconfig ../tsconfig.svelte.json --fail-on-warnings"
   },
   "dependencies": {
-    "@lostgradient/cinder": "0.36.0",
+    "@lostgradient/cinder": "0.37.0",
     "@lostgradient/environmentalist": "0.2.2",
     "@lostgradient/velveteen": "0.7.0",
-    "svelte": "5.61.1",
+    "svelte": "5.63.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
