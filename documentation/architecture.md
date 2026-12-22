@@ -30,7 +30,7 @@ Workers Logs keeps what the Worker writes to its console, and every line is one 
 
 Something an operation throws is a failure unless it is a fault, which is an answer such as "not found". A failure always answers "internal error", whatever its words say. JSON-RPC answers 200 even then, so the object marks that answer with the `x-barnegat-server-fault` header. The Worker reads the header, logs the request at `error` with the fault's name in `fault`, and takes the header off before the answer leaves.
 
-A live feed that fails after its response has started can't change its status. The follower gets an `error` event, the object writes its line, and the request's own line was already written as a 200.
+Two failures show only in the object's line. A live feed that fails after its response has started can't change its status: the follower gets an `error` event, and the request's own line was already written as a 200. A JSON-RPC notification, a call with no `id`, is answered 204 with nothing in it, so its request line stays at `info`.
 
 ## The operation catalog
 
