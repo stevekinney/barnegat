@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Library</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.ferr{margin:0;color:var(--cinder-status-danger-text,var(--cinder-status-danger-solid));font-size:0.8333rem;font-weight:500}
+.gnote{display:flex;flex-direction:column;gap:4px;padding:12px 16px;border:1px solid var(--cinder-border);border-radius:var(--cinder-radius-lg,12px);background:var(--cinder-surface-muted,transparent)}
+.gnote.ok{border-color:var(--cinder-status-success-border,var(--cinder-border));background:var(--cinder-status-success-background,transparent)}
+.gnote.info{border-color:var(--cinder-status-info-border,var(--cinder-border));background:var(--cinder-status-info-background,transparent)}
+.gnote.warn{border-color:var(--cinder-status-warning-border,var(--cinder-border));background:var(--cinder-status-warning-background,transparent)}
+.gnote.dan{border-color:var(--cinder-status-danger-border,var(--cinder-border));background:var(--cinder-status-danger-background,transparent)}
+.gnote.line{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.emptypanel{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:40px 20px}
+.emptypanel h2,.emptypanel p{margin:0}
+.eicon{display:inline-flex;color:var(--cinder-text-muted)}
+.skel{display:block;height:14px;border-radius:6px;background:var(--cinder-surface-hover,rgba(128,128,128,.18))}
+.skelrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--cinder-border-muted)}
+.helper{margin:0;font-size:0.8333rem;color:var(--cinder-text-muted);font-weight:400}
+</style></helmet>
+<div data-theme="{{theme}}" class="shell">
+  
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7.5 12 5l3 2.5"></path><path d="M9.5 7.5h5v3h-5z"></path><path d="M10 10.5 9 20h6l-1-9.5"></path><path d="M7 20h10"></path><path d="M3.5 7 7 8"></path><path d="M20.5 7 17 8"></path></svg><span>Barnegat</span></a>
+    <a class="nl" href="Main.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"></path></svg><span class="nlt">Home</span></span></a>
+    <a class="nl" href="Inbox.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg><span class="nlt">Inbox</span></span></a>
+    <a class="nl" href="Actions.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg><span class="nlt">Actions</span></span></a>
+    <a class="nl" href="Projects.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg><span class="nlt">Projects</span></span></a>
+    <a class="nl" href="People.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span class="nlt">People</span></span></a>
+    <a class="nl" href="Calendar.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path></svg><span class="nlt">Calendar</span></span></a>
+    <a class="nl on" href="Library.dc.html" aria-current="page"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg><span class="nlt">Library</span></span></a>
+    <a class="nl" href="Review.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg><span class="nlt">Review</span></span></a>
+    <div style="flex: 1; min-height: 16px;"></div>
+    <a class="nl" href="Settings.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9"></path><path d="M14 17H5"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle></svg><span class="nlt">Settings</span></span></a>
+    <a class="nl nl-more" href="PhoneMore.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg><span class="nlt">More</span></span></a>
+  </nav>
+  <header class="topbar">
+    <nav class="crumbs" aria-label="Breadcrumb"><span aria-current="page">Library</span></nav>
+    <a class="cmdk" href="Search.dc.html" role="button" aria-haspopup="dialog" aria-keyshortcuts="Meta+K C /"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg><span class="cmdk-text">Search or capture</span><span class="kbds" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span></a>
+    <a class="topcap" href="Capture.dc.html" aria-label="Capture"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></a>
+    <button class="acct" type="button" aria-haspopup="dialog" aria-label="Account menu for Jordan"><span class="acct-av" aria-hidden="true">J</span><span class="acct-name">Jordan</span><svg class="acct-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+  </header>
+  <main class="main">
+    <div class="hd"><h1>Library</h1><button class="btn" type="button">{{addLabel}}</button></div>
+    <div class="tabs" role="tablist" aria-label="Library sections">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{t.sel}}" class="{{t.cls}}" onClick="{{t.pick}}">{{t.label}} <span class="bd">{{t.n}}</span></button></sc-for>
+    </div>
+    <p class="helper" style="margin: 4px 0 0;">{{explain}}</p>
+    <sc-if value="{{showAdd}}" hint-placeholder-val="{{false}}"><form class="row" aria-label="{{addLabel}}" style="gap: 8px;"><label for="libadd" style="position: absolute; left: -9999px;">{{addLabel}}</label><input id="libadd" placeholder="{{addPlaceholder}}" autocomplete="off" style="flex: 1 1 280px;"><button class="btn pri" type="button">Add</button><button class="btn" type="button">Cancel</button></form></sc-if>
+    <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}"><div role="status" aria-label="Loading the library"><span class="vh">Loading the library</span><div aria-hidden="true"><div class="skelrow"><span class="skel" style="width:20px;height:20px;border-radius:4px;flex:none;"></span><div class="col" style="gap:6px;flex:1;min-width:0;"><span class="skel" style="width:62%;"></span><span class="skel" style="width:34%;height:10px;"></span></div></div><div class="skelrow"><span class="skel" style="width:20px;height:20px;border-radius:4px;flex:none;"></span><div class="col" style="gap:6px;flex:1;min-width:0;"><span class="skel" style="width:62%;"></span><span class="skel" style="width:34%;height:10px;"></span></div></div><div class="skelrow"><span class="skel" style="width:20px;height:20px;border-radius:4px;flex:none;"></span><div class="col" style="gap:6px;flex:1;min-width:0;"><span class="skel" style="width:62%;"></span><span class="skel" style="width:34%;height:10px;"></span></div></div><div class="skelrow"><span class="skel" style="width:20px;height:20px;border-radius:4px;flex:none;"></span><div class="col" style="gap:6px;flex:1;min-width:0;"><span class="skel" style="width:62%;"></span><span class="skel" style="width:34%;height:10px;"></span></div></div><div class="skelrow"><span class="skel" style="width:20px;height:20px;border-radius:4px;flex:none;"></span><div class="col" style="gap:6px;flex:1;min-width:0;"><span class="skel" style="width:62%;"></span><span class="skel" style="width:34%;height:10px;"></span></div></div></div></div></sc-if>
+    <sc-if value="{{isError}}" hint-placeholder-val="{{false}}"><div class="gnote dan" role="alert"><strong>The library didn’t load</strong><span>Check your connection, then try again.</span><div class="row"><button class="btn sm" type="button">Try again</button></div></div></sc-if>
+    <sc-if value="{{isEmpty}}" hint-placeholder-val="{{false}}"><div class="emptypanel"><span class="eicon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg></span><h2>{{emptyLine}}</h2></div></sc-if>
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+      <section class="lgrp">
+        <h2 class="lgrp-h">{{g.name}}</h2>
+        <sc-for list="{{g.items}}" as="i" hint-placeholder-count="2">
+          <a class="lrow" href="{{i.href}}">
+            <span class="{{g.icls}}" aria-hidden="true"></span>
+            <span class="lbody"><span class="ltitle">{{i.title}}</span><span class="lmeta">{{i.meta}}</span></span>
+            <span class="{{i.wcls}}">{{i.when}}</span>
+          </a>
+        </sc-for>
+      </section>
+    </sc-for>
+    <sc-if value="{{showMore}}" hint-placeholder-val="{{false}}"><div class="row" style="justify-content: space-between; padding-top: 8px;"><span class="sub">Showing 5 of 24, 25 to a page.</span><button class="btn" type="button">Show more</button></div></sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { t: ({ someday: 0, reference: 1, tickler: 2, checklists: 3 })[props.tab ?? 'someday'] }; }
+  renderVals() {
+    const T = [
+      { label: 'Someday/Maybe', n: 7, add: 'Add a someday item', explain: 'Possibilities, not commitments. None of this shows in Actions or on Home.', groups: [
+        { name: 'Possible projects', kind: 'project', items: [{ title: 'Garage is a working woodshop', meta: '2 someday actions, from capture Nov 5', when: 'Reconsider today', href: 'Resurface.dc.html' }, { title: 'Learn conversational Portuguese', meta: 'Reviewed weekly', href: 'Projects.dc.html' }] },
+        { name: 'Possible actions', kind: 'action', items: [{ title: 'Try a standing-desk converter', meta: 'Standalone, reviewed weekly', href: 'ActionDetail.dc.html' }] },
+        { name: 'Ideas', kind: 'idea', items: [{ title: 'Something about a garden', meta: 'Loose idea, captured Oct 28 on phone', when: 'Reconsider Mar 1', href: '/states/ResurfaceIdea.dc.html' }, { title: 'Write a family cookbook', meta: 'Loose idea, reviewed weekly', href: '/states/ResurfaceIdea.dc.html' }, { title: 'Run a half marathon', meta: 'Loose idea, reviewed weekly', href: '/states/ResurfaceIdea.dc.html' }, { title: 'Host a neighborhood tool swap', meta: 'Loose idea, reviewed weekly', href: 'Resurface.dc.html' }] } ] },
+      { label: 'Reference', n: 24, add: 'Add reference', explain: 'Kept material. Linked to projects, people and areas, and findable with Search.', groups: [
+        { name: 'Recently added', kind: 'ref', items: [{ title: 'Desk dimensions and installation guide', meta: 'Link + note, Home office', href: '/states/ResurfaceReference.dc.html' }, { title: 'Renovation application form', meta: 'PDF, 412 KB, Renovation', href: 'Library.dc.html' }, { title: 'Offsite budget 2027', meta: 'Link, Q1 planning offsite', href: 'Library.dc.html' }] },
+        { name: 'By area', kind: 'area', items: [{ title: 'Home maintenance', meta: '9 items', href: 'Library.dc.html' }, { title: 'Finances', meta: '6 items', href: 'Library.dc.html' }] } ] },
+      { label: 'Tickler', n: 3, add: 'Add a tickler item', explain: 'Things that should come back on a date and nothing else. Coming back never activates anything.', groups: [
+        { name: 'Upcoming', kind: 'tickler', items: [{ title: 'Check flu-shot clinic dates', meta: 'Note', when: 'Nov 20', href: '/states/ResurfaceTickler.dc.html' }, { title: 'Look at ski passes before prices rise', meta: 'Link', when: 'Dec 1', href: '/states/ResurfaceTickler.dc.html' }, { title: 'Something about a garden', meta: 'Someday idea', when: 'Mar 1', href: '/states/ResurfaceIdea.dc.html' }] } ] },
+      { label: 'Checklists', n: 3, add: 'New checklist', explain: 'Reusable lists. Starting one can add its items as actions to a project, after you confirm.', groups: [
+        { name: 'Checklists', kind: 'checklist', items: [{ title: 'Travel packing', meta: '22 items, used 4 times', href: 'Library.dc.html' }, { title: 'Hosting dinner', meta: '11 items', href: 'Library.dc.html' }, { title: 'New-hire first week', meta: '14 items, Work', href: 'Library.dc.html' }] } ] }
+    ];
+    const t = this.state.t; const c = T[t];
+    const m = this.props.state ?? 'ready';
+    const live = m === 'ready' || m === 'add_form' || m === 'empty';
+    const empty = m === 'empty';
+    const emptyLines = ['Nothing is parked in Someday/Maybe yet.', 'No reference kept yet.', 'Nothing is set to come back on a date.', 'No checklists yet.'];
+    const holders = ['Something you might do one day', 'A link or a note to keep', 'What should come back, and when?', 'Name the checklist'];
+    return { theme: this.props.theme ?? 'light', 
+      tabs: T.map((x, i) => ({ label: x.label, n: x.n, sel: i === t ? 'true' : 'false', cls: i === t ? 'tab on' : 'tab', pick: () => this.setState({ t: i }) })),
+      explain: c.explain, addLabel: c.add, showAdd: m === 'add_form', addPlaceholder: holders[t], isLoading: m === 'loading', isError: m === 'error', isEmpty: empty, emptyLine: emptyLines[t], showMore: live && !empty && t === 1,
+      groups: (live && !empty ? c.groups : []).map((g) => ({ name: g.name, icls: 'lic k-' + (g.kind || 'ref'), items: g.items.map((i) => ({ ...i, when: i.when || '', wcls: /today/i.test(i.when || '') ? 'lwhen now' : 'lwhen' })) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

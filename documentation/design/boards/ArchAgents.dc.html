@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Assistant and research runs</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.ar{position:relative;overflow:hidden;background:var(--cinder-surface-canvas);color:var(--cinder-text-default);font-family:var(--cinder-font-sans)}
+.ar-title{position:absolute;font-size:28px;line-height:36px;font-weight:600;letter-spacing:-0.02em}
+.ar-sub{position:absolute;font-size:16px;line-height:24px;color:var(--cinder-text-muted)}
+.ar-col{position:absolute;font-size:13px;line-height:16px;font-weight:600;color:var(--cinder-text-muted)}
+.ar-lab{position:absolute;font-size:13px;line-height:16px;color:var(--cinder-text-muted);text-align:center}
+.ar-band{position:absolute;box-sizing:border-box;border-radius:var(--cinder-radius-lg);background:var(--cinder-surface-inset)}
+.ar-band.line{background:none;border:1px solid var(--cinder-border-strong)}
+.dg{display:flex;align-items:center;gap:8px;padding:12px 16px;border:1px solid var(--cinder-border-control);border-radius:var(--cinder-radius-md);background:var(--cinder-surface-raised);font-size:15px;line-height:22px;color:var(--cinder-text-default);text-align:left;overflow:hidden}
+.dg.top{align-items:flex-start}
+.dg > span{font-size:13px;line-height:18px}
+.dg > span > b{font-size:15px;line-height:22px}
+.dg.mid{justify-content:center;text-align:center}
+.dg .d{font-size:13px;line-height:18px;color:var(--cinder-text-muted)}
+.dg .t{font-family:var(--cinder-font-mono);font-size:12px;line-height:18px;color:var(--cinder-text-subtle)}
+.dg.own{background:var(--cinder-accent-background);border-color:var(--cinder-accent-border)}
+.dg.own .t{color:var(--cinder-accent-text)}
+.dg.cf{background:var(--cinder-surface-inset)}
+.dg.ext{border-style:dashed}
+.dg.note{background:var(--cinder-surface-raised);border-color:var(--cinder-border-strong)}
+.dg.step{border-radius:var(--cinder-radius-full);justify-content:center;text-align:center;padding:4px;font-size:13px;font-weight:600;background:var(--cinder-surface-inverse);color:var(--cinder-text-inverse);border:0}
+.ar-legend{position:absolute;display:flex;flex-wrap:wrap;gap:8px 24px;font-size:13px;line-height:16px;color:var(--cinder-text-muted)}
+.ar-legend span{display:inline-flex;align-items:center;gap:8px}
+.ar-legend i{display:inline-block;width:24px;height:16px;box-sizing:border-box;border:1px solid var(--cinder-border-control);border-radius:4px;background:var(--cinder-surface-raised)}
+.ar-legend i.own{background:var(--cinder-accent-background);border-color:var(--cinder-accent-border)}
+.ar-legend i.cf{background:var(--cinder-surface-inset)}
+.ar-legend i.ext{border-style:dashed}
+.ar-text{position:absolute;font-size:14px;line-height:21px;color:var(--cinder-text-default)}
+.ar-text b{font-weight:600}
+.ar-text .m{color:var(--cinder-text-muted)}
+code,.mono{font-family:var(--cinder-font-mono);font-size:0.92em}
+</style></helmet>
+<div data-theme="light" class="ar" style="width: 1720px; height: 1168px;">
+<div class="ar-band " style="left: 64px; top: 240px; width: 1592px; height: 200px;"></div>
+<div class="ar-band " style="left: 64px; top: 472px; width: 1592px; height: 264px;"></div>
+<div class="ar-band " style="left: 64px; top: 768px; width: 1592px; height: 200px;"></div>
+<svg role="img" aria-label="From Clarify asks to Gather" width="55" height="8" viewBox="0 0 55 8" preserveAspectRatio="none" style="position: absolute; left: 304px; top: 348px; width: 55px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-1" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 51 4" marker-end="url(#dc-arrow-head-filled-1)"></path></svg>
+<svg role="img" aria-label="From Gather to One model call" width="55" height="8" viewBox="0 0 55 8" preserveAspectRatio="none" style="position: absolute; left: 568px; top: 348px; width: 55px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-2" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 51 4" marker-end="url(#dc-arrow-head-filled-2)"></path></svg>
+<svg role="img" aria-label="From One model call to Three options" width="55" height="8" viewBox="0 0 55 8" preserveAspectRatio="none" style="position: absolute; left: 832px; top: 348px; width: 55px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-3" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 51 4" marker-end="url(#dc-arrow-head-filled-3)"></path></svg>
+<svg role="img" aria-label="From Three options to Note of what it used" width="55" height="8" viewBox="0 0 55 8" preserveAspectRatio="none" style="position: absolute; left: 1096px; top: 348px; width: 55px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-4" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 51 4" marker-end="url(#dc-arrow-head-filled-4)"></path></svg>
+<svg role="img" aria-label="From Start research to Budget check" width="55" height="8" viewBox="0 0 55 8" preserveAspectRatio="none" style="position: absolute; left: 304px; top: 636px; width: 55px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-5" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 51 4" marker-end="url(#dc-arrow-head-filled-5)"></path></svg>
+<svg role="img" aria-label="From Budget check to Next step, within limits" width="55" height="8" viewBox="0 0 55 8" preserveAspectRatio="none" style="position: absolute; left: 568px; top: 636px; width: 55px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-6" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 51 4" marker-end="url(#dc-arrow-head-filled-6)"></path></svg>
+<svg role="img" aria-label="From Next step to Agent turn" width="55" height="8" viewBox="0 0 55 8" preserveAspectRatio="none" style="position: absolute; left: 832px; top: 636px; width: 55px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-7" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 51 4" marker-end="url(#dc-arrow-head-filled-7)"></path></svg>
+<svg role="img" aria-label="From Agent turn to Progress" width="55" height="8" viewBox="0 0 55 8" preserveAspectRatio="none" style="position: absolute; left: 1096px; top: 636px; width: 55px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-8" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 51 4" marker-end="url(#dc-arrow-head-filled-8)"></path></svg>
+<svg role="img" aria-label="From Progress to Report, when the brief is done" width="55" height="8" viewBox="0 0 55 8" preserveAspectRatio="none" style="position: absolute; left: 1360px; top: 636px; width: 55px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-9" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 51 4" marker-end="url(#dc-arrow-head-filled-9)"></path></svg>
+<svg aria-hidden="true" width="8" height="48" viewBox="0 0 8 48" preserveAspectRatio="none" style="position: absolute; left: 1252px; top: 528px; width: 8px; height: 48px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 4 48 L 4 0"></path></svg>
+<svg aria-hidden="true" width="792" height="8" viewBox="0 0 792 8" preserveAspectRatio="none" style="position: absolute; left: 464px; top: 524px; width: 792px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 792 4 L 0 4"></path></svg>
+<svg role="img" aria-label="From Progress back to Budget check, before each further step" width="8" height="47" viewBox="0 0 8 47" preserveAspectRatio="none" style="position: absolute; left: 460px; top: 528px; width: 8px; height: 47px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-10" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 43" marker-end="url(#dc-arrow-head-filled-10)"></path></svg>
+<svg role="img" aria-label="From Alarm to Weft maintenance" width="55" height="8" viewBox="0 0 55 8" preserveAspectRatio="none" style="position: absolute; left: 568px; top: 876px; width: 55px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-11" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 51 4" marker-end="url(#dc-arrow-head-filled-11)"></path></svg>
+<svg role="img" aria-label="From Weft maintenance up to Next step" width="8" height="111" viewBox="0 0 8 111" preserveAspectRatio="none" style="position: absolute; left: 724px; top: 705px; width: 8px; height: 111px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-12" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 4 111 L 4 4" marker-end="url(#dc-arrow-head-filled-12)"></path></svg>
+<div class="dg own " data-id="s1" style="position: absolute; left: 96px; top: 288px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Clarify asks</b><br><span class="d">For three ways to word a capture.</span></span></div>
+<div class="dg own " data-id="s2" style="position: absolute; left: 360px; top: 288px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Gather</b><br><span class="d">Only the records this suggestion needs, and How I work.</span><br><span class="t">person object</span></span></div>
+<div class="dg pkg " data-id="s3" style="position: absolute; left: 624px; top: 288px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>One model call</b><br><span class="d">Through AI Gateway, with a time limit and a spend record.</span><br><span class="t">operative-anthropic</span></span></div>
+<div class="dg own " data-id="s4" style="position: absolute; left: 888px; top: 288px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Three options</b><br><span class="d">Board 31b. Nothing saves until the person picks.</span></span></div>
+<div class="dg own " data-id="s5" style="position: absolute; left: 1152px; top: 288px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Note of what it used</b><br><span class="d">Kept with the suggestion, as Settings promises.</span></span></div>
+<div class="dg own " data-id="r1" style="position: absolute; left: 96px; top: 576px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Start research</b><br><span class="d">Board 52. Starting approves this public brief.</span></span></div>
+<div class="dg own " data-id="r2" style="position: absolute; left: 360px; top: 576px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Budget check</b><br><span class="d">Minutes, pages and spend for the run, and the monthly cap.</span></span></div>
+<div class="dg pkg " data-id="r3" style="position: absolute; left: 624px; top: 576px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Next step</b><br><span class="d">Weft records it before it runs, so a crash resumes here.</span><br><span class="t">weft</span></span></div>
+<div class="dg pkg " data-id="r4" style="position: absolute; left: 888px; top: 576px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Agent turn</b><br><span class="d">Search, read pages, compare.</span><br><span class="t">operative, armorer</span></span></div>
+<div class="dg own " data-id="r5" style="position: absolute; left: 1152px; top: 576px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Progress</b><br><span class="d">An event per step: the run page and Waiting For update.</span></span></div>
+<div class="dg own " data-id="r6" style="position: absolute; left: 1416px; top: 576px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Report</b><br><span class="d">Lands in the Inbox, with its sources.</span></span></div>
+<div class="dg cf " data-id="a1" style="position: absolute; left: 360px; top: 816px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Alarm</b><br><span class="d">The person object’s one alarm, set for the next due step.</span><br><span class="t">Durable Object</span></span></div>
+<div class="dg pkg " data-id="a2" style="position: absolute; left: 624px; top: 816px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Weft maintenance</b><br><span class="d">runMaintenance() runs whatever is due.</span><br><span class="t">weft</span></span></div>
+<div class="ar-title" style="left: 64px; top: 64px; width: 1400px;">Assistant suggestions and research runs</div>
+<div class="ar-sub" style="left: 64px; top: 108px; width: 1560px;">Suggestions are one model call inside a request. Research runs take minutes, so they run on Weft inside the person object and keep going with no tab open.</div>
+<div class="ar-legend" style="left: 64px; top: 172px; width: 900px;"><span><i class="own"></i>Barnegat code</span><span><i class="pkg"></i>A @lostgradient package</span><span><i class="cf"></i>A Cloudflare product</span><span><i class="ext"></i>Outside Cloudflare</span></div>
+<div class="ar-col" style="left: 88px; top: 256px; width: 600px;">A suggestion: one request</div>
+<div class="ar-col" style="left: 88px; top: 488px; width: 600px;">A research run: minutes, with no tab open</div>
+<div class="ar-lab" style="left: 796px; top: 500px; width: 128px;">before each step</div>
+<div class="ar-col" style="left: 88px; top: 784px; width: 600px;">What keeps it moving</div>
+<div class="ar-text" style="left: 904px; top: 832px; width: 640px;"><span class="m">Stop on the run page cancels the Weft run. A run that could go over a cap isn’t started; one that reaches a limit stops and keeps what it found.</span></div>
+<div class="ar-text" style="left: 64px; top: 1032px; width: 1592px;"><b>Shared rules</b><ul style="margin: 8px 0 0; padding-left: 20px; columns: 2; column-gap: 48px;"><li>Talk it through works like a suggestion: one request per turn, the conversation kept on the capture.</li><li>Every model call goes through AI Gateway: one place for logs, caching, rate limits and spend.</li><li>Search gets only approved queries and public page requests; the model gets the public brief and public results.</li><li>Everything works with the assistant switched off.</li></ul></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1720,"height":1168}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

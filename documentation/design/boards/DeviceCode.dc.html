@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Approve a device code</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.gate{min-height:900px;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:flex-start;padding:40px 24px;box-sizing:border-box;background:var(--cinder-surface-canvas)}
+.gcol{width:100%;max-width:560px;display:flex;flex-direction:column;gap:20px}
+.brandrow{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px}
+.big{min-height:48px;justify-content:center;font-size:16px}
+.ferr{margin:0;color:var(--cinder-status-danger-text,var(--cinder-status-danger-solid));font-size:0.8333rem;font-weight:500}
+.gnote{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border:1px solid var(--cinder-border);border-radius:var(--radius-lg,12px);background:var(--cinder-surface-muted,transparent)}
+.gnote.ok{border-color:var(--cinder-status-success-border,var(--cinder-border));background:var(--cinder-status-success-background,transparent)}
+.gnote.warn{border-color:var(--cinder-status-warning-border,var(--cinder-border));background:var(--cinder-status-warning-background,transparent)}
+.code{font-family:var(--cinder-font-mono,ui-monospace,monospace);font-size:20px;letter-spacing:0.12em;text-transform:uppercase}
+.grant{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:16px 0;border-top:1px solid var(--cinder-border-muted)}
+.grant input{margin-top:3px}
+.grant ul{margin:6px 0 0;padding-left:18px;color:var(--cinder-text-muted);font-size:14px;line-height:1.6}
+.endrow{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.proto{position:absolute;top:16px;right:16px;box-sizing:border-box}
+@container app (max-width: 700px){.proto{position:static;align-self:stretch;min-width:0;max-width:100%;box-sizing:border-box}.proto .seg{flex-wrap:wrap}.gate{padding:16px}.endrow{flex-direction:column-reverse;align-items:stretch}.endrow .btn{min-height:44px}}</style></helmet>
+<div data-theme="{{theme}}" class="gate" style="container: app / inline-size; position: relative;">
+  <sc-if value="{{showProto}}" hint-placeholder-val="{{true}}"><div class="proto"><div class="seg" role="tablist" aria-label="Example state"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="6"><button type="button" role="tab" aria-selected="{{t.sel}}" class="{{t.cls}}" onClick="{{t.pick}}">{{t.label}}</button></sc-for></div></div></sc-if>
+  <section class="gcol" aria-labelledby="dc-h">
+    <span class="brandrow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--cinder-accent-text);"><path d="M9 7.5 12 5l3 2.5"></path><path d="M9.5 7.5h5v3h-5z"></path><path d="M10 10.5 9 20h6l-1-9.5"></path><path d="M7 20h10"></path><path d="M3.5 7 7 8"></path><path d="M20.5 7 17 8"></path></svg>Barnegat</span>
+    <sc-if value="{{is.enter}}" hint-placeholder-val="{{true}}">
+      <form class="col" style="gap: 20px;" onSubmit="{{submit}}" novalidate>
+        <div class="col" style="gap: 6px;"><h1 id="dc-h">Connect a device</h1><span class="mut">Enter the code your device shows, such as BCDF-GHJK.</span></div>
+        <sc-if value="{{prefilled}}" hint-placeholder-val="{{false}}"><div class="gnote" role="note"><strong>Filled in from a link</strong><span>Check that this code matches the one on your device before you continue.</span></div></sc-if>
+        <div class="col" style="gap: 6px;">
+          <label class="fld">Code<input class="code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="9" aria-invalid="{{codeBad}}" aria-describedby="dc-err" value="{{code}}" onChange="{{typeCode}}" disabled="{{limited}}"></label>
+          <sc-if value="{{hasError}}" hint-placeholder-val="{{false}}"><p class="ferr" id="dc-err" role="alert">{{errorText}}</p></sc-if>
+          <sc-if value="{{noError}}" hint-placeholder-val="{{true}}"><span class="sub">Capitals and the hyphen are added for you.</span></sc-if>
+        </div>
+        <div class="endrow"><a class="btn" href="Settings.dc.html">Cancel</a><button class="btn pri" type="submit" disabled="{{limited}}">Continue</button></div>
+      </form>
+    </sc-if>
+    <sc-if value="{{is.consent}}" hint-placeholder-val="{{false}}">
+      <div class="col" style="gap: 6px;"><h1 id="dc-h">Connect Codex to Barnegat?</h1><span class="mut">Codex on another device is asking for access with the code BCDF-GHJK.</span></div>
+      <div>
+        <label class="grant"><input type="checkbox" checked="{{read}}" onChange="{{toggleRead}}"><span><strong>Read your lists</strong>
+          <ul><li>Inbox captures, including their original text and notes</li><li>Actions, projects and their notes</li><li>People, Waiting For and reference records</li></ul></span></label>
+        <label class="grant" style="padding-left: 28px;"><input type="checkbox" checked="{{closed}}" disabled="{{noRead}}" onChange="{{toggleClosed}}"><span><strong>Include closed records</strong><br><span class="mut" style="font-size: 14px;">Completed and cancelled actions and projects.</span></span></label>
+        <label class="grant"><input type="checkbox" checked="{{add}}" onChange="{{toggleAdd}}"><span><strong>Add captures</strong><br><span class="mut" style="font-size: 14px;">Plain text to your Inbox, marked as from Codex.</span></span></label>
+        <label class="grant"><input type="checkbox" checked="{{organize}}" onChange="{{toggleOrganize}}"><span><strong>Organize your lists</strong><br><span class="mut" style="font-size: 14px;">Clarify, edit, complete and delete records. Each change is marked as from Codex.</span></span></label>
+        <div class="grant" style="border-bottom: 1px solid var(--cinder-border-muted);"><span style="color: var(--cinder-text-muted);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg></span><span class="mut" style="font-size: 14px;">Never shared: attachment files, passkeys and other credentials.</span></div>
+      </div>
+      <div class="endrow"><button class="btn" type="button" onClick="{{deny}}">Don’t connect</button><sc-if value="{{none}}" hint-placeholder-val="{{true}}"><button class="btn pri" type="button" disabled>Allow</button></sc-if><sc-if value="{{some}}" hint-placeholder-val="{{false}}"><button class="btn pri" type="button" onClick="{{allow}}">{{allowLabel}}</button></sc-if></div>
+    </sc-if>
+    <sc-if value="{{is.done}}" hint-placeholder-val="{{false}}">
+      <div class="gnote ok" role="status"><strong id="dc-h">Codex is connected</strong><span>Go back to Codex. It finishes connecting on its own.</span><span class="row" style="gap: 6px; flex-wrap: wrap; padding-top: 6px;"><span class="sub">Allowed:</span><sc-for list="{{granted}}" as="g" hint-placeholder-count="2"><span class="bd info">{{g}}</span></sc-for></span></div>
+      <a class="btn big" href="SettingsClients.dc.html">See connected clients</a>
+    </sc-if>
+    <sc-if value="{{is.denied}}" hint-placeholder-val="{{false}}">
+      <div class="gnote" role="status"><strong id="dc-h">Codex wasn’t connected</strong><span>Nothing was shared. You can close this page.</span></div>
+    </sc-if>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["","normalizing","bad-characters","prefilled","connected"],"default":""},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const base = { st: 'enter', problem: '', code: '', read: false, closed: false, add: false, organize: false, prefilled: false };
+    const INIT = { 'normalizing': { code: 'BCDF-GHJK' }, 'bad-characters': { code: 'BCDF-GH1K', problem: 'chars' }, 'prefilled': { code: 'BCDF-GHJK', prefilled: true }, 'connected': { st: 'done', read: true, add: true } };
+    this.state = Object.assign(base, INIT[this.props.state ?? ''] || {});
+  }
+  renderVals() {
+    const s = this.state;
+    const P = {
+      wrong: 'That code doesn’t match a device that’s waiting. Check it, or start connecting again on the device.',
+      expired: 'That code has expired. Start connecting again on the device to get a new one.',
+      limited: 'Too many codes tried. Wait a minute, then try again.',
+      chars: 'Codes use letters only. Check the code on your device.'
+    };
+    const n = (s.read ? 1 : 0) + (s.read && s.closed ? 1 : 0) + (s.add ? 1 : 0) + (s.organize ? 1 : 0);
+    const go = (st, problem) => () => this.setState({ st, problem, prefilled: false, code: problem ? 'BCDF-GHJX' : '', read: st === 'done', closed: false, add: st === 'done', organize: false });
+    const tabs = [['enter', '', 'Enter code'], ['enter', 'wrong', 'Wrong code'], ['enter', 'expired', 'Expired'], ['enter', 'limited', 'Too many tries'], ['consent', '', 'Choose access'], ['done', '', 'Connected']];
+    const granted = [];
+    if (s.read) granted.push('Read your lists');
+    if (s.read && s.closed) granted.push('Include closed records');
+    if (s.add) granted.push('Add captures');
+    if (s.organize) granted.push('Organize your lists');
+    const norm = (v) => { const t = v.toUpperCase().replace(/[\s-]/g, ''); return /[^A-Z]/.test(t) ? null : (t.length > 4 ? t.slice(0, 4) + '-' + t.slice(4, 8) : t); };
+    return {
+      theme: this.props.theme ?? 'light', showProto: !this.props.state, prefilled: s.prefilled, granted,
+      is: { enter: s.st === 'enter', consent: s.st === 'consent', done: s.st === 'done', denied: s.st === 'denied' },
+      code: s.code, hasError: !!s.problem, noError: !s.problem, errorText: P[s.problem] || '', codeBad: s.problem && s.problem !== 'limited' ? 'true' : 'false', limited: s.problem === 'limited',
+      typeCode: (e) => { const v = e.target.value, c = norm(v); this.setState(c === null ? { code: v.toUpperCase(), problem: 'chars' } : { code: c, problem: s.problem === 'limited' ? 'limited' : '' }); },
+      submit: (e) => { if (e && e.preventDefault) e.preventDefault(); if (s.problem === 'limited' || s.problem === 'chars') return; const c = s.code.trim().toUpperCase(); this.setState(c === 'BCDF-GHJK' ? { st: 'consent', problem: '' } : { problem: 'wrong' }); },
+      read: s.read, closed: s.read && s.closed, add: s.add, organize: s.organize, noRead: !s.read,
+      toggleRead: () => this.setState(s.read ? { read: false, closed: false } : { read: true }), toggleClosed: () => this.setState({ closed: !s.closed }), toggleAdd: () => this.setState({ add: !s.add }), toggleOrganize: () => this.setState({ organize: !s.organize }),
+      none: n === 0, some: n > 0, allowLabel: n === 1 ? 'Allow 1 permission' : 'Allow ' + n + ' permissions',
+      allow: () => this.setState({ st: 'done' }), deny: () => this.setState({ st: 'denied' }),
+      tabs: tabs.map(([st, problem, label]) => { const on = s.st === st && s.problem === problem; return { label, sel: on ? 'true' : 'false', cls: on ? 'on' : '', pick: go(st, problem) }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

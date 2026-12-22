@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Decisions and open questions</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.ar{position:relative;overflow:hidden;background:var(--cinder-surface-canvas);color:var(--cinder-text-default);font-family:var(--cinder-font-sans)}
+.ar-title{position:absolute;font-size:28px;line-height:36px;font-weight:600;letter-spacing:-0.02em}
+.ar-sub{position:absolute;font-size:16px;line-height:24px;color:var(--cinder-text-muted)}
+.ar-col{position:absolute;font-size:13px;line-height:16px;font-weight:600;color:var(--cinder-text-muted)}
+.ar-lab{position:absolute;font-size:13px;line-height:16px;color:var(--cinder-text-muted);text-align:center}
+.ar-band{position:absolute;box-sizing:border-box;border-radius:var(--cinder-radius-lg);background:var(--cinder-surface-inset)}
+.ar-band.line{background:none;border:1px solid var(--cinder-border-strong)}
+.dg{display:flex;align-items:center;gap:8px;padding:12px 16px;border:1px solid var(--cinder-border-control);border-radius:var(--cinder-radius-md);background:var(--cinder-surface-raised);font-size:15px;line-height:22px;color:var(--cinder-text-default);text-align:left;overflow:hidden}
+.dg.top{align-items:flex-start}
+.dg > span{font-size:13px;line-height:18px}
+.dg > span > b{font-size:15px;line-height:22px}
+.dg.mid{justify-content:center;text-align:center}
+.dg .d{font-size:13px;line-height:18px;color:var(--cinder-text-muted)}
+.dg .t{font-family:var(--cinder-font-mono);font-size:12px;line-height:18px;color:var(--cinder-text-subtle)}
+.dg.own{background:var(--cinder-accent-background);border-color:var(--cinder-accent-border)}
+.dg.own .t{color:var(--cinder-accent-text)}
+.dg.cf{background:var(--cinder-surface-inset)}
+.dg.ext{border-style:dashed}
+.dg.note{background:var(--cinder-surface-raised);border-color:var(--cinder-border-strong)}
+.dg.step{border-radius:var(--cinder-radius-full);justify-content:center;text-align:center;padding:4px;font-size:13px;font-weight:600;background:var(--cinder-surface-inverse);color:var(--cinder-text-inverse);border:0}
+.ar-legend{position:absolute;display:flex;flex-wrap:wrap;gap:8px 24px;font-size:13px;line-height:16px;color:var(--cinder-text-muted)}
+.ar-legend span{display:inline-flex;align-items:center;gap:8px}
+.ar-legend i{display:inline-block;width:24px;height:16px;box-sizing:border-box;border:1px solid var(--cinder-border-control);border-radius:4px;background:var(--cinder-surface-raised)}
+.ar-legend i.own{background:var(--cinder-accent-background);border-color:var(--cinder-accent-border)}
+.ar-legend i.cf{background:var(--cinder-surface-inset)}
+.ar-legend i.ext{border-style:dashed}
+.ar-text{position:absolute;font-size:14px;line-height:21px;color:var(--cinder-text-default)}
+.ar-text b{font-weight:600}
+.ar-text .m{color:var(--cinder-text-muted)}
+code,.mono{font-family:var(--cinder-font-mono);font-size:0.92em}
+
+.pg{box-sizing:border-box;padding:64px;display:flex;flex-direction:column;gap:32px;background:var(--cinder-surface-canvas);color:var(--cinder-text-default);font-family:var(--cinder-font-sans);overflow:hidden}
+.pg h1{font-size:28px;line-height:36px;font-weight:600;letter-spacing:-0.02em;margin:0}
+.pg h2{font-size:18px;line-height:24px;font-weight:600;margin:0}
+.pg .lede{font-size:16px;line-height:24px;color:var(--cinder-text-muted);max-width:none;margin:8px 0 0}
+.pg section{display:flex;flex-direction:column;gap:12px}
+.pt{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;line-height:21px;border:1px solid var(--cinder-border-strong);border-radius:var(--cinder-radius-md)}
+.pt th,.pt td{text-align:left;vertical-align:top;padding:12px 16px;border-bottom:1px solid var(--cinder-border-muted)}
+.pt thead th{font-size:13px;line-height:16px;font-weight:600;color:var(--cinder-text-muted);background:var(--cinder-surface-inset);border-bottom:1px solid var(--cinder-border-strong)}
+.pt tbody th{font-weight:600}
+.pt tbody tr:last-child th,.pt tbody tr:last-child td{border-bottom:0}
+.pt code{font-family:var(--cinder-font-mono);font-size:13px;color:var(--cinder-text-default);background:var(--cinder-surface-inset);border-radius:4px;padding:1px 4px}
+.pt .m{color:var(--cinder-text-muted)}
+.pt p{margin:0}
+.pt p+p{margin-top:6px}
+
+.steps{display:flex;align-items:stretch;gap:12px}
+.stp{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px;padding:12px 16px;border:1px solid var(--cinder-border-control);border-radius:var(--cinder-radius-md);background:var(--cinder-surface-raised);font-size:13px;line-height:18px;color:var(--cinder-text-muted)}
+.stp b{font-size:15px;line-height:22px;color:var(--cinder-text-default)}
+.stp code{font-family:var(--cinder-font-mono);font-size:12px;color:var(--cinder-text-default);overflow-wrap:anywhere}
+.chev{align-self:center;font-size:20px;color:var(--cinder-text-subtle)}
+.tag{display:inline-block;font-size:12px;line-height:18px;font-weight:500;padding:0 6px;border-radius:var(--cinder-radius-sm);background:var(--cinder-status-neutral-background);color:var(--cinder-status-neutral-text);white-space:nowrap}
+.tag.you{background:var(--cinder-accent-background);color:var(--cinder-accent-text)}
+</style></helmet>
+<div data-theme="light" class="pg" style="width: 1440px; height: 1456px;">
+<header><h1>Decisions and open questions</h1><p class="lede">Decided rows are the owner’s calls. Assumed rows hold unless the owner overturns them, and the spikes settle in Foundation before the work that depends on them.</p></header><section aria-labelledby="dc-t"><h2 id="dc-t" class="vh">Decisions</h2><table class="pt"><thead><tr><th scope="col" style="width: 17%;">Decision</th><th scope="col" style="width: 25%;">Why it was open</th><th scope="col" style="width: 28%;">Where it stands</th><th scope="col" style="width: 20%;">What it costs</th><th scope="col" style="width: 10%;">Status</th></tr></thead><tbody>
+<tr><th scope="row">D1. How much may MCP clients do?</th><td>Consent (62) and Connected clients (67) allowed only reading and adding captures.</td><td>Decided 2026-12-15: full MCP is in the MVP. Every operation is a tool behind an Organize permission that starts unticked; boards 62 and 67 change. Research waits for research runs.</td><td>A mistaken agent could change real records, so the permission stays off until ticked.</td><td><span class="tag you">Decided</span></td></tr>
+<tr><th scope="row">D2. Svelte or React?</th><td>narrowleaf is React Router. Cinder, backchannel-svelte, connected-apps and Velveteen are Svelte.</td><td>Svelte 5 on Velveteen, in a new repository (decided 2026-12-15).</td><td>Readyset still calls Velveteen provisional, and none of narrowleaf’s React code carries over.</td><td><span class="tag you">Decided</span></td></tr>
+<tr><th scope="row">D3. Where do records live?</th><td>narrowleaf keeps them in a Durable Object per person. Readyset keeps records in D1 and uses objects to coordinate.</td><td>A SQLite Durable Object per person: the class Person, bound as PEOPLE (names decided 2026-12-15).</td><td>No SQL across people, such as an admin view, without exporting first.</td><td><span class="tag">Assumed here</span></td></tr>
+<tr><th scope="row">D4. What runs long work?</th><td>Weft from corvidae, or Cloudflare Workflows.</td><td>Weft inside the person object, driven by its alarm. Foundation’s Weft spike decides; a failed claim closes with the fallback’s tests passing.</td><td>We run Weft’s maintenance ourselves; Workflows would bring a dashboard and retries for free.</td><td><span class="tag">Needs a spike</span></td></tr>
+<tr><th scope="row">D5. Does Backchannel’s WebSocket transport hibernate?</th><td>Its handler takes a WebSocketPair socket and never calls acceptWebSocket.</td><td>Foundation’s live-feed spike decides between Backchannel’s transport and a thin hibernating adapter, proven in a preview.</td><td>Likely a small adapter of our own.</td><td><span class="tag">Needs a spike</span></td></tr>
+<tr><th scope="row">D6. Push needs a service worker</th><td>Settings promises push. narrowleaf decided on no service worker yet (its record 0030).</td><td>Decided 2026-12-15: push is in the MVP, through a service worker that handles push and nothing else.</td><td>A service worker needs careful versioning, or old pages linger.</td><td><span class="tag you">Decided</span></td></tr>
+<tr><th scope="row">D7. Which web search provider?</th><td>Research runs need search that gets only approved queries.</td><td>A short bake-off on the board 52 brief: quality, price and terms. Research runs come after the MVP.</td><td>Another outside service, with its own terms and costs.</td><td><span class="tag you">Needs you</span></td></tr>
+<tr><th scope="row">D8. cf or Wrangler?</th><td>Cloudflare recommends its cf CLI for new projects; velveteen dev runs Wrangler.</td><td>Wrangler for development and deployment, revisited when Velveteen supports cf.</td><td>Two configuration formats to keep an eye on.</td><td><span class="tag">Assumed here</span></td></tr>
+<tr><th scope="row">D9. A screen for device codes</th><td>Clients without a browser approve with a code on a Barnegat page the prototype doesn’t have.</td><td>Decided 2026-12-15: a device-code screen beside board 62, designed before the Full MCP project’s issues.</td><td>One more screen to design and test.</td><td><span class="tag you">Decided</span></td></tr>
+<tr><th scope="row">D10. Package readiness</th><td>Several corvidae packages are young, and Readyset tracks what each one claims against what it has shown.</td><td>Pin exact versions, and prove each claim we lean on with a test first: Foundation’s three spikes.</td><td>Time up front.</td><td><span class="tag">Needs a spike</span></td></tr>
+<tr><th scope="row">D11. Where does production start?</th><td>No domain is registered yet.</td><td>Decided 2026-12-15: https://barnegat.lostgradient.workers.dev until a domain is registered.</td><td>Passkeys belong to the hostname, so moving later means re-creating them. The domain should be in place before sign-in reaches production.</td><td><span class="tag you">Decided</span></td></tr>
+<tr><th scope="row">D12. What carries over from Narrowleaf?</th><td>Narrowleaf holds real captures in production.</td><td>Decided 2026-12-15: nothing. Barnegat starts fresh, and Narrowleaf’s own roadmap stays as it is.</td><td>Anything in Narrowleaf is re-captured by hand.</td><td><span class="tag you">Decided</span></td></tr>
+<tr><th scope="row">D13. How do changes reach main?</th><td>Narrowleaf merges agents’ work into project branches first.</td><td>Decided 2026-12-15: pull requests go straight into main, and only the owner merges.</td><td>Every merge waits on the owner.</td><td><span class="tag you">Decided</span></td></tr>
+</tbody></table></section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1456}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

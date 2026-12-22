@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reopen a clarified capture</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div data-theme="{{theme}}" class="shell">
+  
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7.5 12 5l3 2.5"></path><path d="M9.5 7.5h5v3h-5z"></path><path d="M10 10.5 9 20h6l-1-9.5"></path><path d="M7 20h10"></path><path d="M3.5 7 7 8"></path><path d="M20.5 7 17 8"></path></svg><span>Barnegat</span></a>
+    <a class="nl" href="Main.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"></path></svg><span class="nlt">Home</span></span></a>
+    <a class="nl on" href="Inbox.dc.html" aria-current="page"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg><span class="nlt">Inbox</span></span></a>
+    <a class="nl" href="Actions.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg><span class="nlt">Actions</span></span></a>
+    <a class="nl" href="Projects.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg><span class="nlt">Projects</span></span></a>
+    <a class="nl" href="People.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span class="nlt">People</span></span></a>
+    <a class="nl" href="Calendar.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path></svg><span class="nlt">Calendar</span></span></a>
+    <a class="nl" href="Library.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg><span class="nlt">Library</span></span></a>
+    <a class="nl" href="Review.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg><span class="nlt">Review</span></span></a>
+    <div style="flex: 1; min-height: 16px;"></div>
+    <a class="nl" href="Settings.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9"></path><path d="M14 17H5"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle></svg><span class="nlt">Settings</span></span></a>
+    <a class="nl nl-more" href="PhoneMore.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg><span class="nlt">More</span></span></a>
+  </nav>
+  <header class="topbar">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="Inbox.dc.html">Inbox</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">Reopen a capture</span></nav>
+    <a class="cmdk" href="Search.dc.html" role="button" aria-haspopup="dialog" aria-keyshortcuts="Meta+K C /"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg><span class="cmdk-text">Search or capture</span><span class="kbds" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span></a>
+    <a class="topcap" href="Capture.dc.html" aria-label="Capture"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></a>
+    <button class="acct" type="button" aria-haspopup="dialog" aria-label="Account menu for Jordan"><span class="acct-av" aria-hidden="true">J</span><span class="acct-name">Jordan</span><svg class="acct-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+  </header>
+  <main class="main" style="max-width: 960px;">
+    <div class="col" style="gap: 4px;">
+      <span class="sub">Capture, clarified Nov 7, 10:44 am</span>
+      <h1>Reopen “Look into a better home office setup”</h1>
+    </div>
+    <div class="co">
+      <div class="col" style="gap: 2px;"><strong>Undo isn’t available any more.</strong><span>Since you saved it, “Measure the available desk space” was completed and the project gained 2 actions.</span></div>
+    </div>
+
+    <sc-if value="{{showFailed}}" hint-placeholder-val="{{false}}"><div class="co dan" role="alert"><div class="col" style="gap: 2px; flex: 1 1 300px;"><strong>Couldn’t apply these changes</strong><span>Nothing was changed, and every choice below is kept. Retrying is safe.</span></div><button class="btn sm" type="button">Try again</button></div></sc-if>
+    <sc-if value="{{showChanged}}" hint-placeholder-val="{{false}}"><div class="co warn" role="alert"><div class="col" style="gap: 2px; flex: 1 1 300px;"><strong>A record changed while you were here</strong><span>“Measure the available desk space” was edited in another tab at 11:20 am. Nothing was applied, and your choices are kept. Review them, then apply again.</span></div><button class="btn sm" type="button">Review choices</button></div></sc-if>
+    <section class="card" aria-labelledby="rec-h">
+      <h2 id="rec-h" style="margin-bottom: 6px;">Records this capture created</h2>
+      <sc-for list="{{recs}}" as="r" hint-placeholder-count="2">
+        <div class="li" style="align-items: flex-start;">
+          <div class="col" style="gap: 2px; flex: 1 1 260px;">
+            <div class="row"><span class="bd">{{r.type}}</span><strong>{{r.title}}</strong></div>
+            <span class="sub">{{r.since}}</span>
+          </div>
+          <div class="seg" role="radiogroup" aria-label="What to do with {{r.title}}">
+            <sc-for list="{{r.choices}}" as="c" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{c.checked}}" class="{{c.cls}}" disabled="{{c.disabled}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for>
+          </div>
+          <sc-if value="{{r.hasNote}}" hint-placeholder-val="{{false}}"><span class="sub" style="flex-basis: 100%;">{{r.note}}</span></sc-if>
+          <sc-if value="{{r.hasLock}}" hint-placeholder-val="{{false}}"><span class="sub" id="lock-{{r.id}}" style="flex-basis: 100%;">{{r.lockNote}}</span></sc-if>
+          <sc-if value="{{r.hasDeps}}" hint-placeholder-val="{{false}}">
+            <div class="col" style="flex-basis: 100%; gap: 6px; padding: 10px 12px; border: 1px solid var(--cinder-status-warning-border); border-radius: var(--cinder-radius-md); background: var(--cinder-status-warning-background);" role="group" aria-labelledby="dep-h">
+              <strong id="dep-h">What happens to the 2 other open actions and 1 reference?</strong>
+              <sc-for list="{{deps}}" as="d" hint-placeholder-count="3"><label class="opt" style="cursor: pointer;"><input type="radio" name="deps" checked="{{d.checked}}" onChange="{{d.pick}}" style="margin-top: 1px;"> <span>{{d.label}}</span></label></sc-for>
+              <span class="sub">Removing the project needs one of these before it can be applied.</span>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </section>
+
+    <section class="card col" style="gap: 8px;" aria-labelledby="then-h">
+      <h2 id="then-h">Then</h2>
+      <label class="opt" style="cursor: pointer;"><input type="radio" name="then" defaultChecked="{{true}}" style="margin-top: 1px;"> <span>Clarify the capture again.</span></label>
+      <label class="opt" style="cursor: pointer;"><input type="radio" name="then" style="margin-top: 1px;"> <span>Apply these changes only.</span></label>
+    </section>
+
+    <div class="hd" style="align-items: center;">
+      <div class="row"><a class="btn" href="Inbox.dc.html">Cancel</a><sc-if value="{{canApply}}" hint-placeholder-val="{{true}}"><a class="btn pri" href="Clarify.dc.html">Apply and clarify again</a></sc-if><sc-if value="{{cannotApply}}" hint-placeholder-val="{{false}}"><button class="btn pri" type="button" disabled aria-describedby="apply-why">Apply and clarify again</button></sc-if></div>
+      <sc-if value="{{cannotApply}}" hint-placeholder-val="{{false}}"><span class="sub" id="apply-why">Choose what happens to the project’s other records first.</span></sc-if>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["ready","dependents","failed","changed"],"default":"ready"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); const st = props.state ?? 'ready'; this.state = { pick: st === 'dependents' ? [2, 0] : [0, 0], dep: null }; }
+  renderVals() {
+    const R = [
+      { type: 'Project', title: 'Home office is ready for daily use', since: 'Changed since: 2 more actions added, 1 reference linked', opts: ['Keep', 'Edit', 'Remove'],
+        notes: ['', 'Opens the project to edit its outcome or state.', 'Removing it also asks what happens to its 2 other open actions and 1 reference.'] },
+      { type: 'Action', title: 'Measure the available desk space', since: 'Completed Nov 8', opts: ['Keep', 'Edit', 'Remove'], locked: [false, false, true],
+        notes: ['', 'Completed actions can be edited, not removed.', ''] }
+    ];
+    const p = this.state.pick; const st = this.props.state ?? 'ready'; const dep = this.state.dep;
+    const depOn = p[0] === 2;
+    return { theme: this.props.theme ?? 'light', 
+      showFailed: st === 'failed', showChanged: st === 'changed',
+      canApply: !depOn || dep !== null, cannotApply: depOn && dep === null,
+      deps: ['Keep them, unlinked from this project', 'Move them to another project', 'Remove them too'].map((label, i) => ({ label, checked: dep === i, pick: () => this.setState({ dep: i }) })),
+      recs: R.map((r, ri) => ({
+        id: 'r' + ri, type: r.type, title: r.title, since: r.since, note: (ri === 0 && depOn) ? '' : r.notes[p[ri]], hasNote: !!((ri === 0 && depOn) ? '' : r.notes[p[ri]]),
+        hasLock: !!r.locked, lockNote: r.locked ? 'Remove isn’t available: this action is completed. You can keep or edit it.' : '', hasDeps: ri === 0 && depOn,
+        choices: r.opts.map((label, ci) => ({ label, checked: p[ri] === ci ? 'true' : 'false', cls: p[ri] === ci ? 'on' : '', disabled: !!(r.locked && r.locked[ci]),
+          pick: () => { const n = p.slice(); n[ri] = ci; this.setState({ pick: n }); } }))
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

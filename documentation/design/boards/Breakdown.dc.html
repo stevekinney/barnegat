@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Break an action into steps</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.k-agent{--tint:var(--cinder-accent-solid);--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8V4H8'/%3E%3Crect width='16' height='12' x='4' y='8' rx='2'/%3E%3Cpath d='M2 14h2'/%3E%3Cpath d='M20 14h2'/%3E%3Cpath d='M15 13v2'/%3E%3Cpath d='M9 13v2'/%3E%3C/svg%3E")}
+.k-waiting{--tint:var(--cinder-status-warning-solid);--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/svg%3E")}
+.k-ask{--tint:var(--cinder-status-danger-solid);--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E")}
+
+.bk{max-width:1180px}
+.bgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:40px;align-items:start}
+.hint{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-top:1px solid var(--cinder-border-muted);border-bottom:1px solid var(--cinder-border-muted)}
+.ava{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--cinder-accent-background);color:var(--cinder-accent-text);font-weight:600}
+.srow{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--cinder-border-muted)}
+.ord{font-size:13px;font-weight:500;color:var(--cinder-text-subtle);padding-top:5px;font-variant-numeric:tabular-nums;text-align:right}
+.srow.first .ord{color:var(--cinder-accent-text)}
+.sb{display:flex;flex-direction:column;gap:2px;min-width:0}
+.bare{display:block;border:0;background:transparent;font:inherit;font-weight:500;line-height:1.45;color:inherit;padding:4px 6px;margin:0 -6px;border-radius:6px;width:calc(100% + 12px);box-sizing:border-box;resize:none;field-sizing:content;min-height:0}
+.bare:hover{background:color-mix(in oklch,var(--cinder-accent-solid) 8%,transparent)}
+.bare:focus{outline:2px solid var(--cinder-ring-color);outline-offset:0;background:var(--cinder-control-background)}
+.smeta{font-size:13px;color:var(--cinder-text-muted);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.nexttag{font-weight:600;color:var(--cinder-text-default)}.nexttag:empty,.agentnote:empty{display:none}
+.agentnote{display:inline-flex;align-items:center;gap:4px;font-weight:500;color:var(--cinder-text-muted)}
+.srow{grid-template-columns:28px 24px minmax(0,1fr)}
+.srow.dragging{opacity:.5}
+.grip{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--cinder-text-subtle);cursor:grab}
+.grip:hover{background:var(--cinder-surface-hover);color:var(--cinder-text-default)}
+.grip:focus-visible{outline:2px solid var(--cinder-ring-color);outline-offset:0}
+.rmv{margin-left:auto;color:var(--cinder-status-danger-text)}
+.undoline{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;margin:8px 0;border-radius:8px;background:var(--cinder-surface-inset);font-size:13px}
+.side{display:flex;flex-direction:column;gap:14px}
+.side h2{font-size:16px}
+.endrow{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding-top:16px}
+@container app (max-width: 900px){.bgrid{grid-template-columns:minmax(0,1fr);gap:24px}}
+@container app (max-width: 560px){.hint{grid-template-columns:28px minmax(0,1fr)}.hint .btn{grid-column:2;justify-self:start}.endrow .btn{flex:1 1 0;min-height:44px}.srow{grid-template-columns:32px 26px minmax(0,1fr);column-gap:8px;row-gap:2px;align-items:start;padding:10px 0;margin:0;border:0;border-bottom:1px solid var(--cinder-border-muted);border-radius:0;background:none}.srow .ord{width:26px;height:26px;padding:0;margin-top:1px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--cinder-surface-inset);font-size:13px;text-align:center}.srow.first .ord{background:var(--cinder-accent-background)}.sb{display:contents}.sb > .bare{grid-column:3;grid-row:1;font-size:16px;font-weight:600;line-height:1.35}.sb > .smeta{grid-column:3;grid-row:2;gap:4px 8px}.sb > .smeta > span:nth-child(2){display:none}.sb > .row{grid-column:3;grid-row:3;display:flex !important;flex-wrap:wrap;gap:6px !important;padding-top:4px}.sb > .row select{-webkit-appearance:none;appearance:none;width:auto;min-width:0 !important;min-height:32px;padding:0 28px 0 12px;border:0;border-radius:999px;background-color:var(--cinder-surface-inset);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;font-size:13px;color:var(--cinder-text)}.grip{width:32px;height:32px;margin-top:-2px}.rmv span{display:none}.rmv{width:36px;min-height:32px;padding:0}.bk .hd .sub{display:none}}
+
+.ferr{margin:0;color:var(--cinder-status-danger-text,var(--cinder-status-danger-solid));font-size:0.8333rem;font-weight:500}
+.gnote{display:flex;flex-direction:column;gap:4px;padding:12px 16px;border:1px solid var(--cinder-border);border-radius:var(--cinder-radius-lg,12px);background:var(--cinder-surface-muted,transparent)}
+.gnote.ok{border-color:var(--cinder-status-success-border,var(--cinder-border));background:var(--cinder-status-success-background,transparent)}
+.gnote.info{border-color:var(--cinder-status-info-border,var(--cinder-border));background:var(--cinder-status-info-background,transparent)}
+.gnote.warn{border-color:var(--cinder-status-warning-border,var(--cinder-border));background:var(--cinder-status-warning-background,transparent)}
+.gnote.dan{border-color:var(--cinder-status-danger-border,var(--cinder-border));background:var(--cinder-status-danger-background,transparent)}
+.gnote.line{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.emptypanel{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:40px 20px}
+.emptypanel h2,.emptypanel p{margin:0}
+.eicon{display:inline-flex;color:var(--cinder-text-muted)}
+.skel{display:block;height:14px;border-radius:6px;background:var(--cinder-surface-hover,rgba(128,128,128,.18))}
+.skelrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--cinder-border-muted)}
+.helper{margin:0;font-size:0.8333rem;color:var(--cinder-text-muted);font-weight:400}
+</style></helmet>
+<div data-theme="{{theme}}" class="shell">
+  
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7.5 12 5l3 2.5"></path><path d="M9.5 7.5h5v3h-5z"></path><path d="M10 10.5 9 20h6l-1-9.5"></path><path d="M7 20h10"></path><path d="M3.5 7 7 8"></path><path d="M20.5 7 17 8"></path></svg><span>Barnegat</span></a>
+    <a class="nl" href="Main.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"></path></svg><span class="nlt">Home</span></span></a>
+    <a class="nl" href="Inbox.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg><span class="nlt">Inbox</span></span></a>
+    <a class="nl on" href="Actions.dc.html" aria-current="page"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg><span class="nlt">Actions</span></span></a>
+    <a class="nl" href="Projects.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg><span class="nlt">Projects</span></span></a>
+    <a class="nl" href="People.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span class="nlt">People</span></span></a>
+    <a class="nl" href="Calendar.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path></svg><span class="nlt">Calendar</span></span></a>
+    <a class="nl" href="Library.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg><span class="nlt">Library</span></span></a>
+    <a class="nl" href="Review.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg><span class="nlt">Review</span></span></a>
+    <div style="flex: 1; min-height: 16px;"></div>
+    <a class="nl" href="Settings.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9"></path><path d="M14 17H5"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle></svg><span class="nlt">Settings</span></span></a>
+    <a class="nl nl-more" href="PhoneMore.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg><span class="nlt">More</span></span></a>
+  </nav>
+  <header class="topbar">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="Actions.dc.html">Actions</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">Break into steps</span></nav>
+    <a class="cmdk" href="Search.dc.html" role="button" aria-haspopup="dialog" aria-keyshortcuts="Meta+K C /"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg><span class="cmdk-text">Search or capture</span><span class="kbds" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span></a>
+    <a class="topcap" href="Capture.dc.html" aria-label="Capture"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></a>
+    <button class="acct" type="button" aria-haspopup="dialog" aria-label="Account menu for Jordan"><span class="acct-av" aria-hidden="true">J</span><span class="acct-name">Jordan</span><svg class="acct-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+  </header>
+  <main class="main bk">
+    <div class="row" style="gap: 12px; flex-wrap: nowrap;"><input type="checkbox" aria-label="Complete" disabled="{{lockComplete}}" aria-describedby="cmp-why"><h1>Organize the garage</h1></div>
+    <span class="sub">Home, no estimate</span>
+    <sc-if value="{{lockComplete}}" hint-placeholder-val="{{true}}"><span class="helper" id="cmp-why">Complete is off while this breakdown is open. Save it, or keep this as one action, first.</span></sc-if>
+    <sc-if value="{{unavailable}}" hint-placeholder-val="{{false}}"><div class="gnote warn" role="status"><strong>Suggestions aren’t available right now</strong><span>You can still write the steps yourself. Nothing is lost.</span><div class="row"><button class="btn sm" type="button">Try again</button></div></div></sc-if>
+    <sc-if value="{{hintOn}}" hint-placeholder-val="{{true}}"><div class="hint">
+      <span class="ava" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.94 14.06 4 20"></path><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2Z"></path></svg></span>
+      <span>This looks like more than one sitting.</span>
+      <sc-if value="{{notOpen}}" hint-placeholder-val="{{false}}"><button class="btn pri sm" type="button" onClick="{{open}}">Break it into steps</button></sc-if>
+    </div></sc-if>
+    <sc-if value="{{isOpen}}" hint-placeholder-val="{{true}}">
+      <sc-if value="{{isOffline}}" hint-placeholder-val="{{false}}"><div class="gnote warn" role="status"><strong>You’re offline</strong><span>Saving needs a connection to the server. Your steps are kept on this page until you’re back.</span></div></sc-if>
+      <sc-if value="{{saveFailed}}" hint-placeholder-val="{{false}}"><div class="gnote dan" role="alert"><strong>That didn’t save</strong><span>Nothing was created and the original action is unchanged. Check your connection, then try again.</span></div></sc-if>
+      <div class="bgrid">
+        <section aria-labelledby="st-h">
+          <div class="hd" style="align-items: baseline; padding-bottom: 4px;"><h2 id="st-h">Suggested steps</h2><span class="sub">Only the first is available now.</span></div>
+          <sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+            <div class="{{s.cls}}" draggable="true" onDragStart="{{s.dragStart}}" onDragOver="{{s.dragOver}}" onDrop="{{s.drop}}" onDragEnd="{{s.dragEnd}}">
+              <button class="grip" type="button" aria-label="{{s.gripLabel}}" aria-roledescription="sortable handle" aria-keyshortcuts="ArrowUp ArrowDown" title="Drag to reorder, or focus and press the up or down arrow" onKeyDown="{{s.keys}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="5" r="1.6"></circle><circle cx="15" cy="5" r="1.6"></circle><circle cx="9" cy="12" r="1.6"></circle><circle cx="15" cy="12" r="1.6"></circle><circle cx="9" cy="19" r="1.6"></circle><circle cx="15" cy="19" r="1.6"></circle></svg></button>
+              <span class="ord">{{s.n}}</span>
+              <div class="sb"><textarea class="bare" rows="1" key="{{s.key}}" defaultValue="{{s.title}}" aria-label="Step wording"></textarea><span class="smeta"><span class="nexttag">{{s.tag}}</span><span>{{s.meta}}</span><span class="agentnote">{{s.agent}}</span></span><span class="row" style="gap: 8px; flex-wrap: wrap;"><select aria-label="Context for this step" defaultValue="{{s.ctx}}" key="{{s.key}}c" style="min-width: 120px;"><option>Not set</option><option>Home</option><option>Calls</option><option>Computer</option><option>Errands</option></select><select aria-label="Time estimate for this step" defaultValue="{{s.time}}" key="{{s.key}}t" style="min-width: 110px;"><option>Not set</option><option>5 minutes</option><option>15 minutes</option><option>20 minutes</option><option>30 minutes</option><option>1 hour</option></select><button class="btn gh sm rmv" type="button" aria-label="{{s.removeLabel}}" title="Remove step" onClick="{{s.remove}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg><span>Remove</span></button></span></div>
+            </div>
+          </sc-for>
+          <sc-if value="{{hasRemoved}}" hint-placeholder-val="{{false}}"><div class="undoline" role="status"><span>Removed “{{removedTitle}}”.</span><button class="btn gh sm" type="button" onClick="{{undoRemove}}">Undo</button></div></sc-if>
+          <sc-if value="{{noSteps}}" hint-placeholder-val="{{false}}"><p class="mut" style="margin: 8px 0;">No steps yet. Add at least one to save.</p></sc-if>
+          <div style="padding-top: 8px; border-top: 1px solid var(--cinder-border-muted);"><button class="btn gh sm" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Add a step</button></div>
+        </section>
+        <aside class="side" aria-label="The project it becomes">
+          <h2>Where the steps go</h2>
+          <div class="seg" role="radiogroup" aria-label="Where the steps go" style="align-self: flex-start;">
+            <button type="button" role="radio" aria-checked="{{newSel}}" class="{{newCls}}" onClick="{{pickNew}}">A new project</button>
+            <button type="button" role="radio" aria-checked="{{oldSel}}" class="{{oldCls}}" onClick="{{pickOld}}">An existing project</button>
+          </div>
+          <sc-if value="{{intoNew}}" hint-placeholder-val="{{true}}">
+            <label class="fld"><span>Outcome<span class="optional">Required</span></span><input defaultValue="{{outcomeVal}}" placeholder="Describe it as if it already happened" aria-invalid="{{outcomeBad}}" aria-describedby="out-err"></label>
+            <sc-if value="{{outcomeBad}}" hint-placeholder-val="{{false}}"><p class="ferr" id="out-err" role="alert">Give the project an outcome to save it.</p></sc-if>
+            <label class="fld"><span>Area<span class="optional">Optional</span></span><select><option>Home</option><option>Not set</option></select></label>
+          </sc-if>
+          <sc-if value="{{intoOld}}" hint-placeholder-val="{{false}}">
+            <label class="fld">Project<select><option>Spring cleanup is done</option><option>Home office is ready for daily use</option></select></label>
+          </sc-if>
+          <section class="card col" style="gap: 6px;" aria-labelledby="mv-h"><h2 id="mv-h">What moves and what stays</h2>
+            <dl class="facts"><dt>Due Nov 20</dt><dd>Moves to the last step, “Hang the shelves and put things back”</dd><dt>Blocker</dt><dd>“Waiting on the landlord’s OK” stays with the first step</dd><dt>Commitment</dt><dd>None linked</dd></dl>
+            <p class="sub" style="margin: 0;">The original action is closed as cancelled and links to its replacements.</p>
+          </section>
+        </aside>
+      </div>
+      <div class="endrow"><button class="btn" type="button" onClick="{{close}}">Keep it as one action</button><sc-if value="{{ctaOn}}" hint-placeholder-val="{{true}}"><a class="btn pri" href="ProjectDetail.dc.html">{{cta}}</a></sc-if><sc-if value="{{saveFailed}}" hint-placeholder-val="{{false}}"><button class="btn pri" type="button">Try again</button></sc-if><sc-if value="{{ctaOff}}" hint-placeholder-val="{{false}}"><button class="btn pri" type="button" disabled aria-describedby="cta-why">{{cta}}</button></sc-if></div>
+      <sc-if value="{{ctaOff}}" hint-placeholder-val="{{false}}"><p class="helper" id="cta-why" style="text-align: right; margin: 0;">{{ctaWhy}}</p></sc-if>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { open: true, into: 'new', order: (props.state === 'no_steps' || props.state === 'unavailable') ? [] : ['clear', 'donate', 'measure', 'shelf', 'hang'] }; }
+  renderVals() {
+    const s = this.state;
+    const D = {
+      clear: { title: 'Clear one wall and sort into keep, donate and toss', meta: 'Home, 1 hour, high energy', ctx: 'Home', time: '1 hour' },
+      donate: { title: 'Drop the donate pile at Goodwill on Burnside', meta: 'Errands, 20 minutes', ctx: 'Errands', time: '20 minutes' },
+      measure: { title: 'Measure the cleared wall for shelving', meta: 'Home, 15 minutes', ctx: 'Home', time: '15 minutes' },
+      shelf: { title: 'Order wall shelving under $200', meta: 'Computer, 30 minutes', agent: 'An agent can compare options', ctx: 'Computer', time: '30 minutes' },
+      hang: { title: 'Hang the shelves and put things back', meta: 'Home, 1 hour', ctx: 'Home', time: '1 hour' }
+    };
+    const st = this.props.state ?? 'ready';
+    const o = s.order;
+    const mv = (i, d) => { const n = o.slice(); const j = i + d; if (j < 0 || j >= n.length) return; [n[i], n[j]] = [n[j], n[i]]; this.setState({ order: n }); };
+    const moveTo = (k, t) => { const n = o.filter((x) => x !== k); const at = n.indexOf(t); if (at < 0) return; n.splice(o.indexOf(k) < o.indexOf(t) ? at + 1 : at, 0, k); this.setState({ order: n, dragKey: null }); };
+    const steps = o.map((k, i) => ({ key: k, n: i + 1, title: D[k].title, meta: D[k].meta, ctx: D[k].ctx, time: D[k].time, agent: D[k].agent || '', tag: i === 0 ? 'Next action' : '', cls: (i === 0 ? 'srow first' : 'srow') + (s.dragKey === k ? ' dragging' : ''),
+      gripLabel: 'Reorder step ' + (i + 1), removeLabel: 'Remove step ' + (i + 1),
+      keys: (e) => { if (e.key === 'ArrowUp') { e.preventDefault(); mv(i, -1); } else if (e.key === 'ArrowDown') { e.preventDefault(); mv(i, 1); } },
+      dragStart: (e) => { if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', k); } this.setState({ dragKey: k }); },
+      dragOver: (e) => { if (s.dragKey && s.dragKey !== k) e.preventDefault(); },
+      drop: (e) => { e.preventDefault(); if (s.dragKey && s.dragKey !== k) moveTo(s.dragKey, k); },
+      dragEnd: () => this.setState({ dragKey: null }),
+      remove: () => this.setState({ order: o.filter((x) => x !== k), removed: { key: k, at: i } }) }));
+    const nw = s.into === 'new';
+    const noSteps = steps.length === 0;
+    const outcomeBad = st === 'outcome_missing';
+    const blockedSave = noSteps || outcomeBad || st === 'offline';
+    const rmv = s.removed && !o.includes(s.removed.key) ? s.removed : null;
+    return { theme: this.props.theme ?? 'light', steps, hasRemoved: !!rmv, removedTitle: rmv ? D[rmv.key].title : '', undoRemove: () => { if (!rmv) return; const n = o.slice(); n.splice(rmv.at, 0, rmv.key); this.setState({ order: n, removed: null }); }, count: steps.length, lockComplete: s.open, hintOn: st !== 'unavailable', unavailable: st === 'unavailable', isOffline: st === 'offline', saveFailed: st === 'save_failed', noSteps, outcomeBad, outcomeVal: outcomeBad ? '' : 'The garage is organized and the car fits',
+      ctaOn: !blockedSave && st !== 'save_failed', ctaOff: blockedSave, ctaWhy: noSteps ? 'Add at least one step to save.' : outcomeBad ? 'Give the project an outcome to save.' : 'Saving needs a connection to the server.', isOpen: s.open, notOpen: !s.open,
+      intoNew: nw, intoOld: !nw, newSel: nw ? 'true' : 'false', oldSel: nw ? 'false' : 'true', newCls: nw ? 'on' : '', oldCls: nw ? '' : 'on',
+      pickNew: () => this.setState({ into: 'new' }), pickOld: () => this.setState({ into: 'old' }),
+      cta: nw ? 'Make a project with ' + steps.length + ' steps' : 'Add ' + steps.length + ' steps to Spring cleanup is done',
+      open: () => this.setState({ open: true }), close: () => this.setState({ open: false }) };
+  }
+}
+</script>
+</body>
+</html>

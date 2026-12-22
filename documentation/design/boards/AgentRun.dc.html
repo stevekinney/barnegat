@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent research run</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.k-agent{--tint:var(--cinder-accent-solid);--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8V4H8'/%3E%3Crect width='16' height='12' x='4' y='8' rx='2'/%3E%3Cpath d='M2 14h2'/%3E%3Cpath d='M20 14h2'/%3E%3Cpath d='M15 13v2'/%3E%3Cpath d='M9 13v2'/%3E%3C/svg%3E")}
+.k-waiting{--tint:var(--cinder-status-warning-solid);--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/svg%3E")}
+.k-ask{--tint:var(--cinder-status-danger-solid);--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E")}
+
+.ag{max-width:1180px}
+.agh{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center}
+.agh .lic{width:44px;height:44px;border-radius:12px}.agh .lic::after{inset:11px}
+.agrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:40px;align-items:start}
+.agcol{display:flex;flex-direction:column;gap:22px;min-width:0}
+.agcol h2{font-size:16px;margin-bottom:6px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 0;border-top:1px solid var(--cinder-border-muted);counter-increment:s;line-height:1.5}
+.num{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;background:var(--cinder-surface-inset);color:var(--cinder-text-muted);margin-top:1px}
+.num.done{background:var(--cinder-status-success-solid);color:var(--cinder-status-success-contrast,#fff)}
+.num.now{background:var(--cinder-accent-solid);color:var(--cinder-accent-contrast);box-shadow:0 0 0 4px color-mix(in oklch,var(--cinder-accent-solid) 25%,transparent)}
+.when{font-size:13px;color:var(--cinder-text-subtle);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rail{display:flex;flex-direction:column;gap:20px}
+.rail h3{font-size:13px;color:var(--cinder-text-muted);margin-bottom:4px}
+.rail p{font-size:14px;line-height:1.5}
+.ok-line{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--cinder-status-success-text)}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:10px 0;border-top:1px solid var(--cinder-border-muted)}
+.pick .price{font-weight:600;font-variant-numeric:tabular-nums}
+.pick.top .nm{font-weight:600}
+.tag{font-size:12px;font-weight:600;color:var(--cinder-accent-text)}
+.logrow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;padding:8px 0;border-top:1px solid var(--cinder-border-muted);font-size:13px;line-height:1.45}.logrow .mono{font-family:var(--cinder-font-mono,ui-monospace,monospace);font-size:12px;color:var(--cinder-text-muted)}.logrow .cost{font-variant-numeric:tabular-nums;color:var(--cinder-text-muted);white-space:nowrap}.logrow.bad .tt{color:var(--cinder-status-danger-text)}details.logbox>summary{cursor:pointer;font-weight:600;font-size:14px;min-height:44px;display:flex;align-items:center}
+.endrow{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding-top:4px}
+@container app (max-width: 900px){.agrid{grid-template-columns:minmax(0,1fr);gap:28px}.agrid:has(.endrow){display:flex;flex-direction:column}.agrid > :first-child{display:contents}.agrid .rail{order:1}.agrid .endrow{order:2}}
+@container app (max-width: 560px){.agh{grid-template-columns:36px minmax(0,1fr)}.agh .seg,.agh .seg[aria-label^="Example"]{grid-column:1 / -1;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;overflow:visible;background:var(--cinder-surface-inset);outline-offset:2px}.agh .seg[aria-label^="Example"]::before{display:none}.agh .seg button{justify-content:center;padding:0 6px;min-height:40px;font-size:13px;white-space:normal;text-align:center;line-height:1.2}.agh .lic{width:36px;height:36px}.agh .lic::after{inset:9px}.endrow .btn{flex:1 1 0;min-height:44px}}
+</style></helmet>
+<div data-theme="{{theme}}" class="shell">
+  
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7.5 12 5l3 2.5"></path><path d="M9.5 7.5h5v3h-5z"></path><path d="M10 10.5 9 20h6l-1-9.5"></path><path d="M7 20h10"></path><path d="M3.5 7 7 8"></path><path d="M20.5 7 17 8"></path></svg><span>Barnegat</span></a>
+    <a class="nl" href="Main.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"></path></svg><span class="nlt">Home</span></span></a>
+    <a class="nl" href="Inbox.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg><span class="nlt">Inbox</span></span></a>
+    <a class="nl on" href="Actions.dc.html" aria-current="page"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg><span class="nlt">Actions</span></span></a>
+    <a class="nl" href="Projects.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg><span class="nlt">Projects</span></span></a>
+    <a class="nl" href="People.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span class="nlt">People</span></span></a>
+    <a class="nl" href="Calendar.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path></svg><span class="nlt">Calendar</span></span></a>
+    <a class="nl" href="Library.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg><span class="nlt">Library</span></span></a>
+    <a class="nl" href="Review.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg><span class="nlt">Review</span></span></a>
+    <div style="flex: 1; min-height: 16px;"></div>
+    <a class="nl" href="Settings.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9"></path><path d="M14 17H5"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle></svg><span class="nlt">Settings</span></span></a>
+    <a class="nl nl-more" href="PhoneMore.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg><span class="nlt">More</span></span></a>
+  </nav>
+  <header class="topbar">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="Actions.dc.html">Actions</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">Research run</span></nav>
+    <a class="cmdk" href="Search.dc.html" role="button" aria-haspopup="dialog" aria-keyshortcuts="Meta+K C /"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg><span class="cmdk-text">Search or capture</span><span class="kbds" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span></a>
+    <a class="topcap" href="Capture.dc.html" aria-label="Capture"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></a>
+    <button class="acct" type="button" aria-haspopup="dialog" aria-label="Account menu for Jordan"><span class="acct-av" aria-hidden="true">J</span><span class="acct-name">Jordan</span><svg class="acct-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+  </header>
+  <main class="main ag">
+    <div class="agh">
+      <span class="lic k-agent" aria-hidden="true"></span>
+      <div class="col" style="gap: 2px; min-width: 0;"><h1>Research standing desks under $600</h1><span class="sub">Computer, in Home office is ready for daily use</span></div>
+      <sc-if value="{{showProto}}" hint-placeholder-val="{{true}}"><div class="seg" role="tablist" aria-label="Example state"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{t.sel}}" class="{{t.cls}}" onClick="{{t.pick}}">{{t.label}}</button></sc-for></div></sc-if>
+    </div>
+    <div class="agrid">
+      <div class="agcol">
+        <sc-if value="{{notice.show}}" hint-placeholder-val="{{false}}"><div class="{{notice.cls}}" role="alert"><div class="col" style="gap: 2px; flex: 1 1 260px;"><strong>{{notice.title}}</strong><span>{{notice.body}}</span></div><sc-if value="{{notice.link}}" hint-placeholder-val="{{false}}"><a class="btn sm" href="Settings.dc.html">Open Settings</a></sc-if></div></sc-if>
+        <sc-if value="{{isOff}}" hint-placeholder-val="{{false}}"><section aria-labelledby="of-h"><h2 id="of-h">Research agents are off</h2><p class="mut">Barnegat won’t offer a research run for this action until you turn them on in Settings. Nothing was sent anywhere.</p></section><div class="endrow"><a class="btn" href="ActionDetail.dc.html">I’ll do it myself</a><a class="btn pri" href="Settings.dc.html">Open Settings</a></div></sc-if>
+        <sc-if value="{{isReady}}" hint-placeholder-val="{{true}}">
+          <section aria-labelledby="pl-h">
+            <h2 id="pl-h">An agent can do this for you</h2>
+            <ol class="steps">
+              <li><span class="num">1</span><span>Search for standing desks under $600 that ship to Portland.</span><span></span></li>
+              <li><span class="num">2</span><span>Shortlist 6 to 8 that fit 140 × 70 cm.</span><span></span></li>
+              <li><span class="num">3</span><span>Read recent reviews for wobble, motor noise and failures.</span><span></span></li>
+              <li><span class="num">4</span><span>Write a one-page comparison with a recommendation.</span><span></span></li>
+            </ol>
+          </section>
+          <section aria-labelledby="in-h">
+            <h2 id="in-h">Public research brief</h2>
+            <div class="mdf"><div class="mdf-bar" role="toolbar" aria-label="Formatting" hidden="{{briefBarHidden}}"><button class="ib" type="button" aria-label="Bold" title="Bold"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"></path></svg></button><button class="ib" type="button" aria-label="Italic" title="Italic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" x2="10" y1="4" y2="4"></line><line x1="14" x2="5" y1="20" y2="20"></line><line x1="15" x2="9" y1="4" y2="20"></line></svg></button><button class="ib" type="button" aria-label="Link" title="Link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></button><button class="ib" type="button" aria-label="Bulleted list" title="Bulleted list"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"></line><line x1="8" x2="21" y1="12" y2="12"></line><line x1="8" x2="21" y1="18" y2="18"></line><line x1="3" x2="3.01" y1="6" y2="6"></line><line x1="3" x2="3.01" y1="12" y2="12"></line><line x1="3" x2="3.01" y1="18" y2="18"></line></svg></button><button class="ib mdf-toggle" type="button" aria-pressed="true" aria-label="Hide formatting" title="Hide formatting" onClick="{{toggleBriefBar}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg></button></div><button class="mdf-corner" type="button" aria-pressed="false" aria-label="Show formatting" title="Show formatting" hidden="{{briefBarShown}}" onClick="{{toggleBriefBar}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg></button><div class="mdf-body" id="brief" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Public research brief" data-placeholder="Describe what to find, in public terms. Leave names and private notes out.">{{brief}}</div></div>
+            <span class="sub">Sent to search and the AI model as written. Keep names and private notes out.</span>
+          </section>
+          <sc-if value="{{isReview}}" hint-placeholder-val="{{false}}"><section aria-labelledby="rv-h">
+            <h2 id="rv-h">Review revision 2 before you start</h2>
+            <p class="sub" style="margin-bottom: 8px;">You changed the brief, so what will be sent has changed too. A revision you haven’t reviewed can’t start.</p>
+            <h3 style="font-size: 13px; color: var(--cinder-text-muted); margin: 8px 0 4px;">Exact searches it will make</h3>
+            <ul class="steps"><li><span class="num">1</span><span class="mono">standing desk under $600 ships to Portland</span><span></span></li><li><span class="num">2</span><span class="mono">standing desk dual motor quiet reviews</span><span></span></li><li><span class="num">3</span><span class="mono">standing desk 140 x 70 cm top</span><span></span></li></ul>
+            <h3 style="font-size: 13px; color: var(--cinder-text-muted); margin: 12px 0 4px;">Connections it will use</h3>
+            <div class="row" style="gap: 6px; flex-wrap: wrap;"><span class="bd info">Search: approved queries and public page requests</span><span class="bd info">AI model: the public brief and public results</span></div>
+            <h3 style="font-size: 13px; color: var(--cinder-text-muted); margin: 12px 0 4px;">Limits</h3>
+            <p>5 minutes, 40 pages and $0.50 for this run.</p>
+            <label class="row" style="gap: 10px; min-height: 44px; padding-top: 8px;"><input type="checkbox" checked="{{approved}}" onChange="{{toggleApproved}}"> I’ve reviewed revision 2</label>
+          </section></sc-if>
+          <div class="endrow"><a class="btn" href="ActionDetail.dc.html">I’ll do it myself</a><button class="btn pri" type="button" disabled="{{startOff}}" aria-describedby="st-why" onClick="{{start}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>Start research</button></div>
+        <sc-if value="{{startOff}}" hint-placeholder-val="{{false}}"><p class="sub" id="st-why" style="text-align: right; margin: -4px 0 0;">{{startWhy}}</p></sc-if>
+        </sc-if>
+        <sc-if value="{{isRunning}}" hint-placeholder-val="{{false}}">
+          <section aria-labelledby="rn-h">
+            <div class="hd" style="align-items: baseline;"><h2 id="rn-h">Researching</h2><span class="sub">Started 9:20 am, about 3 minutes left</span></div>
+            <ol class="steps">
+              <li><span class="num done"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>Searched for standing desks under $600 that ship to Portland. <span class="sub">41 pages found</span></span><span class="when">9:20</span></li>
+              <li><span class="num done"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>Shortlisted 7 that fit 140 × 70 cm.</span><span class="when">9:21</span></li>
+              <li><span class="num now">3</span><span>Reading reviews for wobble, motor noise and failures. <span class="sub">4 of 7 desks</span></span><span class="when">now</span></li>
+              <li><span class="num">4</span><span class="mut">Write the comparison.</span><span></span></li>
+            </ol>
+          </section>
+          <section aria-labelledby="ws-h"><h2 id="ws-h">Where it shows while it works</h2><div class="pick"><span class="nm">Waiting For</span><span class="bd info">Working for you</span><span class="sub">Research standing desks under $600, with the time it started.</span><span></span></div><div class="pick"><span class="nm">Focus</span><span class="bd info">Working for you</span><span class="sub">Listed under Working for you, not as something for you to do.</span><span></span></div></section>
+          <div class="endrow"><button class="btn dan" type="button" onClick="{{stop}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>Stop</button><button class="btn pri" type="button" onClick="{{finish}}">Show the finished report</button></div>
+        </sc-if>
+        <sc-if value="{{isDone}}" hint-placeholder-val="{{false}}">
+          <section aria-labelledby="dn-h">
+            <span class="ok-line"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Report ready at 9:24 am</span>
+            <h2 id="dn-h" style="margin-top: 10px;">Top pick and two alternatives</h2>
+            <div class="pick top"><span class="nm">Flexispot E7 <span class="tag">Recommended</span></span><span class="price">$499</span><span class="sub">Height 58 to 123 cm, dual motor, quietest in reviews. Fits 140 × 70 cm.</span><span></span></div>
+            <div class="pick"><span class="nm">Uplift V2 Commercial</span><span class="price">$589</span><span class="sub">Steadiest at full height; slower to ship (3 weeks).</span><span></span></div>
+            <div class="pick"><span class="nm">IKEA Mittzon</span><span class="price">$349</span><span class="sub">Cheapest; reviewers report wobble above 110 cm.</span><span></span></div>
+            <p class="sub" style="padding-top: 10px;">The full report, with sources, is in your Inbox.</p>
+          </section>
+          <section aria-labelledby="sr-h"><h2 id="sr-h">Sources</h2><ol class="steps"><li><span class="num">1</span><span>flexispot.com, E7 specifications <span class="sub">Read 9:21</span></span><span></span></li><li><span class="num">2</span><span>upliftdesk.com, V2 Commercial shipping times <span class="sub">Read 9:22</span></span><span></span></li><li><span class="num">3</span><span>ikea.com, Mittzon, and 14 customer reviews <span class="sub">Read 9:23</span></span><span></span></li></ol></section>
+          <div class="endrow"><button class="btn" type="button" onClick="{{reset}}">Run again with changes</button><a class="btn pri" href="Inbox.dc.html">Open the report in Inbox</a></div>
+        </sc-if>
+        <sc-if value="{{isEnded}}" hint-placeholder-val="{{false}}">
+          <section aria-labelledby="en-h">
+            <div class="hd" style="align-items: baseline;"><h2 id="en-h">{{ended.title}}</h2><span class="{{ended.cls}}">{{ended.badge}}</span></div>
+            <p>{{ended.body}}</p>
+            <p class="sub" style="padding-top: 6px;">A note is in Waiting For and your Inbox. Nothing was written to your records.</p>
+          </section>
+          <div class="endrow"><a class="btn" href="ActionDetail.dc.html">I’ll do it myself</a><button class="btn pri" type="button" onClick="{{reset}}">Run again</button></div>
+        </sc-if>
+        <sc-if value="{{showLog}}" hint-placeholder-val="{{false}}">
+          <section aria-labelledby="lg-h">
+            <h2 id="lg-h">Run log</h2>
+            <p class="sub" style="margin-bottom: 4px;">Every step, tool call, time and cost, in order. It can’t be edited.</p>
+            <details class="logbox" open="{{logOpen}}"><summary>{{logSummary}}</summary>
+              <sc-for list="{{log}}" as="r" hint-placeholder-count="4"><div class="logrow"><span class="mono">{{r.at}}</span><span class="tt">{{r.what}} <span class="sub">{{r.tool}}</span></span><span class="cost">{{r.cost}}</span></div></sc-for>
+            </details>
+          </section>
+        </sc-if>
+      </div>
+      <aside class="rail" aria-label="About this agent">
+        <section><h3>What it reads</h3><p>Only the public brief you approved.</p></section>
+        <section><h3>What leaves Barnegat</h3><p>Search receives approved queries and public page requests. The AI model receives the public brief and relevant public results.</p></section>
+        <section><h3>What it can’t do</h3><p>Buy, sign up, send messages or change your records.</p></section>
+        <section><h3>Limits</h3><p>Per run: 5 minutes, 40 pages and $0.50. This month: $3.10 of $10 spent. Change them in <a href="Settings.dc.html">Settings</a>.</p></section>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["","running","done","review","empty-brief","refused","off","stopped","failed-timeout","failed-gateway","failed-search","interrupted","log"],"default":""},"$preview":{"width":1280,"height":900}}'>
+const BRIEF = 'Budget is $600 including shipping. Height range matters more than looks. Prefer a quiet motor: the desk is used for calls. Desk space is 140 × 70 cm.';
+const ROWS = {
+  search: { at: '9:20:02', what: 'Searched for standing desks under $600 that ship to Portland.', tool: 'Search, 3 queries', cost: '$0.02' },
+  read: { at: '9:20:41', what: 'Read 41 public pages and kept 7 that fit 140 × 70 cm.', tool: 'Page requests', cost: '$0.00' },
+  short: { at: '9:21:30', what: 'Shortlisted 7 desks.', tool: 'AI model', cost: '$0.04' },
+  reviews: { at: '9:21:55', what: 'Read reviews for 4 of 7 desks.', tool: 'Page requests, AI model', cost: '$0.07' },
+  write: { at: '9:24:10', what: 'Wrote the comparison and the recommendation.', tool: 'AI model', cost: '$0.09' },
+  report: { at: '9:24:30', what: 'Saved the report to your Inbox.', tool: 'Barnegat', cost: '$0.00' },
+  stopped: { at: '9:22:04', what: 'You pressed Stop. No more searches or page requests were made.', tool: 'Barnegat', cost: '$0.00' },
+  timeout: { at: '9:25:00', what: 'Reached the 5-minute limit and stopped.', tool: 'Barnegat', cost: '$0.00', bad: true },
+  gateway: { at: '9:22:48', what: 'The AI model didn’t answer after 2 tries. The run stopped.', tool: 'AI model', cost: '$0.00', bad: true },
+  searchfail: { at: '9:20:12', what: 'Search didn’t answer after 2 tries. The run stopped.', tool: 'Search', cost: '$0.00', bad: true },
+  restart: { at: '9:23:16', what: 'Barnegat restarted. The run was stopped, not left running.', tool: 'Barnegat', cost: '$0.00', bad: true }
+};
+const ENDED = {
+  'stopped': { title: 'Stopped', badge: 'Stopped', cls: 'bd warn', body: 'You stopped this run at 9:22 am. Nothing more was searched or sent.', log: ['search', 'read', 'stopped'] },
+  'failed-timeout': { title: 'Timed out', badge: 'Timed out', cls: 'bd dan', body: 'The run reached its 5-minute limit before it finished. What it had gathered is in the log below, and no report was made.', log: ['search', 'read', 'reviews', 'timeout'] },
+  'failed-gateway': { title: 'The AI model didn’t answer', badge: 'Failed', cls: 'bd dan', body: 'The AI model couldn’t be reached, so the run stopped after reading 4 of 7 desks. No report was made. Try again, or do it yourself.', log: ['search', 'read', 'reviews', 'gateway'] },
+  'failed-search': { title: 'Search didn’t answer', badge: 'Failed', cls: 'bd dan', body: 'Search couldn’t be reached, so the run stopped before it found any pages. Nothing else was sent. Try again in a few minutes, or do it yourself.', log: ['searchfail'] },
+  'interrupted': { title: 'Interrupted', badge: 'Interrupted', cls: 'bd warn', body: 'Barnegat restarted while this was running, so the run was stopped instead of being left showing as running. Nothing more will be sent.', log: ['search', 'read', 'restart'] }
+};
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const st = this.props.state ?? '';
+    const map = { '': 'ready', 'running': 'running', 'done': 'done', 'review': 'ready', 'empty-brief': 'ready', 'refused': 'ready', 'off': 'off', 'log': 'done' };
+    this.state = { st: map[st] ?? 'ended', mode: st, approved: false, hideBar: false };
+  }
+  renderVals() {
+    const { st, mode, approved, hideBar } = this.state;
+    const tabs = [['ready', 'Ready to start'], ['running', 'Running'], ['done', 'Report ready']].map(([k, label]) => ({ label, sel: st === k ? 'true' : 'false', cls: st === k ? 'on' : '', pick: () => this.setState({ st: k, mode: '' }) }));
+    const ended = ENDED[mode];
+    const review = st === 'ready' && mode === 'review';
+    const empty = st === 'ready' && mode === 'empty-brief';
+    const refused = st === 'ready' && mode === 'refused';
+    let startWhy = '', startOff = false;
+    if (review && !approved) { startOff = true; startWhy = 'Review the new revision to start.'; }
+    if (empty) { startOff = true; startWhy = 'Write a public brief to start.'; }
+    if (refused) { startOff = true; startWhy = 'Not started: it could pass your monthly cap.'; }
+    const N = refused ? { title: 'This run wasn’t started', body: 'It could spend up to $0.50, and only $0.30 is left of your $10 monthly cap. Nothing was sent. Raise the cap in Settings, or do it yourself.', cls: 'co dan', link: true } : null;
+    const logKeys = ended ? ended.log : (st === 'done' ? ['search', 'read', 'short', 'reviews', 'write', 'report'] : []);
+    const log = logKeys.map((k) => ({ ...ROWS[k], cost: ROWS[k].cost, what: ROWS[k].what }));
+    return { theme: this.props.theme ?? 'light', showProto: !this.props.state, tabs, isReady: st === 'ready', isRunning: st === 'running', isDone: st === 'done', isOff: st === 'off', isEnded: !!ended, isReview: review,
+      brief: empty ? '' : BRIEF, briefBarHidden: hideBar, briefBarShown: !hideBar, toggleBriefBar: () => this.setState({ hideBar: !hideBar }), startOff, startWhy, approved, toggleApproved: () => this.setState({ approved: !approved }),
+      notice: { show: !!N, cls: N ? N.cls : 'co', title: N ? N.title : '', body: N ? N.body : '', link: !!N && N.link },
+      ended: ended || { title: '', badge: '', cls: 'bd', body: '' }, showLog: logKeys.length > 0, log, logOpen: !!ended || mode === 'log',
+      logSummary: ended ? 'Partial log, ' + log.length + (log.length === 1 ? ' step' : ' steps') : 'Show the log, ' + log.length + ' steps, $0.22 in total',
+      start: () => this.setState({ st: 'running', mode: '' }), stop: () => this.setState({ st: 'ended', mode: 'stopped' }), finish: () => this.setState({ st: 'done', mode: '' }), reset: () => this.setState({ st: 'ready', mode: '' }) };
+  }
+}
+</script>
+</body>
+</html>

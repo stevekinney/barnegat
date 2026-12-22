@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clarify a capture</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.ferr{margin:0;color:var(--cinder-status-danger-text,var(--cinder-status-danger-solid));font-size:0.8333rem;font-weight:500}
+.emptypanel{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:40px 20px}
+.emptypanel h2,.emptypanel p{margin:0}
+.eicon{display:inline-flex;color:var(--cinder-text-muted)}
+.bare{font:inherit;field-sizing:content;font-size:16px;font-weight:600;line-height:1.35;color:var(--cinder-text-default);background:transparent;border:0;border-radius:6px;padding:4px 6px;margin:-4px -6px;width:calc(100% + 12px);resize:none;box-sizing:border-box;min-height:0}
+.bare:hover{background:color-mix(in oklch,var(--cinder-accent-solid) 8%,transparent)}
+.bare:focus{outline:2px solid var(--cinder-ring-color);outline-offset:0;background:var(--cinder-control-background)}
+.clmain{padding:24px}
+.mlist{flex:0 0 280px;min-width:0;box-sizing:border-box;border-right:1px solid var(--cinder-border);background:var(--cinder-surface);display:flex;flex-direction:column;overflow-y:auto}
+.mhead{display:flex;justify-content:space-between;padding:10px 14px 6px;font-size:12px;font-weight:600;color:var(--cinder-text-muted)}
+.mrow{display:flex;flex-direction:column;gap:1px;width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px solid var(--cinder-border-muted);padding:7px 14px;cursor:pointer;box-sizing:border-box}
+.mrow:hover{background:var(--cinder-surface-hover)}
+.mrow.on{background:var(--cinder-selected-background);color:var(--cinder-text-default)}
+.mrow.on .mtitle{font-weight:600}
+.mtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-width:0}
+.mtitle{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mwhen{font-size:12px;color:var(--cinder-text-subtle);flex:none;font-variant-numeric:tabular-nums}
+.msub{font-size:12px;color:var(--cinder-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mmore{padding:8px 14px;font-size:12px;text-decoration:none}
+@container app (max-width: 760px){.clmain{padding:16px}}
+.actbar{margin-top:auto;padding-top:16px;border-top:1px solid var(--cinder-border-muted);container:actbar / inline-size}
+.actbar-in{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.actbar-nav{display:flex;gap:4px;align-items:center}
+.actbar-nav .btn{padding:0 8px;color:var(--cinder-text-muted)}
+.actbar-save{display:flex;gap:8px;align-items:center}
+.actbar .btn{min-height:36px;height:36px;white-space:nowrap}
+@container actbar (max-width: 560px){
+.actbar-in{flex-direction:column-reverse;align-items:stretch;gap:8px}
+.actbar-save{flex-direction:column-reverse;align-items:stretch}
+.actbar .btn{height:44px;min-height:44px}
+.actbar-save .btn{width:100%}
+.actbar-nav{justify-content:space-between}
+}
+/* Three panes on desktop, two on tablet, one plus a peek sheet on a phone. */
+.clwrap{flex:1;display:grid;grid-template-columns:280px minmax(0,1fr) 340px;align-items:stretch}
+.clwrap > .mlist{border-right:1px solid var(--cinder-border)}
+.sum{box-sizing:border-box;min-width:0;padding:20px 20px 24px;background:var(--cinder-surface);border-left:1px solid var(--cinder-border-muted);display:flex;flex-direction:column;gap:20px}
+.sum-hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.sum-hd h2{font-size:16px}
+.sum-sec{display:flex;flex-direction:column}
+.sum-cap{font-size:12px;font-weight:600;color:var(--cinder-text-subtle);padding-bottom:6px}
+.srec{display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:8px;row-gap:4px;align-items:center;padding:10px 12px 12px;margin-top:8px;border:1px solid var(--cinder-border);border-radius:var(--cinder-radius-md);background:var(--cinder-surface-raised)}
+.srec-ic{grid-row:1;grid-column:1;width:20px;height:20px;border-radius:0;display:inline-flex;align-items:center;justify-content:center;background:none;color:var(--cinder-text-muted);box-shadow:none;font-size:14px}
+.srec.sug{border-color:var(--cinder-accent-border,var(--cinder-border));background:var(--cinder-accent-background)}
+.srec.sug .srec-ic{color:var(--cinder-accent-text)}
+.srec .bare,.srec > .sub{grid-column:1 / -1}
+.srec-type{grid-row:1;grid-column:2;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--cinder-text-muted)}
+.srec-type .s{color:var(--cinder-text-muted)}
+.srec .bare{font-size:14px}
+/* Label above its text: the pane is too narrow to spend a column on labels. */
+.sum-dl{display:flex;flex-direction:column;gap:12px;margin:0}
+.sum-dl div{display:flex;flex-direction:column;gap:2px}
+.sum-dl dt{margin:0;font-size:12px;font-weight:600;color:var(--cinder-text-subtle)}
+.sum-dl dd{margin:0;font-size:13px;line-height:1.45;color:var(--cinder-text-default)}
+.sum-peek{display:none}
+.clnav{display:none}
+.skel{display:block;height:14px;border-radius:6px;background:var(--cinder-skeleton-background)}
+.sdl{gap:6px}.sdl svg{flex:none}
+.qhelp{margin:-6px 0 0;max-width:62ch;font-size:var(--cinder-text-sm);line-height:1.5;color:var(--cinder-text-muted)}
+.clwrap.two{grid-template-columns:280px minmax(0,1fr)}
+.cfm{display:flex;flex-direction:column;gap:16px;max-width:760px}
+.cfm .sum-dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@container app (max-width: 760px){.cfm .sum-dl{grid-template-columns:minmax(0,1fr)}}
+@container app (max-width: 1100px){
+.clwrap{grid-template-columns:minmax(0,1fr) 300px}
+.clwrap > .mlist{display:none}
+.clwrap.two{grid-template-columns:minmax(0,1fr)}
+.clnav{display:inline-flex}
+.sum{padding:16px 16px 24px}
+}
+@container app (max-width: 760px){
+.clwrap{display:flex;flex-direction:column}
+.sum{position:sticky;bottom:0;border-left:0;border-radius:16px 16px 0 0;background:var(--cinder-surface-raised);box-shadow:0 -6px 18px oklch(0% 0 0 / 0.12);padding:8px 16px 16px;gap:0}
+.sum > :not(.sum-peek){display:none}
+.sum-peek{display:flex;flex-direction:column;align-items:stretch;gap:8px;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.sum-peek .handle{align-self:center;width:36px;height:4px;border-radius:2px;background:var(--cinder-border-strong)}
+.sum-peek .row1{display:flex;justify-content:space-between;align-items:baseline;min-height:44px}
+.sum.open{max-height:560px;overflow-y:auto;gap:16px;padding:8px 16px 20px}
+.sum.open > .sum-hd{display:flex}
+.sum.open > .sum-sec,.sum.open > .sum-dl{display:flex}
+.sdl-t{display:none}.sdl{width:44px;min-height:44px;padding:0}
+.actbar .btn{min-height:44px}
+}
+</style></helmet>
+<div data-theme="{{theme}}" style="min-height: 1000px; display: flex; flex-direction: column;">
+  <header class="topbar flowbar">
+    <div class="row" style="gap: 12px;"><a href="Inbox.dc.html">Inbox</a><span class="sub" aria-hidden="true">›</span><strong>Clarify</strong><sc-if value="{{showPos}}" hint-placeholder-val="{{true}}"><span class="sub">{{position}} of 7</span></sc-if><span class="clnav row" style="gap: 0;"><button class="btn gh sm" type="button" aria-label="Previous capture" title="Previous capture" onClick="{{prev}}" style="width: 28px; padding: 0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg></button><button class="btn gh sm" type="button" aria-label="Next capture" title="Next capture" onClick="{{next}}" style="width: 28px; padding: 0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></span></div>
+    <div class="row"><span class="sub" role="status">{{saveNote}}</span><a class="btn gh sm sdl" href="Inbox.dc.html" aria-label="Save draft and leave" title="Save draft and leave"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><path d="m10 17 5-5-5-5"></path><path d="M15 12H3"></path></svg><span class="sdl-t">Save draft and leave</span></a></div>
+  </header>
+
+  <sc-if value="{{isEmpty}}" hint-placeholder-val="{{false}}">
+    <div class="emptypanel" style="flex: 1; justify-content: center;"><span class="eicon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg></span><h2>Your Inbox is clear</h2><p class="mut">There’s nothing left to clarify.</p><a class="btn pri" href="Inbox.dc.html">Back to Inbox</a></div>
+  </sc-if>
+  <sc-if value="{{notEmpty}}" hint-placeholder-val="{{true}}">
+  <div class="{{wrapCls}}">
+    <aside class="cl-list mlist" aria-label="Captures to clarify">
+      <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}"><div role="status" aria-label="Loading your draft" style="padding: 10px 14px; display: flex; flex-direction: column; gap: 14px;"><span class="vh">Loading your draft</span><span class="skel" style="width: 40%; height: 10px;" aria-hidden="true"></span><span class="skel" style="width: 86%;" aria-hidden="true"></span><span class="skel" style="width: 72%;" aria-hidden="true"></span><span class="skel" style="width: 80%;" aria-hidden="true"></span><span class="skel" style="width: 64%;" aria-hidden="true"></span></div></sc-if>
+      <sc-if value="{{notLoading}}" hint-placeholder-val="{{true}}">
+      <div class="mhead"><span>Unprocessed</span><span>7</span></div>
+      <sc-for list="{{list}}" as="c" hint-placeholder-count="5">
+        <button type="button" class="{{c.cls}}" aria-current="{{c.cur}}" onClick="{{c.pick}}">
+          <span class="mtop"><span class="mtitle">{{c.text}}</span><span class="mwhen">{{c.when}}</span></span>
+          <span class="msub">{{c.tag}}</span>
+        </button>
+      </sc-for>
+      <a class="mmore" href="Inbox.dc.html">2 more in the Inbox</a>
+      </sc-if>
+    </aside>
+
+    <main class="clmain" style="min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px;">
+      <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}"><div role="status" aria-label="Loading your draft" style="display: flex; flex-direction: column; gap: 16px;"><span class="vh">Loading your draft</span><span class="skel" style="width: 18%; height: 10px;" aria-hidden="true"></span><span class="skel" style="width: 70%; height: 18px;" aria-hidden="true"></span><span class="skel" style="width: 40%;" aria-hidden="true"></span><span class="skel" style="width: 55%; height: 22px; margin-top: 12px;" aria-hidden="true"></span><span class="skel" style="width: 100%; height: 56px;" aria-hidden="true"></span><span class="skel" style="width: 100%; height: 56px;" aria-hidden="true"></span><span class="skel" style="width: 100%; height: 56px;" aria-hidden="true"></span></div></sc-if>
+      <sc-if value="{{notLoading}}" hint-placeholder-val="{{true}}">
+      <section class="col" style="gap: 6px; padding-bottom: 16px; border-bottom: 1px solid var(--cinder-border-muted);" aria-label="Original capture">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px;">
+          <span class="lbl">Original capture</span>
+          <sc-if value="{{notRefining}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{startRefine}}" style="border: 0; background: none; padding: 0; font: inherit; font-size: 13px; font-weight: 500; color: var(--cinder-accent-text); cursor: pointer;">Reword</button></sc-if>
+        </div>
+        <p style="font-size: 16px; line-height: 1.4;">{{original}}</p>
+        <p class="sub">{{source}}</p>
+        <sc-if value="{{hasNote}}" hint-placeholder-val="{{false}}"><p class="sub">{{note}}</p></sc-if>
+        <sc-if value="{{refining}}" hint-placeholder-val="{{false}}">
+          <div class="col" style="gap: 6px; padding-top: 8px; border-top: 1px solid var(--cinder-border-muted);">
+            <label for="rw" class="lbl">Working wording</label>
+            <input id="rw" key="{{refineKey}}" defaultValue="{{original}}" style="width: 100%;">
+            <div class="row" style="justify-content: flex-end;"><button type="button" class="btn sm" onClick="{{stopRefine}}">Done</button></div>
+          </div>
+        </sc-if>
+      </section>
+
+      <nav class="stepper" aria-label="Progress">
+        <sc-for list="{{steps}}" as="s" hint-placeholder-count="4"><span class="{{s.cls}}">{{s.label}}</span><span aria-hidden="true">{{s.arrow}}</span></sc-for>
+      </nav>
+
+      <sc-if value="{{isQuestion}}" hint-placeholder-val="{{true}}">
+      <section class="col" style="gap: 12px;" aria-labelledby="q-h">
+        <h1 id="q-h">{{question}}</h1>
+        <p class="qhelp" id="q-help">{{help}}</p>
+        <div class="col" role="radiogroup" aria-labelledby="q-h" aria-describedby="q-help">
+          <sc-for list="{{options}}" as="o" hint-placeholder-count="3">
+            <button type="button" role="radio" aria-checked="{{o.checked}}" class="{{o.cls}}" onClick="{{o.pick}}">
+              <span class="col" style="gap: 2px;"><span style="font-weight: 600;">{{o.label}} <sc-if value="{{o.suggested}}" hint-placeholder-val="{{false}}"><span class="bd sug">Suggested</span></sc-if></span><sc-if value="{{o.hasDesc}}" hint-placeholder-val="{{true}}"><span class="mut">{{o.desc}}</span></sc-if></span>
+            </button>
+          </sc-for>
+        </div>
+        <sc-if value="{{hasOwn}}" hint-placeholder-val="{{false}}"><div class="col" style="gap: 4px; max-width: 520px;"><label class="fld" for="own">Your next action<input id="own" key="{{ownKey}}" value="{{ownVal}}" aria-invalid="{{ownBad}}" aria-describedby="own-err" placeholder="What is the very next thing to do?" onChange="{{setOwn}}" onBlur="{{touchOwn}}"></label><sc-if value="{{ownError}}" hint-placeholder-val="{{false}}"><p class="ferr" id="own-err" role="alert">Write the next action to continue.</p></sc-if></div></sc-if>
+        <sc-if value="{{hasDate}}" hint-placeholder-val="{{false}}"><div class="col" style="gap: 4px; max-width: 260px;"><label class="fld" for="dt"><span>{{dateLabel}}<span class="optional">Optional</span></span><input id="dt" type="date" key="{{dateKey}}" value="{{dateVal}}" aria-describedby="dt-help" onChange="{{setDate}}"></label><span class="sub" id="dt-help">{{dateHelp}}</span></div></sc-if>
+        <sc-if value="{{hasGuard}}" hint-placeholder-val="{{false}}"><div class="co warn"><span>{{guard}}</span></div></sc-if>
+      </section>
+      </sc-if>
+      <sc-if value="{{isConfirm}}" hint-placeholder-val="{{false}}">
+      <section class="cfm" aria-labelledby="cf-h">
+        <h1 id="cf-h">Check what will be saved</h1>
+        <p class="qhelp" id="cf-help">Nothing is saved until you press Save. You can still go back and change an answer.</p>
+        <div class="sum-sec" role="group" aria-label="Records">
+          <span class="sum-cap">{{countLabel}}</span>
+          <sc-for list="{{records}}" as="r" hint-placeholder-count="2">
+            <div class="{{r.cls}}">
+              <span class="srec-ic" aria-hidden="true">{{r.icon}}</span>
+              <span class="srec-type"><label for="cr{{$index}}">{{r.type}}</label><sc-if value="{{r.sug}}" hint-placeholder-val="{{false}}"><span class="s">Suggested wording</span></sc-if></span>
+              <textarea id="cr{{$index}}" key="c{{r.key}}" class="bare" rows="1" defaultValue="{{r.title}}"></textarea>
+              <span class="sub">{{r.meta}}</span>
+            </div>
+          </sc-for>
+          <sc-if value="{{noRecords}}" hint-placeholder-val="{{false}}"><p class="sub" style="padding: 10px 0; border-top: 1px solid var(--cinder-border-muted);">{{noRecordsText}}</p></sc-if>
+        </div>
+        <dl class="sum-dl">
+          <div><dt>You commit to</dt><dd>{{commit}}</dd></div>
+          <div><dt>Comes back</dt><dd>{{back}}</dd></div>
+          <div><dt>The capture</dt><dd>{{disposition}}</dd></div>
+        </dl>
+      </section>
+      </sc-if>
+      </sc-if>
+
+      <div class="actbar"><div class="actbar-in">
+        <div class="actbar-nav">
+          <a class="btn gh" href="ClarifyBranch.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Back</a>
+          <button class="btn gh" type="button" onClick="{{skip}}">Skip for now</button>
+        </div>
+        <div class="actbar-save">
+          <sc-if value="{{whyDisabled}}" hint-placeholder-val="{{false}}"><span class="sub" id="save-why">{{saveWhy}}</span></sc-if>
+          <sc-if value="{{canSave}}" hint-placeholder-val="{{true}}"><a class="btn pri" href="ClarifySaved.dc.html">Save</a></sc-if>
+          <sc-if value="{{cannotSave}}" hint-placeholder-val="{{false}}"><button class="btn pri" type="button" disabled aria-describedby="save-why" aria-busy="{{busy}}">{{saveLabel}}</button></sc-if>
+        </div>
+      </div></div>
+    </main>
+
+    <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}"><aside class="sum" aria-label="Summary of what will be saved"><div role="status" aria-label="Loading the summary" style="display: flex; flex-direction: column; gap: 14px;"><span class="vh">Loading the summary</span><span class="skel" style="width: 50%; height: 18px;" aria-hidden="true"></span><span class="skel" style="width: 90%;" aria-hidden="true"></span><span class="skel" style="width: 70%;" aria-hidden="true"></span><span class="skel" style="width: 80%;" aria-hidden="true"></span></div></aside></sc-if>
+    <sc-if value="{{showAside}}" hint-placeholder-val="{{true}}">
+    <aside class="{{sumCls}}" aria-label="Summary of what will be saved">
+      <button type="button" class="sum-peek" aria-label="{{peekLabel}}" aria-expanded="{{peekOpen}}">
+        <span class="handle" aria-hidden="true"></span>
+        <span class="row1"><strong>Summary</strong><span class="sub">{{countLabel}}, not saved yet</span></span>
+      </button>
+      <div class="sum-hd"><h2>Will be saved</h2><span class="sub">Not saved yet</span></div>
+      <section class="sum-sec" aria-label="Records">
+        <span class="sum-cap">{{countLabel}}</span>
+        <sc-for list="{{records}}" as="r" hint-placeholder-count="2">
+          <div class="{{r.cls}}">
+            <span class="srec-ic" aria-hidden="true">{{r.icon}}</span>
+            <span class="srec-type"><label for="r{{$index}}">{{r.type}}</label><sc-if value="{{r.sug}}" hint-placeholder-val="{{false}}"><span class="s">Suggested wording</span></sc-if></span>
+            <textarea id="r{{$index}}" key="{{r.key}}" class="bare" rows="1" defaultValue="{{r.title}}"></textarea>
+            <span class="sub">{{r.meta}}</span>
+          </div>
+        </sc-for>
+        <sc-if value="{{noRecords}}" hint-placeholder-val="{{false}}"><p class="sub" style="padding: 10px 0; border-top: 1px solid var(--cinder-border-muted);">{{noRecordsText}}</p></sc-if>
+      </section>
+      <dl class="sum-dl">
+        <div><dt>You commit to</dt><dd>{{commit}}</dd></div>
+        <div><dt>Comes back</dt><dd>{{back}}</dd></div>
+        <div><dt>The capture</dt><dd>{{disposition}}</dd></div>
+      </dl>
+    </aside>
+    </sc-if>
+  </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["ready","confirm","sheet","saving","loading","empty","ownEmpty"],"default":"ready"},"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const st = props.state ?? 'ready';
+    this.state = { sc: 0, ch: [0, 1, 0, 0, -1], own: {}, touched: {}, dates: {}, sheetOpen: st === 'sheet' };
+    if (st === 'ownEmpty') this.state.ch = [2, 1, 0, 0, -1];
+  }
+  renderVals() {
+    const S = [
+      { text: 'Look into a better home office setup', tag: 'Draft, Details', source: 'Typed on desktop, Nov 7', step: 2,
+        q: 'What is the next concrete action?', help: 'This needs several steps, so it became a project. Pick one step you could start without thinking further. You can add more than one.',
+        opts: [
+          { label: 'Measure the available desk space', desc: 'Context: Home, about 15 minutes', sug: true,
+            rec: [['Project', 'Home office is ready for daily use', 'New, active, no target date', true], ['Action', 'Measure the available desk space', 'Next, Home, in this project', true]],
+            commit: 'An outcome and one next action.', back: 'On Home when you’re at Home, and in each weekly review.' },
+          { label: 'Research standing desks under $600', desc: 'Context: Computer, about 1 hour',
+            rec: [['Project', 'Home office is ready for daily use', 'New, active, no target date', true], ['Action', 'Research standing desks under $600', 'Next, Computer, in this project', false]],
+            commit: 'An outcome and one next action.', back: 'On Home at the computer, and in each weekly review.' },
+          { label: 'Write my own', desc: '', own: true,
+            rec: [['Project', 'Home office is ready for daily use', 'New, active', true], ['Action', '', 'Next, context not set yet', false]],
+            commit: 'The outcome and the action you write.', back: 'On Home under Anywhere.' }
+        ] },
+      { text: 'Get Alex’s revised estimate for the office', tag: 'Involves someone', source: 'Phone, voice note, Nov 8', step: 1,
+        q: 'Has Alex Rivera already agreed to send the estimate?', help: 'Mentioning someone doesn’t mean they promised anything. Only you can say whether they agreed.',
+        opts: [
+          { label: 'Yes, Alex agreed', desc: 'Tracked in Waiting For.',
+            rec: [['Commitment', 'Alex Rivera sends the revised office estimate', 'Alex Rivera responsible, expected: not set, follow up: not set', false]],
+            commit: 'Nothing. You track Alex’s promise.', back: 'In Waiting For. Set a follow-up date and it also comes back to Home that day.',
+            date: { label: 'Follow up on', help: 'Leave it empty and it stays in Waiting For with no follow-up date.', token: 'follow up: not set', set: 'follow up: ', back: (d) => 'In Waiting For, and on Home on ' + d + ' to follow up.' } },
+          { label: 'No, I still need to ask', desc: 'Your action to ask.', sug: true,
+            rec: [['Action', 'Ask Alex Rivera for the revised office estimate', 'Next, Calls, linked to Alex Rivera and Home office', true]],
+            commit: 'Asking Alex.', back: 'Under Calls, and on Alex Rivera’s page.' },
+          { label: 'Not sure', desc: 'Treated as not agreed, so you ask.',
+            rec: [['Action', 'Check with Alex Rivera about the revised estimate', 'Next, Calls, linked to Alex Rivera', true]],
+            commit: 'Checking with Alex.', back: 'Under Calls, and on Alex Rivera’s page.' }
+        ], guard: 'Assumed Alex Rivera, the contractor. Change it on the action if that’s wrong.' },
+      { text: 'Maybe turn the garage into a workshop', tag: 'Someday?', source: 'Typed on desktop, Nov 5', step: 1,
+        q: 'What is this, for now?', help: 'Nothing here becomes active work. You decide when it comes back.',
+        opts: [
+          { label: 'A possible project', desc: 'No next action needed.', sug: true,
+            rec: [['Someday project', 'Garage is a working woodshop', 'Someday/Maybe, reconsider: not set', true]],
+            commit: 'Nothing yet.', back: 'At each weekly review. Set a date and it also comes back to Home that day.',
+            date: { label: 'Reconsider on', help: 'Leave it empty and it comes back at each weekly review.', token: 'reconsider: not set', set: 'reconsider: ', back: (d) => 'On Home on ' + d + ', to decide again.' } },
+          { label: 'Just a loose idea', desc: 'A Someday idea.',
+            rec: [['Someday idea', 'Turn the garage into a workshop', 'Someday/Maybe, reviewed weekly', false]],
+            commit: 'Nothing.', back: 'Each weekly review.' },
+          { label: 'Discard it', desc: 'Kept in history.',
+            rec: [],
+            commit: 'Nothing.', back: 'Nothing.' }
+        ] },
+      { text: 'Desk dimensions and installation guide', tag: 'Has a link', source: 'Shared from Safari on phone, Nov 6', step: 1, note: 'Note: “for the desk we liked”, Link: deskmaker.example/manual/f2', hasNote: true,
+        q: 'Is this something to keep, or something to do?', help: 'Reference is kept and findable. It never shows up as work.',
+        opts: [
+          { label: 'Keep it, linked to Home office', desc: 'Reference in the Library and on the project.', sug: true,
+            rec: [['Reference', 'Desk dimensions and installation guide', 'Library, linked to Home office is ready for daily use', false]],
+            commit: 'Nothing.', back: 'Nothing. Find it in the Library or with Search.' },
+          { label: 'Keep it on its own', desc: 'Reference in the Library only.',
+            rec: [['Reference', 'Desk dimensions and installation guide', 'Library, no links', false]],
+            commit: 'Nothing.', back: 'Find it in the Library or with Search.' },
+          { label: 'Keep it and there’s something to do', desc: 'Reference plus an action that links to it.',
+            rec: [['Reference', 'Desk dimensions and installation guide', 'Library, linked to Home office', false], ['Action', 'Check the desk fits the measured space', 'Next, Home, links the reference', true]],
+            commit: 'One action.', back: 'On Home when you’re at Home.' }
+        ] },
+      { text: 'Submit the renovation application once the landlord sends written approval', tag: 'Skipped Nov 8', source: 'Typed on desktop, Nov 4', step: 2,
+        q: 'What is it waiting on?', help: 'A blocked action stays off Home until you say it’s ready. You entered a due date of Nov 10.',
+        opts: [
+          { label: 'Just note it', desc: 'Blocker note: landlord’s written approval.',
+            rec: [['Action', 'Submit the renovation application', 'Blocked: “landlord’s written approval”, due Nov 10 (you entered)', true]],
+            commit: 'Submitting the application once it’s unblocked.', back: 'Under Blocked, and its due date on Home.' },
+          { label: 'Dana Moss has agreed to send it', desc: 'Records Dana’s promise and blocks the action on it.',
+            rec: [['Commitment', 'Dana Moss sends written approval for the renovation', 'Dana Moss responsible, expected: not set', false], ['Action', 'Submit the renovation application', 'Blocked by that commitment, due Nov 10 (you entered)', true]],
+            commit: 'Submitting the application.', back: 'When Dana’s approval arrives.' },
+          { label: 'I need to ask Dana first', desc: 'Your action to ask, plus the blocked action.',
+            rec: [['Action', 'Ask Dana Moss for written renovation approval', 'Next, Calls, linked to Dana Moss', true], ['Action', 'Submit the renovation application', 'Blocked: “landlord’s written approval”, due Nov 10', true]],
+            commit: 'Asking Dana, then submitting.', back: 'Under Calls now; the submission under Blocked.' }
+        ] }
+    ];
+    const st = this.state; const sc = S[st.sc]; const ci = st.ch[st.sc];
+    const mode = this.props.state ?? 'ready';
+    const loading = mode === 'loading', empty = mode === 'empty', confirm = mode === 'confirm', saving = mode === 'saving';
+    const none = ci < 0;
+    const oo = none ? null : sc.opts[ci];
+    const own = !!(oo && oo.own); const ownText = st.own[st.sc] || '';
+    const ownEmpty = own && ownText.trim() === '';
+    const dateVal = st.dates[st.sc] || '';
+    const dt = oo && oo.date ? oo.date : null;
+    const o = none ? { rec: [], commit: 'Choose an answer to see what you would commit to.', back: 'Choose an answer to see what brings this back.' }
+      : { ...oo, rec: oo.rec.map((r) => { let title = r[1], meta = r[2]; if (oo.own && r[0] === 'Action') title = ownText; if (dt && dateVal) meta = meta.replace(dt.token, dt.set + dateVal); return [r[0], title, meta, r[3]]; }), back: dt && dateVal ? dt.back(dateVal) : oo.back };
+    const labels = ['Meaning', 'Decision', 'Details', 'Confirm'];
+    const stepIdx = confirm ? 3 : sc.step;
+    const canSave = !loading && !saving && !none && !ownEmpty;
+    const saveWhy = saving ? 'Saving your answers.' : loading ? 'Loading your draft.' : none ? 'Choose an answer to save.' : ownEmpty ? 'Write the next action to save.' : '';
+    const sheetOpen = mode === 'sheet' || st.sheetOpen;
+    return { theme: this.props.theme ?? 'light',
+      isEmpty: empty, notEmpty: !empty, isLoading: loading, notLoading: !loading, isQuestion: !confirm, isConfirm: confirm,
+      wrapCls: confirm ? 'clwrap two' : 'clwrap', showAside: !loading && !confirm,
+      showPos: !empty && !loading,
+      saveNote: saving ? 'Saving…' : loading ? 'Loading your draft' : 'Draft saved 10:42 am',
+      position: String(st.sc + 1),
+      list: S.map((x, i) => ({ text: x.text, tag: x.tag, when: ['Nov 7', 'Nov 8', 'Nov 5', 'Nov 6', 'Nov 4'][i], cls: i === st.sc ? 'mrow on' : 'mrow', cur: i === st.sc ? 'true' : 'false', pick: () => this.setState({ sc: i }) })),
+      source: sc.source, original: sc.text, hasNote: !!sc.hasNote, note: sc.note || '',
+      steps: labels.map((l, i) => ({ label: l, arrow: i < 3 ? '→' : '', cls: i < stepIdx ? 'done' : i === stepIdx ? 'now' : '' })),
+      question: sc.q, help: sc.help,
+      options: sc.opts.map((x, i) => ({ label: x.label, desc: x.desc, hasDesc: !!x.desc, suggested: !!x.sug, isOn: i === ci, checked: i === ci ? 'true' : 'false', cls: i === ci ? 'opt on' : 'opt', pick: () => { const ch = st.ch.slice(); ch[st.sc] = i; this.setState({ ch }); } })),
+      hasOwn: own, ownKey: 'own-' + st.sc, ownVal: ownText, ownError: ownEmpty && (mode === 'ownEmpty' || !!st.touched[st.sc]), ownBad: ownEmpty && (mode === 'ownEmpty' || !!st.touched[st.sc]) ? 'true' : 'false',
+      setOwn: (e) => this.setState({ own: { ...st.own, [st.sc]: e.target.value } }), touchOwn: () => this.setState({ touched: { ...st.touched, [st.sc]: true } }),
+      hasDate: !!dt, dateLabel: dt ? dt.label : '', dateHelp: dt ? dt.help : '', dateVal, dateKey: 'dt-' + st.sc + '-' + ci,
+      setDate: (e) => this.setState({ dates: { ...st.dates, [st.sc]: e.target.value } }),
+      hasGuard: !!sc.guard, guard: sc.guard || '',
+      records: o.rec.map((r, i) => ({ key: st.sc + '-' + ci + '-' + i + '-' + r[1], type: r[0], title: r[1], meta: r[2], sug: r[3], cls: r[3] ? 'srec sug' : 'srec', icon: ({ 'Project': '◎', 'Action': '○', 'Commitment': '◷', 'Reference': '▤', 'Someday idea': '☆', 'Someday project': '☆' })[r[0]] || '•' })),
+      countLabel: none ? 'No answer yet' : o.rec.length ? o.rec.length + (o.rec.length === 1 ? ' new record' : ' new records') : 'No new records',
+      noRecords: o.rec.length === 0, noRecordsText: none ? 'Nothing is created until you choose an answer.' : 'Nothing new is created.',
+      prev: () => this.setState({ sc: (st.sc + S.length - 1) % S.length }),
+      next: () => this.setState({ sc: (st.sc + 1) % S.length }),
+      commit: o.commit, back: o.back,
+      disposition: none ? 'Stays in the Inbox until you choose.' : o.rec.length ? 'Marked clarified, linked to ' + o.rec.length + (o.rec.length === 1 ? ' record' : ' records') + '.' : 'Discarded, kept in history.',
+      skip: () => this.setState({ sc: (st.sc + 1) % S.length, refining: false }),
+      canSave, cannotSave: !canSave, whyDisabled: !canSave, saveWhy, busy: saving ? 'true' : 'false', saveLabel: saving ? 'Saving…' : 'Save',
+      sumCls: sheetOpen ? 'sum open' : 'sum', peekOpen: sheetOpen ? 'true' : 'false', peekLabel: sheetOpen ? 'Close the summary' : 'Open the summary',
+      refining: !!st.refining, notRefining: !st.refining, refineKey: 'rw-' + st.sc,
+      startRefine: () => this.setState({ refining: true }), stopRefine: () => this.setState({ refining: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

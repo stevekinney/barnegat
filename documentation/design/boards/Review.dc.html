@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weekly review</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.rvrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center;padding:14px 0;border-top:1px solid var(--cinder-border-muted)}
+.rvrow:last-of-type{border-bottom:1px solid var(--cinder-border-muted)}
+.rvrow .t{font-weight:600}
+.rvrow .m{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--cinder-text-muted)}
+.rvacts{display:flex;gap:4px;align-items:center}
+.rvacts .seg button{font-size:13px}
+@container app (max-width: 900px){.rvrow{grid-template-columns:minmax(0,1fr)}.rvacts .seg{flex:1 1 auto;min-width:0;overflow-x:auto}.rvacts .seg button{flex:1 0 auto}}
+
+.ferr{margin:0;color:var(--cinder-status-danger-text,var(--cinder-status-danger-solid));font-size:0.8333rem;font-weight:500}
+.gnote{display:flex;flex-direction:column;gap:4px;padding:12px 16px;border:1px solid var(--cinder-border);border-radius:var(--cinder-radius-lg,12px);background:var(--cinder-surface-muted,transparent)}
+.gnote.ok{border-color:var(--cinder-status-success-border,var(--cinder-border));background:var(--cinder-status-success-background,transparent)}
+.gnote.info{border-color:var(--cinder-status-info-border,var(--cinder-border));background:var(--cinder-status-info-background,transparent)}
+.gnote.warn{border-color:var(--cinder-status-warning-border,var(--cinder-border));background:var(--cinder-status-warning-background,transparent)}
+.gnote.dan{border-color:var(--cinder-status-danger-border,var(--cinder-border));background:var(--cinder-status-danger-background,transparent)}
+.gnote.line{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.emptypanel{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:40px 20px}
+.emptypanel h2,.emptypanel p{margin:0}
+.eicon{display:inline-flex;color:var(--cinder-text-muted)}
+.skel{display:block;height:14px;border-radius:6px;background:var(--cinder-surface-hover,rgba(128,128,128,.18))}
+.skelrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--cinder-border-muted)}
+.helper{margin:0;font-size:0.8333rem;color:var(--cinder-text-muted);font-weight:400}
+</style></helmet>
+<div data-theme="{{theme}}" style="min-height: 900px; display: flex; flex-direction: column; container: app / inline-size;">
+  <header class="topbar flowbar">
+    <div class="row" style="gap: 12px;"><a href="Main.dc.html">Home</a><span class="sub" aria-hidden="true">›</span><strong>Weekly review</strong><span class="sub">started today, 4:02 pm, last completed Oct 30</span></div>
+    <div class="row"><sc-if value="{{saveOk}}" hint-placeholder-val="{{true}}"><span class="sub">Saved</span></sc-if><sc-if value="{{saveFailed}}" hint-placeholder-val="{{false}}"><span class="ferr" role="alert">Couldn’t save your last answer</span><button class="btn sm gh" type="button">Try again</button></sc-if><a class="btn sm" href="Main.dc.html">Pause</a></div>
+  </header>
+  <div style="display: flex; flex-wrap: wrap; flex: 1;">
+    <nav style="flex: 1 1 240px; box-sizing: border-box; padding: 24px 20px; border-right: 1px solid var(--cinder-border); background: var(--cinder-surface);" aria-label="Review steps">
+      <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column;">
+        <sc-for list="{{steps}}" as="s" hint-placeholder-count="8">
+          <li aria-current="{{s.cur}}" style="display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; padding-bottom: 16px;">
+            <span aria-hidden="true" style="{{s.markStyle}}">{{s.mark}}</span>
+            <span style="display: flex; flex-direction: column; gap: 1px; min-width: 0;">
+              <span style="{{s.labelStyle}}">{{s.label}}</span>
+              <span class="sub">{{s.note}}</span>
+            </span>
+          </li>
+        </sc-for>
+      </ol>
+    </nav>
+    <main style="flex: 999 1 520px; min-width: 0; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <div class="col" style="gap: 2px;"><span class="lbl">{{stepLabel}}</span><h1>{{stepTitle}}</h1></div>
+      <sc-if value="{{isConflict}}" hint-placeholder-val="{{false}}"><div class="gnote warn" role="alert"><strong>“Hiring plan for 2027 approved” changed while you were looking</strong><span>Your answer, Still open, is kept. The latest version has 3 next actions instead of 2.</span><div class="row"><button class="btn sm" type="button">Use the latest</button><button class="btn sm" type="button">Keep my answer</button></div></div></sc-if>
+      <sc-if value="{{noItems}}" hint-placeholder-val="{{false}}"><p class="mut" style="margin: 0;">Nothing here. This step has nothing to look at this week.</p></sc-if>
+      <div><sc-for list="{{projects}}" as="p" hint-placeholder-count="3">
+        <div class="{{p.cls}}">
+          <div class="col" style="gap: 4px; min-width: 0;">
+            <a class="t" href="{{p.href}}">{{p.title}}</a>
+            <span class="m"><sc-for list="{{p.conds}}" as="c" hint-placeholder-count="1"><span class="bd warn">{{c}}</span></sc-for><span>{{p.meta}}</span></span>
+          </div>
+          <div class="rvacts">
+            <div class="seg many" role="radiogroup" aria-label="{{p.title}}: what you decided">
+              <button type="button" role="radio" aria-checked="{{p.sel.same}}" class="{{p.cl.same}}" onClick="{{p.same}}">No change</button>
+              <button type="button" role="radio" aria-checked="{{p.sel.resolve}}" class="{{p.cl.resolve}}" onClick="{{p.resolve}}">Resolved</button>
+              <button type="button" role="radio" aria-checked="{{p.sel.defer}}" class="{{p.cl.defer}}" onClick="{{p.defer}}">Defer…</button>
+              <button type="button" role="radio" aria-checked="{{p.sel.open}}" class="{{p.cl.open}}" onClick="{{p.open}}">Still open</button>
+            </div>
+            <a class="btn gh sm" href="Capture.dc.html" aria-label="Capture a thought about {{p.title}}" title="Capture a thought"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Capture</a>
+          </div>
+          <sc-if value="{{p.showReason}}" hint-placeholder-val="{{false}}"><label class="fld" style="grid-column: 1 / -1;">Why are you deferring it?<input type="text" defaultValue="Waiting on Alex Chen’s venue options"></label></sc-if>
+        </div>
+      </sc-for></div>
+      <div class="hd" style="align-items: center; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--cinder-border-muted);">
+        <a class="btn" href="{{backHref}}">{{backLabel}}</a>
+        <span class="col" style="gap: 0; align-items: center; text-align: center;"><span class="sub">{{progress}}</span><sc-if value="{{hasLeft}}" hint-placeholder-val="{{true}}"><span class="helper">{{leftNote}}</span></sc-if></span>
+        <a class="btn pri" href="{{nextHref}}">{{nextLabel}}</a>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { d: props.state === 'defer_reason' ? { 0: 'same', 1: 'defer' } : { 0: 'same' } }; }
+  renderVals() {
+    const st = this.props.state ?? 'ready';
+    const KEYS = ['getclear', 'calendar', 'projects', 'actions', 'waiting', 'areas', 'someday', 'finish'];
+    const at = Math.max(2 - 2 + KEYS.indexOf(this.props.step ?? 'projects'), 0);
+    const S = [['Get clear', 'done, 3 captures left, recorded'], ['Calendar', 'done, past 2 weeks, next 4'], ['Projects', 'in progress'], ['Actions', 'next, later, blocked'], ['Waiting For', '5 open, 1 late'], ['Areas', 'brief, 1 with no project'],['Someday/Maybe', '7 items, 1 came back'], ['Finish', '']];
+    const P0 = [
+      { title: 'Home office is ready for daily use', conds: [], meta: '3 next actions, changed since last review' },
+      { title: 'Q1 planning offsite booked', conds: ['No next action'], meta: 'You set this aside until today’s review' },
+      { title: 'Hiring plan for 2027 approved', conds: ['Not touched since last review'], meta: '2 next actions' },
+      { title: 'Renovation approved and scheduled', conds: ['Only blocked work'], meta: 'Blocked by Dana Moss’s approval' },
+      { title: 'Taxes filed for 2026', conds: [], meta: '1 next action, due Apr 15' }
+    ];
+    const hrefOf = { getclear: 'Inbox.dc.html', calendar: 'Calendar.dc.html', projects: 'ProjectDetail.dc.html', actions: 'ActionDetail.dc.html', waiting: 'CommitmentDetail.dc.html', areas: 'Projects.dc.html', someday: 'Library.dc.html' };
+    const STEPS = {
+      getclear: { label: 'Step 1, Get clear', title: 'Is everything out of your head and into the Inbox?', items: [
+        { title: 'Inbox', conds: ['Unprocessed'], meta: '3 captures left to clarify, oldest from Nov 4' }, { title: 'Phone captures', conds: [], meta: '2 captured on your phone, both already in the Inbox' }, { title: 'Paper, notes and pockets', conds: [], meta: 'Anything you wrote down this week that isn’t captured yet' }] },
+      calendar: { label: 'Step 2, Calendar', title: 'Does anything coming up need something from you?', items: [
+        { title: 'Dentist, Dr. Osei', conds: [], meta: 'Mon Nov 9, 2:00 pm, past 2 weeks looked at' }, { title: '1:1 with Alex Chen', conds: [], meta: 'Thu Nov 12, 3 agenda topics' }, { title: 'Weekly review', conds: [], meta: 'Fri Nov 13, day item' }] },
+      projects: { label: 'Step 3, Projects', title: 'Is each active project still right, and can it move?', items: P0 },
+      actions: { label: 'Step 4, Actions', title: 'Is each next action still the right next move?', items: [
+        { title: 'Measure the available desk space', conds: [], meta: 'Next, Home, 15 minutes' }, { title: 'Ask Alex Rivera for the revised office estimate', conds: ['Late'], meta: 'Next, Calls, estimate 3 days late' }, { title: 'Submit the renovation application', conds: ['Blocked'], meta: 'Due tomorrow, waiting on Dana Moss' }, { title: 'Draft the offsite agenda', conds: [], meta: 'Later, available from Nov 16' }] },
+      waiting: { label: 'Step 5, Waiting For', title: 'Is anyone late, and who needs a nudge?', items: [
+        { title: 'Alex Rivera sends the revised office estimate', conds: ['Late'], meta: 'Expected Nov 6, follow up today' }, { title: 'Dana Moss sends written approval', conds: [], meta: 'Waiting 9 days, follow up Nov 12' }, { title: 'Alex Chen sends venue options', conds: [], meta: 'Expected Nov 13' }] },
+      areas: { label: 'Step 6, Areas', title: 'Is any area going unattended?', items: [
+        { title: 'Home', conds: [], meta: '3 active projects' }, { title: 'Finances', conds: [], meta: '1 active project, due Apr 15' }, { title: 'Family', conds: ['No project'], meta: 'Mom’s birthday has no booking yet' }] },
+      someday: { label: 'Step 7, Someday/Maybe', title: 'Is anything worth bringing back?', items: [
+        { title: 'Garage is a working woodshop', conds: ['Came back'], meta: 'Reconsider date reached' }, { title: 'Learn conversational Portuguese', conds: [], meta: 'Reviewed weekly' }, { title: 'Run a half marathon', conds: [], meta: 'Loose idea' }] }
+    };
+    const stepKey = KEYS[at];
+    const cur = STEPS[stepKey] || STEPS.projects;
+    const P = (st === 'zero_items' ? [] : cur.items).map((p) => ({ ...p, href: hrefOf[stepKey] || 'ProjectDetail.dc.html' }));
+    const stepHref = (k) => k === 'projects' ? 'Review.dc.html' : '/states/Review' + ({ getclear: 'GetClear', calendar: 'Calendar', actions: 'Actions', waiting: 'Waiting', areas: 'Areas', someday: 'Someday' })[k] + '.dc.html';
+    const nextKey = KEYS[at + 1];
+    const backKey = KEYS[at - 1];
+    const label = { resolve: ['Resolved', 'bd ok'], same: ['Looked, no change', 'bd'], defer: ['Deferred: waiting on Alex Chen', 'bd info'], open: ['Still open', 'bd warn'] };
+    const d = this.state.d;
+    const reasonOn = (i) => d[i] === 'defer';
+    const set = (i, v) => () => this.setState({ d: { ...d, [i]: v } });
+    const done = Object.keys(d).filter((k) => +k < P.length).length;
+    const left = P.length - done;
+    return { theme: this.props.theme ?? 'light', stepLabel: cur.label, stepTitle: cur.title, isConflict: st === 'conflict', noItems: st === 'zero_items', saveOk: st !== 'save_failed', saveFailed: st === 'save_failed',
+      backLabel: backKey ? 'Back to ' + S[at - 1][0] : 'Back', backHref: backKey ? stepHref(backKey) : 'Main.dc.html',
+      nextLabel: 'Next: ' + S[at + 1][0], nextHref: nextKey === 'finish' ? 'ReviewComplete.dc.html' : stepHref(nextKey),
+      hasLeft: left > 0 && st !== 'zero_items', leftNote: 'Going on leaves the other ' + left + ' as “not reviewed”. They stay on Home.',
+      
+      steps: S.map((s, i) => {
+        const done = i < at, now = i === at;
+        const base = 'width: 20px; height: 20px; border-radius: 50%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; margin-top: 1px;';
+        return {
+          label: s[0], note: done ? 'Done' : now ? (Object.keys(d).filter((k) => +k < P.length).length + ' of ' + P.length + ' looked at') : s[1],
+          cur: now ? 'step' : 'false',
+          mark: done ? '✓' : String(i + 1),
+          markStyle: base + (done ? 'background: var(--cinder-status-success-solid); color: var(--cinder-status-success-contrast);' : now ? 'background: var(--cinder-accent-solid); color: var(--cinder-accent-contrast);' : 'border: 1px solid var(--cinder-border-strong); color: var(--cinder-text-subtle);'),
+          labelStyle: now ? 'font-weight: 600; color: var(--cinder-text-default);' : done ? 'color: var(--cinder-text-muted);' : 'color: var(--cinder-text-default);'
+        };
+      }),
+      projects: P.map((p, i) => ({ href: p.href, showReason: reasonOn(i), title: p.title, conds: d[i] === 'defer' ? [] : p.conds, meta: d[i] === 'defer' ? 'Deferred until Alex Chen sends venue options' : p.meta,
+        cls: 'rvrow' + (d[i] ? ' answered' : ''),
+        sel: Object.fromEntries(['same', 'resolve', 'defer', 'open'].map((k) => [k, d[i] === k ? 'true' : 'false'])),
+        cl: Object.fromEntries(['same', 'resolve', 'defer', 'open'].map((k) => [k, d[i] === k ? 'on' : ''])), resolve: set(i, 'resolve'), same: set(i, 'same'), defer: set(i, 'defer'), open: set(i, 'open') })),
+      progress: done + ' of ' + P.length + ' looked at'
+    };
+  }
+}
+</script>
+</body>
+</html>

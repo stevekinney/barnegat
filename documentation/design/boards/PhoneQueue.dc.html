@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Capture queue</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.emptypanel{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:40px 20px}
+.emptypanel h2,.emptypanel p{margin:0}
+.eicon{display:inline-flex;color:var(--cinder-text-muted)}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:52px;padding:8px 0;border-top:1px solid var(--cinder-border-muted)}
+.qrow:last-child{border-bottom:1px solid var(--cinder-border-muted)}
+.qrow.bad{grid-template-columns:minmax(0,1fr)}
+.qacts{display:flex;gap:6px;flex-wrap:wrap;padding-top:6px}
+.qacts .btn{min-height:40px}</style></helmet>
+<div data-theme="{{theme}}" class="phone"><header style="padding: 16px 16px 10px; background: var(--cinder-surface); border-bottom: 1px solid var(--cinder-border); display: flex; flex-direction: column; gap: 10px;">
+    <div class="hd" style="align-items: center;"><h1>Waiting to sync</h1><a href="PhoneCapture.dc.html" class="btn pri" aria-label="Capture" title="Capture" style="width: 44px; padding: 0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></a></div>
+    <div class="seg" role="tablist" aria-label="Example state"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{t.sel}}" class="{{t.cls}}" onClick="{{t.pick}}">{{t.label}}</button></sc-for></div>
+  </header>
+  <main style="flex: 1; min-height: 0; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px;">
+    <div class="{{banner.cls}}"><div class="col" style="gap: 2px; flex: 1;"><strong>{{banner.title}}</strong><span>{{banner.text}}</span></div></div>
+    <sc-if value="{{paused}}" hint-placeholder-val="{{false}}"><a class="btn pri" href="SignIn.dc.html" style="min-height: 44px; justify-content: center;">{{signInLabel}}</a></sc-if>
+    <sc-if value="{{showEmpty}}" hint-placeholder-val="{{false}}"><div class="emptypanel"><span class="eicon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg></span><h2>Nothing waiting</h2></div></sc-if>
+    <sc-if value="{{showRows}}" hint-placeholder-val="{{true}}"><span class="sub">Oldest first. They send in the order you captured them.</span></sc-if>
+    <div class="col" style="gap: 0;">
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+        <div class="{{r.cls}}">
+          <div class="col" style="gap: 2px; min-width: 0;"><span class="row" style="gap: 8px;"><span>{{r.text}}</span><sc-if value="{{r.bad}}" hint-placeholder-val="{{false}}"><span class="bd dan">Blocked</span></sc-if></span><span class="sub">{{r.when}}</span>
+            <sc-if value="{{r.bad}}" hint-placeholder-val="{{false}}"><span style="color: var(--cinder-status-danger-text); font-size: 14px;">{{r.why}}</span>
+              <span class="sub">Photos can be up to 4 MB each. Edit the capture to remove it, or set it aside to keep it on this phone.</span>
+              <sc-if value="{{confirmOff}}" hint-placeholder-val="{{true}}"><div class="qacts"><a class="btn" href="PhoneCapture.dc.html">Edit</a><button class="btn" type="button" onClick="{{setAside}}">Set aside</button><button class="btn gh dan" type="button" onClick="{{askDiscard}}">Discard</button></div></sc-if>
+              <sc-if value="{{confirmOn}}" hint-placeholder-val="{{false}}"><div class="co warn" role="alertdialog" aria-labelledby="dq-h" style="margin-top: 6px;"><div class="col" style="gap: 6px; flex: 1;"><strong id="dq-h">Discard this capture?</strong><span>It is deleted from this phone and can’t be brought back.</span><div class="qacts" style="padding-top: 0;"><button class="btn" type="button" onClick="{{cancelDiscard}}">Keep it</button><button class="btn gh dan" type="button" onClick="{{doDiscard}}">Discard</button></div></div></div></sc-if></sc-if>
+          </div>
+          <sc-if value="{{r.ok}}" hint-placeholder-val="{{true}}"><span class="{{r.badge}}">{{r.status}}</span></sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <sc-if value="{{showSent}}" hint-placeholder-val="{{false}}"><span class="sub">The 2 captures that were sent are no longer listed here.</span></sc-if>
+    <p class="sub" style="margin: 0; max-width: 46ch;">{{foot}}</p>
+  </main>
+  <nav class="tb" aria-label="Main"><a href="NarrowMain.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"></path></svg><span>Home</span></a><a href="NarrowInbox.dc.html" class="on" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg><span>Inbox</span></a><a href="Actions.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg><span>Actions</span></a><a href="Review.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg><span>Review</span></a><a href="PhoneMore.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg><span>More</span></a></nav></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["queued","paused","rejected","aside","mismatch","otherAccount","empty"],"default":"queued"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { st: props.state === 'aside' ? 'rejected' : (props.state ?? 'queued'), aside: props.state === 'aside', ask: false, gone: false }; }
+  renderVals() {
+    const s = this.state;
+    const base = [
+      { text: 'Photo of the furnace filter size', when: 'Today, 8:02 am, with a photo' },
+      { text: 'Ask Priya about the designer intro', when: 'Today, 8:05 am' },
+      { text: 'Gutters: check the north side too', when: 'Today, 8:11 am' }
+    ];
+    const B = {
+      queued: { cls: 'co warn', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"></path><path d="M5.78 5.78A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.31-.2"></path><path d="M21.53 16.11A4.5 4.5 0 0 0 17.5 10h-1.79A7 7 0 0 0 9.94 5.5"></path></svg>', title: 'You’re offline', text: 'Saved on this phone until you’re back online.' },
+      paused: { cls: 'co warn', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>', title: 'Sync paused', text: 'Your session expired. These wait until you sign in.' },
+      rejected: { cls: 'co dan', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>', title: 'One capture can’t be sent', text: 'The rest wait behind it.' }
+    };
+    const handled = s.aside || s.gone;
+    const rej = s.st === 'rejected' && !handled;
+    const none = s.st === 'otherAccount' || s.st === 'empty' || (s.st === 'rejected' && s.gone);
+    const rows = none ? [] : s.st === 'rejected' && s.aside ? [{ ...base[0], cls: 'qrow', bad: false, ok: true, badge: 'bd', status: 'Set aside' }] : base.map((r, i) => {
+      if (rej && i === 0) return { ...r, cls: 'qrow bad', bad: true, ok: false, why: 'The photo is over 4 MB.' };
+      const st = s.st === 'paused' || s.st === 'mismatch' ? ['bd warn', 'Paused'] : rej ? ['bd', 'Waiting'] : ['bd info', 'Will sync'];
+      return { ...r, cls: 'qrow', bad: false, ok: true, badge: st[0], status: st[1] };
+    });
+    const ico = (d) => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+    const banner = s.st === 'rejected' && handled ? { cls: 'co ok', icon: ico('<path d="M20 6 9 17l-5-5"></path>'), title: 'Sending again', text: s.gone ? 'Discarded from this phone.' : 'Set aside on this phone.' } : s.st === 'mismatch' ? { cls: 'co warn', icon: '', title: 'Sync paused', text: 'This phone’s sign-in doesn’t match the one that queued these captures. They stay on the phone, in order, until the right account signs in.' } : s.st === 'otherAccount' ? { cls: 'co', icon: '', title: 'Captures from another account', text: 'This phone is holding captures for someone else. They stay hidden and untouched until that person signs back in.' } : s.st === 'empty' ? { cls: 'co ok', icon: '', title: 'All sent', text: 'Everything you captured here has reached your Inbox.' } : B[s.st];
+    const showSign = s.st === 'paused' || s.st === 'mismatch' || s.st === 'otherAccount';
+    return { theme: this.props.theme ?? 'light', rows, banner, paused: showSign, signInLabel: s.st === 'paused' ? 'Sign in to send them' : s.st === 'mismatch' ? 'Sign in with the original account' : 'Sign in as someone else',
+      showEmpty: s.st === 'empty' || (s.st === 'rejected' && s.gone), showRows: rows.length > 0 && !(s.st === 'rejected' && s.aside), showSent: s.st === 'rejected' && handled,
+      confirmOn: s.ask, confirmOff: !s.ask, askDiscard: () => this.setState({ ask: true }), cancelDiscard: () => this.setState({ ask: false }), doDiscard: () => this.setState({ gone: true, ask: false }),
+      foot: 'Signing out keeps these on the phone but hidden until you sign back in. Nothing is lost if you close the app.',
+      setAside: () => this.setState({ aside: true }),
+      tabs: [['queued', 'Offline'], ['paused', 'Paused'], ['rejected', 'Blocked']].map(([k, label]) => ({ label, sel: s.st === k ? 'true' : 'false', cls: s.st === k ? 'on' : '', pick: () => this.setState({ st: k, aside: false, gone: false, ask: false }) })) };
+  }
+}
+</script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.emptypanel{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:40px 20px}
+.emptypanel h2,.emptypanel p{margin:0}
+.eicon{display:inline-flex;color:var(--cinder-text-muted)}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:52px;padding:8px 0;border-top:1px solid var(--cinder-border-muted)}
+.qrow:last-child{border-bottom:1px solid var(--cinder-border-muted)}
+.qrow.bad{grid-template-columns:minmax(0,1fr)}
+.qacts{display:flex;gap:6px;flex-wrap:wrap;padding-top:6px}
+.qacts .btn{min-height:40px}</style></helmet>
+<div data-theme="{{theme}}" class="phone"><header style="padding: 16px 16px 10px; background: var(--cinder-surface); border-bottom: 1px solid var(--cinder-border); display: flex; flex-direction: column; gap: 10px;">
+    <div class="hd" style="align-items: center;"><h1>Waiting to sync</h1><a href="PhoneCapture.dc.html" class="btn pri" aria-label="Capture" title="Capture" style="width: 44px; padding: 0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></a></div>
+    <div class="seg" role="tablist" aria-label="Example state"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{t.sel}}" class="{{t.cls}}" onClick="{{t.pick}}">{{t.label}}</button></sc-for></div>
+  </header>
+  <main style="flex: 1; min-height: 0; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px;">
+    <div class="{{banner.cls}}"><div class="col" style="gap: 2px; flex: 1;"><strong>{{banner.title}}</strong><span>{{banner.text}}</span></div></div>
+    <sc-if value="{{paused}}" hint-placeholder-val="{{false}}"><a class="btn pri" href="SignIn.dc.html" style="min-height: 44px; justify-content: center;">{{signInLabel}}</a></sc-if>
+    <sc-if value="{{showEmpty}}" hint-placeholder-val="{{false}}"><div class="emptypanel"><span class="eicon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg></span><h2>Nothing waiting</h2></div></sc-if>
+    <sc-if value="{{showRows}}" hint-placeholder-val="{{true}}"><span class="sub">Oldest first. They send in the order you captured them.</span></sc-if>
+    <div class="col" style="gap: 0;">
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+        <div class="{{r.cls}}">
+          <div class="col" style="gap: 2px; min-width: 0;"><span class="row" style="gap: 8px;"><span>{{r.text}}</span><sc-if value="{{r.bad}}" hint-placeholder-val="{{false}}"><span class="bd dan">Blocked</span></sc-if></span><span class="sub">{{r.when}}</span>
+            <sc-if value="{{r.bad}}" hint-placeholder-val="{{false}}"><span style="color: var(--cinder-status-danger-text); font-size: 14px;">{{r.why}}</span>
+              <span class="sub">Photos can be up to 4 MB each. Edit the capture to remove it, or set it aside to keep it on this phone.</span>
+              <sc-if value="{{confirmOff}}" hint-placeholder-val="{{true}}"><div class="qacts"><a class="btn" href="PhoneCapture.dc.html">Edit</a><button class="btn" type="button" onClick="{{setAside}}">Set aside</button><button class="btn gh dan" type="button" onClick="{{askDiscard}}">Discard</button></div></sc-if>
+              <sc-if value="{{confirmOn}}" hint-placeholder-val="{{false}}"><div class="co warn" role="alertdialog" aria-labelledby="dq-h" style="margin-top: 6px;"><div class="col" style="gap: 6px; flex: 1;"><strong id="dq-h">Discard this capture?</strong><span>It is deleted from this phone and can’t be brought back.</span><div class="qacts" style="padding-top: 0;"><button class="btn" type="button" onClick="{{cancelDiscard}}">Keep it</button><button class="btn gh dan" type="button" onClick="{{doDiscard}}">Discard</button></div></div></div></sc-if></sc-if>
+          </div>
+          <sc-if value="{{r.ok}}" hint-placeholder-val="{{true}}"><span class="{{r.badge}}">{{r.status}}</span></sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <sc-if value="{{showSent}}" hint-placeholder-val="{{false}}"><span class="sub">The 2 captures that were sent are no longer listed here.</span></sc-if>
+    <p class="sub" style="margin: 0; max-width: 46ch;">{{foot}}</p>
+  </main>
+  <nav class="tb" aria-label="Main"><a href="NarrowMain.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"></path></svg><span>Home</span></a><a href="NarrowInbox.dc.html" class="on" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg><span>Inbox</span></a><a href="Actions.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg><span>Actions</span></a><a href="Review.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg><span>Review</span></a><a href="PhoneMore.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg><span>More</span></a></nav></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["queued","paused","rejected","aside","mismatch","otherAccount","empty"],"default":"queued"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { st: props.state === 'aside' ? 'rejected' : (props.state ?? 'queued'), aside: props.state === 'aside', ask: false, gone: false }; }
+  renderVals() {
+    const s = this.state;
+    const base = [
+      { text: 'Photo of the furnace filter size', when: 'Today, 8:02 am, with a photo' },
+      { text: 'Ask Priya about the designer intro', when: 'Today, 8:05 am' },
+      { text: 'Gutters: check the north side too', when: 'Today, 8:11 am' }
+    ];
+    const B = {
+      queued: { cls: 'co warn', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"></path><path d="M5.78 5.78A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.31-.2"></path><path d="M21.53 16.11A4.5 4.5 0 0 0 17.5 10h-1.79A7 7 0 0 0 9.94 5.5"></path></svg>', title: 'You’re offline', text: 'Saved on this phone until you’re back online.' },
+      paused: { cls: 'co warn', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>', title: 'Sync paused', text: 'Your session expired. These wait until you sign in.' },
+      rejected: { cls: 'co dan', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>', title: 'One capture can’t be sent', text: 'The rest wait behind it.' }
+    };
+    const rej = s.st === 'rejected' && !s.aside;
+    const rows = base.map((r, i) => {
+      if (rej && i === 0) return { ...r, cls: 'qrow bad', bad: true, ok: false, why: 'The photo is over 4 MB.' };
+      if (s.st === 'rejected' && s.aside && i === 0) return { ...r, cls: 'qrow', bad: false, ok: true, badge: 'bd', status: 'Set aside' };
+      const st = s.st === 'paused' ? ['bd warn', 'Paused'] : rej ? ['bd', 'Waiting'] : s.st === 'rejected' ? ['bd ok', 'Sent'] : ['bd info', 'Will sync'];
+      return { ...r, cls: 'qrow', bad: false, ok: true, badge: st[0], status: st[1] };
+    });
+    const banner = s.st === 'rejected' && s.aside ? { cls: 'co ok', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>', title: 'Sending again', text: 'Set aside on this phone.' } : B[s.st];
+    return { theme: this.props.theme ?? 'light', rows, banner, paused: s.st === 'paused',
+      foot: 'Signing out keeps these on the phone but hidden until you sign back in. Nothing is lost if you close the app.',
+      setAside: () => this.setState({ aside: true }),
+      tabs: [['queued', 'Offline'], ['paused', 'Paused'], ['rejected', 'Blocked']].map(([k, label]) => ({ label, sel: s.st === k ? 'true' : 'false', cls: s.st === k ? 'on' : '', pick: () => this.setState({ st: k, aside: false }) })) };
+  }
+}
+</script>
+</body>
+</html>

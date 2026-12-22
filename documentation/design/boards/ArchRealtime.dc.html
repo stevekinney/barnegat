@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One change, live everywhere</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.ar{position:relative;overflow:hidden;background:var(--cinder-surface-canvas);color:var(--cinder-text-default);font-family:var(--cinder-font-sans)}
+.ar-title{position:absolute;font-size:28px;line-height:36px;font-weight:600;letter-spacing:-0.02em}
+.ar-sub{position:absolute;font-size:16px;line-height:24px;color:var(--cinder-text-muted)}
+.ar-col{position:absolute;font-size:13px;line-height:16px;font-weight:600;color:var(--cinder-text-muted)}
+.ar-lab{position:absolute;font-size:13px;line-height:16px;color:var(--cinder-text-muted);text-align:center}
+.ar-band{position:absolute;box-sizing:border-box;border-radius:var(--cinder-radius-lg);background:var(--cinder-surface-inset)}
+.ar-band.line{background:none;border:1px solid var(--cinder-border-strong)}
+.dg{display:flex;align-items:center;gap:8px;padding:12px 16px;border:1px solid var(--cinder-border-control);border-radius:var(--cinder-radius-md);background:var(--cinder-surface-raised);font-size:15px;line-height:22px;color:var(--cinder-text-default);text-align:left;overflow:hidden}
+.dg.top{align-items:flex-start}
+.dg > span{font-size:13px;line-height:18px}
+.dg > span > b{font-size:15px;line-height:22px}
+.dg.mid{justify-content:center;text-align:center}
+.dg .d{font-size:13px;line-height:18px;color:var(--cinder-text-muted)}
+.dg .t{font-family:var(--cinder-font-mono);font-size:12px;line-height:18px;color:var(--cinder-text-subtle)}
+.dg.own{background:var(--cinder-accent-background);border-color:var(--cinder-accent-border)}
+.dg.own .t{color:var(--cinder-accent-text)}
+.dg.cf{background:var(--cinder-surface-inset)}
+.dg.ext{border-style:dashed}
+.dg.note{background:var(--cinder-surface-raised);border-color:var(--cinder-border-strong)}
+.dg.step{border-radius:var(--cinder-radius-full);justify-content:center;text-align:center;padding:4px;font-size:13px;font-weight:600;background:var(--cinder-surface-inverse);color:var(--cinder-text-inverse);border:0}
+.ar-legend{position:absolute;display:flex;flex-wrap:wrap;gap:8px 24px;font-size:13px;line-height:16px;color:var(--cinder-text-muted)}
+.ar-legend span{display:inline-flex;align-items:center;gap:8px}
+.ar-legend i{display:inline-block;width:24px;height:16px;box-sizing:border-box;border:1px solid var(--cinder-border-control);border-radius:4px;background:var(--cinder-surface-raised)}
+.ar-legend i.own{background:var(--cinder-accent-background);border-color:var(--cinder-accent-border)}
+.ar-legend i.cf{background:var(--cinder-surface-inset)}
+.ar-legend i.ext{border-style:dashed}
+.ar-text{position:absolute;font-size:14px;line-height:21px;color:var(--cinder-text-default)}
+.ar-text b{font-weight:600}
+.ar-text .m{color:var(--cinder-text-muted)}
+code,.mono{font-family:var(--cinder-font-mono);font-size:0.92em}
+</style></helmet>
+<div data-theme="light" class="ar" style="width: 1760px; height: 1496px;">
+<div class="ar-band " style="left: 64px; top: 352px; width: 1632px; height: 560px;"></div>
+<div class="ar-band " style="left: 64px; top: 944px; width: 1632px; height: 152px;"></div>
+<div class="ar-band " style="left: 64px; top: 1128px; width: 1632px; height: 160px;"></div>
+<svg aria-hidden="true" width="8" height="968" viewBox="0 0 8 968" preserveAspectRatio="none" style="position: absolute; left: 372px; top: 320px; width: 8px; height: 968px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 4 0 L 4 968"></path></svg>
+<svg aria-hidden="true" width="8" height="968" viewBox="0 0 8 968" preserveAspectRatio="none" style="position: absolute; left: 676px; top: 320px; width: 8px; height: 968px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 4 0 L 4 968"></path></svg>
+<svg aria-hidden="true" width="8" height="184" viewBox="0 0 8 184" preserveAspectRatio="none" style="position: absolute; left: 980px; top: 320px; width: 8px; height: 184px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 4 0 L 4 184"></path></svg>
+<svg aria-hidden="true" width="8" height="704" viewBox="0 0 8 704" preserveAspectRatio="none" style="position: absolute; left: 980px; top: 584px; width: 8px; height: 704px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 4 0 L 4 704"></path></svg>
+<svg aria-hidden="true" width="8" height="464" viewBox="0 0 8 464" preserveAspectRatio="none" style="position: absolute; left: 1284px; top: 320px; width: 8px; height: 464px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 4 0 L 4 464"></path></svg>
+<svg aria-hidden="true" width="8" height="408" viewBox="0 0 8 408" preserveAspectRatio="none" style="position: absolute; left: 1284px; top: 880px; width: 8px; height: 408px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 4 0 L 4 408"></path></svg>
+<svg aria-hidden="true" width="8" height="968" viewBox="0 0 8 968" preserveAspectRatio="none" style="position: absolute; left: 1588px; top: 320px; width: 8px; height: 968px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 4 0 L 4 968"></path></svg>
+<svg role="img" aria-label="From Phone to Worker: inbox.capture, with a client id" width="303" height="8" viewBox="0 0 303 8" preserveAspectRatio="none" style="position: absolute; left: 376px; top: 404px; width: 303px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-1" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 299 4" marker-end="url(#dc-arrow-head-filled-1)"></path></svg>
+<svg role="img" aria-label="From Worker to Person object: capture, after the session check" width="303" height="8" viewBox="0 0 303 8" preserveAspectRatio="none" style="position: absolute; left: 680px; top: 468px; width: 303px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-2" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 299 4" marker-end="url(#dc-arrow-head-filled-2)"></path></svg>
+<svg role="img" aria-label="From Person object back to Worker: the item at version 42" width="303" height="8" viewBox="0 0 303 8" preserveAspectRatio="none" style="position: absolute; left: 681px; top: 620px; width: 303px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6 6"><defs><marker id="dc-arrow-head-filled-3" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 303 4 L 4 4" marker-end="url(#dc-arrow-head-filled-3)"></path></svg>
+<svg role="img" aria-label="From Worker back to Phone: saved" width="303" height="8" viewBox="0 0 303 8" preserveAspectRatio="none" style="position: absolute; left: 377px; top: 684px; width: 303px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6 6"><defs><marker id="dc-arrow-head-filled-4" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 303 4 L 4 4" marker-end="url(#dc-arrow-head-filled-4)"></path></svg>
+<svg role="img" aria-label="From Person object to Laptop tab: event 42 over its WebSocket" width="303" height="8" viewBox="0 0 303 8" preserveAspectRatio="none" style="position: absolute; left: 984px; top: 748px; width: 303px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-5" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 299 4" marker-end="url(#dc-arrow-head-filled-5)"></path></svg>
+<svg role="img" aria-label="From Laptop tab to Person object: subscribe from event 40" width="303" height="8" viewBox="0 0 303 8" preserveAspectRatio="none" style="position: absolute; left: 985px; top: 996px; width: 303px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-6" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 303 4 L 4 4" marker-end="url(#dc-arrow-head-filled-6)"></path></svg>
+<svg role="img" aria-label="From Person object to Laptop tab: replay 41 and 42, then live" width="303" height="8" viewBox="0 0 303 8" preserveAspectRatio="none" style="position: absolute; left: 984px; top: 1060px; width: 303px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-7" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 299 4" marker-end="url(#dc-arrow-head-filled-7)"></path></svg>
+<svg role="img" aria-label="From Claude Code to Person object: the changes tool from cursor 40, through /mcp" width="607" height="8" viewBox="0 0 607 8" preserveAspectRatio="none" style="position: absolute; left: 985px; top: 1180px; width: 607px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-8" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 607 4 L 4 4" marker-end="url(#dc-arrow-head-filled-8)"></path></svg>
+<svg role="img" aria-label="From Person object back to Claude Code: events 41 and 42, next cursor 42" width="607" height="8" viewBox="0 0 607 8" preserveAspectRatio="none" style="position: absolute; left: 984px; top: 1244px; width: 607px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6 6"><defs><marker id="dc-arrow-head-filled-9" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 603 4" marker-end="url(#dc-arrow-head-filled-9)"></path></svg>
+<div class="dg own mid" data-id="phone" style="position: absolute; left: 272px; top: 240px; width: 208px; height: 80px; box-sizing: border-box;"><span><b>Phone</b><br><span class="d">The web app</span></span></div>
+<div class="dg pkg mid" data-id="worker" style="position: absolute; left: 576px; top: 240px; width: 208px; height: 80px; box-sizing: border-box;"><span><b>Worker</b><br><span class="d">Routes and the catalog</span></span></div>
+<div class="dg own mid" data-id="person" style="position: absolute; left: 880px; top: 240px; width: 208px; height: 80px; box-sizing: border-box;"><span><b>Person object</b><br><span class="d">Records and the feed</span></span></div>
+<div class="dg own mid" data-id="laptop" style="position: absolute; left: 1184px; top: 240px; width: 208px; height: 80px; box-sizing: border-box;"><span><b>Laptop tab</b><br><span class="d">The web app, open</span></span></div>
+<div class="dg ext mid" data-id="cc" style="position: absolute; left: 1488px; top: 240px; width: 208px; height: 80px; box-sizing: border-box;"><span><b>Claude Code</b><br><span class="d">Over remote MCP</span></span></div>
+<div class="dg note mid" data-id="n1" style="position: absolute; left: 856px; top: 504px; width: 256px; height: 80px; box-sizing: border-box;"><span><span class="d">One transaction: insert the item, version 41 → 42, change row 42.</span></span></div>
+<div class="dg note mid" data-id="n2" style="position: absolute; left: 1160px; top: 784px; width: 256px; height: 96px; box-sizing: border-box;"><span><span class="d">The cache drops the Inbox queries and refetches the ones on screen.</span></span></div>
+<div class="ar-title" style="left: 64px; top: 64px; width: 1400px;">One change, live everywhere</div>
+<div class="ar-sub" style="left: 64px; top: 108px; width: 1500px;">A capture on the phone shows up in an open laptop tab within a second, and Claude Code finds it the next time it looks. The person’s version number is the cursor for all of them.</div>
+<div class="ar-legend" style="left: 64px; top: 172px; width: 900px;"><span><i class="own"></i>Barnegat code</span><span><i class="pkg"></i>A @lostgradient package</span><span><i class="ext"></i>Outside Cloudflare</span></div>
+<div class="ar-text" style="left: 80px; top: 368px; width: 160px; font-size: 13px; line-height: 18px; color: var(--cinder-text-muted);"><b>1</b><br>A capture on the phone</div>
+<div class="ar-text" style="left: 80px; top: 960px; width: 160px; font-size: 13px; line-height: 18px; color: var(--cinder-text-muted);"><b>2</b><br>A laptop tab wakes from sleep</div>
+<div class="ar-text" style="left: 80px; top: 1144px; width: 160px; font-size: 13px; line-height: 18px; color: var(--cinder-text-muted);"><b>3</b><br>Claude Code catches up</div>
+<div class="ar-lab" style="left: 412px; top: 380px; width: 232px;">inbox.capture, with a client id</div>
+<div class="ar-lab" style="left: 708px; top: 444px; width: 248px;">capture(), after the session check</div>
+<div class="ar-lab" style="left: 756px; top: 596px; width: 152px;">the item, version 42</div>
+<div class="ar-lab" style="left: 436px; top: 660px; width: 184px;">saved; the Inbox shows it</div>
+<div class="ar-lab" style="left: 1012px; top: 724px; width: 248px;">event 42, over the tab’s WebSocket</div>
+<div class="ar-lab" style="left: 1048px; top: 972px; width: 176px;">subscribe from event 40</div>
+<div class="ar-lab" style="left: 1012px; top: 1036px; width: 248px;">replays 41 and 42, then stays live</div>
+<div class="ar-lab" style="left: 1332px; top: 1156px; width: 216px;">changes tool from 40, via /mcp</div>
+<div class="ar-lab" style="left: 1336px; top: 1220px; width: 208px;">events 41 and 42, cursor 42</div>
+<div class="ar-text" style="left: 64px; top: 1352px; width: 1632px;"><b>Why this shape</b><ul style="margin: 8px 0 0; padding-left: 20px; columns: 2; column-gap: 48px;"><li>An idle tab’s WebSocket hibernates, so open tabs cost almost nothing. The object wakes only to send.</li><li>The version is the cursor. A cursor older than the feed keeps gets “reload”, and the tab refetches everything.</li><li>If a WebSocket can’t connect, the same feed is served over SSE.</li><li>/mcp is stateless, so MCP clients poll the changes tool with a cursor instead of holding a stream.</li></ul></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1760,"height":1496}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

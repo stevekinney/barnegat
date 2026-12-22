@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Commitment fulfilled: is the action ready?</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.ferr{margin:0;color:var(--cinder-status-danger-text,var(--cinder-status-danger-solid));font-size:0.8333rem;font-weight:500}
+.gnote{display:flex;flex-direction:column;gap:4px;padding:12px 16px;border:1px solid var(--cinder-border);border-radius:var(--cinder-radius-lg,12px);background:var(--cinder-surface-muted,transparent)}
+.gnote.ok{border-color:var(--cinder-status-success-border,var(--cinder-border));background:var(--cinder-status-success-background,transparent)}
+.gnote.info{border-color:var(--cinder-status-info-border,var(--cinder-border));background:var(--cinder-status-info-background,transparent)}
+.gnote.warn{border-color:var(--cinder-status-warning-border,var(--cinder-border));background:var(--cinder-status-warning-background,transparent)}
+.gnote.dan{border-color:var(--cinder-status-danger-border,var(--cinder-border));background:var(--cinder-status-danger-background,transparent)}
+.gnote.line{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.emptypanel{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:40px 20px}
+.emptypanel h2,.emptypanel p{margin:0}
+.eicon{display:inline-flex;color:var(--cinder-text-muted)}
+.skel{display:block;height:14px;border-radius:6px;background:var(--cinder-surface-hover,rgba(128,128,128,.18))}
+.skelrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--cinder-border-muted)}
+.helper{margin:0;font-size:0.8333rem;color:var(--cinder-text-muted);font-weight:400}
+</style></helmet>
+<div data-theme="{{theme}}" class="overlay">
+  <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="br-h">
+    <div class="row"><span class="bd ok">{{badge}}</span><span class="sub">{{who}}</span></div>
+    <h1 id="br-h">{{heading}}</h1>
+    <sc-if value="{{stillWaiting}}" hint-placeholder-val="{{true}}"><div class="rec flag"><div class="row" style="justify-content: space-between;"><span class="bd">Note</span><span class="bd warn">Still open</span></div><span>Need a contractor’s license number on the form</span></div></sc-if>
+    <sc-if value="{{promiseMade}}" hint-placeholder-val="{{false}}"><p class="mut">Linked action: Email Priya the designer intro</p></sc-if>
+
+    <div class="col" role="radiogroup" aria-labelledby="br-h">
+      <sc-for list="{{opts}}" as="o" hint-placeholder-count="3">
+        <button type="button" role="radio" aria-checked="{{o.checked}}" class="{{o.cls}}" onClick="{{o.pick}}"><span class="col" style="gap: 2px;"><strong>{{o.label}}</strong><span class="helper">{{o.desc}}</span></span></button>
+      </sc-for>
+    </div>
+
+    <div class="well"><span style="font-weight: 600;">Result:</span> {{result}}</div>
+    <sc-if value="{{saveFailed}}" hint-placeholder-val="{{false}}"><div class="gnote dan" role="alert"><strong>That didn’t save</strong><span>Nothing changed, and this dialog stays open. Check your connection, then try again.</span></div></sc-if>
+    <div class="row" style="justify-content: flex-end;"><a class="btn" href="WaitingFor.dc.html">Ask me again on Home</a><sc-if value="{{saveFailed}}" hint-placeholder-val="{{false}}"><button class="btn pri" type="button">Try again</button></sc-if><sc-if value="{{notFailed}}" hint-placeholder-val="{{true}}"><a class="btn pri" href="ActionDetail.dc.html">{{primary}}</a></sc-if></div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { o: 0 }; }
+  renderVals() {
+    const O = [
+      { label: 'Still blocked by the note', desc: 'Dana’s blocker is cleared; the note keeps it blocked.', result: '1 blocker left. Stays under Blocked.', primary: 'Keep it blocked' },
+      { label: 'Ready now: I have the license number', desc: 'Resolves the note too and makes it a next action.', result: 'next action under Computer, due tomorrow. Shows on Home.', primary: 'Make it a next action' },
+      { label: 'Ready, but from a later date', desc: 'Resolves both blockers; available from the date you pick.', result: 'next action, available from the date you pick. Still due Nov 10.', primary: 'Make it available later' }
+    ];
+    const st = this.props.state ?? 'ready';
+    const P = [
+      { label: 'Fulfilled, and the action is done', desc: 'Marks the promise fulfilled and completes “Email Priya the designer intro”.', result: 'promise fulfilled, action done. Both leave your lists.', primary: 'Mark fulfilled' },
+      { label: 'Fulfilled, but keep the action open', desc: 'Marks the promise fulfilled and leaves the action where it is.', result: 'promise fulfilled, action stays under Calls.', primary: 'Mark fulfilled' }
+    ];
+    const OPTS = st === 'only_blocker' ? [{ ...O[1], label: 'Ready now', desc: 'Makes it a next action.' }, { ...O[2], desc: 'Available from the date you pick.' }] : st === 'promise_made' ? P : O;
+    const o = this.state.o;
+    return { theme: this.props.theme ?? 'light', badge: st === 'promise_made' ? 'Fulfilled' : 'Received', who: st === 'promise_made' ? 'Your promise to Priya Shah, intro to the interior designer, marked Nov 9, 11:20 am' : 'Dana Moss, written approval for the renovation, marked Nov 9, 11:20 am', heading: st === 'promise_made' ? 'Is “Intro to the interior designer” fulfilled?' : 'Is “Submit the renovation application” ready now?', stillWaiting: st === 'ready' || st === 'save_failed', promiseMade: st === 'promise_made', saveFailed: st === 'save_failed', notFailed: st !== 'save_failed',
+      opts: OPTS.map((x, i) => ({ label: x.label, desc: x.desc, checked: i === o ? 'true' : 'false', cls: i === o ? 'opt on' : 'opt', pick: () => this.setState({ o: i }) })), result: OPTS[o].result, primary: OPTS[o].primary };
+  }
+}
+</script>
+</body>
+</html>

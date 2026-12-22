@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.calmain{container:cal / inline-size}
+.calhead{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px}.calnew svg{display:none}
+.calhead .btn{height:32px;min-height:32px}
+.v-3d,.v-ag{display:none}
+.calweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--cinder-border);border-left:1px solid var(--cinder-border-muted)}
+.day{display:flex;flex-direction:column;gap:4px;min-height:360px;padding:8px;border-right:1px solid var(--cinder-border-muted);border-bottom:1px solid var(--cinder-border-muted);min-width:0}
+.day.today .dlabel{color:var(--cinder-accent-text)}
+.dlabel{margin:0 0 4px;font-size:12px;font-weight:600;color:var(--cinder-text-muted)}
+.ev{display:flex;flex-direction:column;gap:0;padding:4px 6px;border-radius:6px;font-size:12px;line-height:1.35;min-width:0;overflow-wrap:anywhere}
+.evk{font-size:12px;font-weight:600;opacity:.8}
+.ev-appt{background:var(--cinder-accent-solid);color:var(--cinder-accent-contrast)}
+.ev-day{background:var(--cinder-surface-inset)}
+.ev-mark{border:1px dashed var(--cinder-text-subtle);color:var(--cinder-text-muted)}
+.dempty{display:none}
+.sw{width:12px;height:12px;border-radius:3px}.sw-appt{background:var(--cinder-accent-solid)}.sw-day{background:var(--cinder-surface-inset);border:1px solid var(--cinder-border-strong)}.sw-mark{border:1px dashed var(--cinder-text-subtle)}
+@container cal (max-width: 900px){
+.v-week{display:none}.v-3d{display:inline}
+.calweek{grid-template-columns:repeat(3,minmax(0,1fr))}
+.day:nth-child(n+4){display:none}
+}
+@container cal (max-width: 560px){
+.calhead{grid-template-columns:minmax(0,1fr) auto;align-items:start}.calhead .calnav{grid-column:1 / -1;grid-row:2}.calnav .btn:not(.gh){flex:1}.calhead .btn{height:44px;min-height:44px}.calhead .btn.gh{width:44px !important}.calnew{width:44px;padding:0;justify-content:center}.calnew svg{display:block}.calnew-l{display:none}
+.v-3d{display:none}.v-ag{display:inline}
+.calweek{grid-template-columns:1fr;border-left:0}
+/* A phone has no width to spare for a date column: the date heads its day, and the items use the full width. */
+.day,.day:nth-child(n+4){display:flex;flex-direction:column;gap:6px;min-height:0;border-right:0;padding:12px 0}
+.day .dlabel{margin:0;font-size:13px}
+.day.isempty{display:none}
+.legend{display:none}
+}
+
+.ferr{margin:0;color:var(--cinder-status-danger-text,var(--cinder-status-danger-solid));font-size:0.8333rem;font-weight:500}
+.gnote{display:flex;flex-direction:column;gap:4px;padding:12px 16px;border:1px solid var(--cinder-border);border-radius:var(--cinder-radius-lg,12px);background:var(--cinder-surface-muted,transparent)}
+.gnote.ok{border-color:var(--cinder-status-success-border,var(--cinder-border));background:var(--cinder-status-success-background,transparent)}
+.gnote.info{border-color:var(--cinder-status-info-border,var(--cinder-border));background:var(--cinder-status-info-background,transparent)}
+.gnote.warn{border-color:var(--cinder-status-warning-border,var(--cinder-border));background:var(--cinder-status-warning-background,transparent)}
+.gnote.dan{border-color:var(--cinder-status-danger-border,var(--cinder-border));background:var(--cinder-status-danger-background,transparent)}
+.gnote.line{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.emptypanel{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:40px 20px}
+.emptypanel h2,.emptypanel p{margin:0}
+.eicon{display:inline-flex;color:var(--cinder-text-muted)}
+.skel{display:block;height:14px;border-radius:6px;background:var(--cinder-surface-hover,rgba(128,128,128,.18))}
+.skelrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--cinder-border-muted)}
+.helper{margin:0;font-size:0.8333rem;color:var(--cinder-text-muted);font-weight:400}
+</style></helmet>
+<div data-theme="{{theme}}" class="shell">
+  
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7.5 12 5l3 2.5"></path><path d="M9.5 7.5h5v3h-5z"></path><path d="M10 10.5 9 20h6l-1-9.5"></path><path d="M7 20h10"></path><path d="M3.5 7 7 8"></path><path d="M20.5 7 17 8"></path></svg><span>Barnegat</span></a>
+    <a class="nl" href="Main.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"></path></svg><span class="nlt">Home</span></span></a>
+    <a class="nl" href="Inbox.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg><span class="nlt">Inbox</span></span></a>
+    <a class="nl" href="Actions.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg><span class="nlt">Actions</span></span></a>
+    <a class="nl" href="Projects.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg><span class="nlt">Projects</span></span></a>
+    <a class="nl" href="People.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span class="nlt">People</span></span></a>
+    <a class="nl on" href="Calendar.dc.html" aria-current="page"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path></svg><span class="nlt">Calendar</span></span></a>
+    <a class="nl" href="Library.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg><span class="nlt">Library</span></span></a>
+    <a class="nl" href="Review.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg><span class="nlt">Review</span></span></a>
+    <div style="flex: 1; min-height: 16px;"></div>
+    <a class="nl" href="Settings.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9"></path><path d="M14 17H5"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle></svg><span class="nlt">Settings</span></span></a>
+    <a class="nl nl-more" href="PhoneMore.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg><span class="nlt">More</span></span></a>
+  </nav>
+  <header class="topbar">
+    <nav class="crumbs" aria-label="Breadcrumb"><span aria-current="page">Calendar</span></nav>
+    <a class="cmdk" href="Search.dc.html" role="button" aria-haspopup="dialog" aria-keyshortcuts="Meta+K C /"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg><span class="cmdk-text">Search or capture</span><span class="kbds" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span></a>
+    <a class="topcap" href="Capture.dc.html" aria-label="Capture"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></a>
+    <button class="acct" type="button" aria-haspopup="dialog" aria-label="Account menu for Jordan"><span class="acct-av" aria-hidden="true">J</span><span class="acct-name">Jordan</span><svg class="acct-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+  </header>
+  <main class="main calmain">
+    <div class="calhead">
+      <div class="col calttl" style="gap: 2px; min-width: 0;"><h1><span class="v-week">Week of November 9</span><span class="v-3d">Nov 9 to 11</span><span class="v-ag">Week of November 9</span></h1><span class="sub">Pacific Time</span><span class="sub v-3d">Three days fit at this width. Next shows Nov 12 to 14.</span></div>
+      <div class="row calnav" role="group" aria-label="Change dates" style="gap: 6px; flex-wrap: nowrap;">
+        <button class="btn gh" type="button" aria-label="Previous" style="width: 32px; padding: 0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+        <button class="btn" type="button">Today</button>
+        <button class="btn gh" type="button" aria-label="Next" style="width: 32px; padding: 0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+      </div>
+      <button class="btn calnew" type="button" aria-label="New appointment"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg><span class="calnew-l">New appointment</span></button>
+    </div>
+    <sc-if value="{{showForm}}" hint-placeholder-val="{{false}}"><section class="card col" style="gap: 10px;" aria-labelledby="af-h">
+      <h2 id="af-h">{{formTitle}}</h2>
+      <label class="fld">Title<input type="text" defaultValue="{{fTitle}}" placeholder="Dentist, Dr. Osei"></label>
+      <div class="seg" role="radiogroup" aria-label="Kind"><button type="button" role="radio" aria-checked="{{fAppt}}" class="{{fApptCls}}">Appointment, with a time</button><button type="button" role="radio" aria-checked="{{fDay}}" class="{{fDayCls}}">Day item, date only</button></div>
+      <div class="row" style="align-items: flex-end;"><label class="fld">Date<input type="text" defaultValue="{{fDate}}" style="width: 160px;"></label><label class="fld">Starts<input type="text" defaultValue="{{fStart}}" placeholder="2:00 pm" style="width: 110px;"></label><label class="fld">Ends<input type="text" defaultValue="{{fEnd}}" placeholder="3:00 pm" style="width: 110px;"></label></div>
+      <label class="fld"><span>Linked to<span class="optional">Optional</span></span><select><option>Nothing</option><option>An action…</option><option>A project…</option><option>A person…</option></select></label>
+      <div class="row" style="justify-content: flex-end;"><button class="btn" type="button">Cancel</button><button class="btn pri" type="button">{{formSave}}</button></div>
+    </section></sc-if>
+    <sc-if value="{{showDetail}}" hint-placeholder-val="{{false}}"><section class="card col" style="gap: 8px;" aria-labelledby="ad-h">
+      <div class="hd" style="align-items: center;"><h2 id="ad-h">Dentist, Dr. Osei</h2><div class="row"><button class="btn sm" type="button">Edit</button><button class="btn sm dan" type="button">Delete</button><button class="btn sm gh" type="button">Close</button></div></div>
+      <dl class="facts"><dt>When</dt><dd>Mon, Nov 9, 2:00–3:00 pm</dd><dt>Kind</dt><dd>Appointment</dd><dt>Linked to</dt><dd><a href="ActionDetail.dc.html">Book a dentist cleaning for January</a></dd><dt>Added</dt><dd>By hand, Oct 28</dd></dl>
+    </section></sc-if>
+    <label class="row" style="gap: 8px; font-size: 13px;"><input type="checkbox" checked="{{layer}}" onChange="{{toggle}}"> Show deadlines, follow-ups and tickler dates</label>
+    <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}"><div role="status" aria-label="Loading the calendar"><span class="vh">Loading the calendar</span><div aria-hidden="true"><div class="skelrow"><span class="skel" style="width:20px;height:20px;border-radius:4px;flex:none;"></span><div class="col" style="gap:6px;flex:1;min-width:0;"><span class="skel" style="width:62%;"></span><span class="skel" style="width:34%;height:10px;"></span></div></div><div class="skelrow"><span class="skel" style="width:20px;height:20px;border-radius:4px;flex:none;"></span><div class="col" style="gap:6px;flex:1;min-width:0;"><span class="skel" style="width:62%;"></span><span class="skel" style="width:34%;height:10px;"></span></div></div><div class="skelrow"><span class="skel" style="width:20px;height:20px;border-radius:4px;flex:none;"></span><div class="col" style="gap:6px;flex:1;min-width:0;"><span class="skel" style="width:62%;"></span><span class="skel" style="width:34%;height:10px;"></span></div></div><div class="skelrow"><span class="skel" style="width:20px;height:20px;border-radius:4px;flex:none;"></span><div class="col" style="gap:6px;flex:1;min-width:0;"><span class="skel" style="width:62%;"></span><span class="skel" style="width:34%;height:10px;"></span></div></div></div></div></sc-if>
+    <sc-if value="{{isError}}" hint-placeholder-val="{{false}}"><div class="gnote dan" role="alert"><strong>The calendar didn’t load</strong><span>Check your connection, then try again.</span><div class="row"><button class="btn sm" type="button">Try again</button></div></div></sc-if>
+    <sc-if value="{{isEmpty}}" hint-placeholder-val="{{false}}"><div class="emptypanel"><span class="eicon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path></svg></span><h2>Nothing on the calendar this week</h2><p class="mut">Appointments and day items you add appear here.</p></div></sc-if>
+    <sc-if value="{{hasGrid}}" hint-placeholder-val="{{true}}"><div class="calweek">
+      <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+        <section class="{{d.cls}}" aria-label="{{d.label}}">
+          <h2 class="dlabel">{{d.label}}</h2>
+          <sc-for list="{{d.dayItems}}" as="x" hint-placeholder-count="1"><div class="ev ev-day"><span class="evk">All day</span>{{x}}</div></sc-for>
+          <sc-for list="{{d.appts}}" as="x" hint-placeholder-count="1"><div class="ev ev-appt"><span class="evk">{{x.time}}</span>{{x.what}}</div></sc-for>
+          <sc-if value="{{layer}}" hint-placeholder-val="{{true}}">
+            <sc-for list="{{d.marks}}" as="x" hint-placeholder-count="1"><div class="ev ev-mark"><span class="evk">{{x.kind}}</span>{{x.what}}</div></sc-for>
+          </sc-if>
+          <sc-if value="{{d.empty}}" hint-placeholder-val="{{false}}"><span class="sub dempty">Nothing scheduled</span></sc-if>
+        </section>
+      </sc-for>
+    </div>
+    <div class="row legend" style="gap: 16px;">
+      <span class="row" style="gap: 6px;"><span class="sw sw-appt" aria-hidden="true"></span><span class="sub">Appointment</span></span>
+      <span class="row" style="gap: 6px;"><span class="sw sw-day" aria-hidden="true"></span><span class="sub">Day item</span></span>
+      <span class="row" style="gap: 6px;"><span class="sw sw-mark" aria-hidden="true"></span><span class="sub">Other dates</span></span>
+    </div></sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { layer: true }; }
+  renderVals() {
+    const days = [
+      { label: 'Mon 9, today', dayItems: ['Recycling pickup'], appts: [{ time: '2:00–3:00 pm', what: 'Dentist, Dr. Osei' }], marks: [{ kind: 'Follow up', what: 'Alex Rivera: estimate' }, { kind: 'Came back', what: 'Garage woodshop' }] },
+      { label: 'Tue 10', dayItems: [], appts: [], marks: [{ kind: 'Due', what: 'Submit the renovation application' }] },
+      { label: 'Wed 11', dayItems: ['Priya’s birthday'], appts: [], marks: [{ kind: 'You promised', what: 'Offsite budget feedback to Alex Chen' }] },
+      { label: 'Thu 12', dayItems: [], appts: [{ time: '10:00–10:30 am', what: '1:1 with Alex Chen, 3 agenda topics' }], marks: [{ kind: 'Follow up', what: 'Dana Moss: approval' }] },
+      { label: 'Fri 13', dayItems: ['Weekly review'], appts: [], marks: [{ kind: 'Expected', what: 'Alex Chen: venue options' }] },
+      { label: 'Sat 14', dayItems: [], appts: [{ time: '9:00 am', what: 'Hardware store workshop' }], marks: [] },
+      { label: 'Sun 15', dayItems: [], appts: [], marks: [] }
+    ];
+    const m = this.props.state ?? 'ready';
+    const live = m !== 'loading' && m !== 'error';
+    const empty = m === 'empty';
+    const edit = m === 'edit_appointment';
+    const days2 = days.map((d, i) => ({ ...d, empty: !d.dayItems.length && !d.appts.length && !d.marks.length, cls: 'day' + (i === 0 ? ' today' : '') + (!d.dayItems.length && !d.appts.length && !d.marks.length ? ' isempty' : '') }));
+    return { theme: this.props.theme ?? 'light', isLoading: m === 'loading', isError: m === 'error', isEmpty: empty, hasGrid: live && !empty,
+      showForm: m === 'new_appointment' || edit, showDetail: m === 'appointment_detail', formTitle: edit ? 'Edit appointment' : 'New appointment', formSave: edit ? 'Save changes' : 'Add appointment',
+      fTitle: edit ? 'Dentist, Dr. Osei' : '', fDate: edit ? 'Mon, Nov 9' : '', fStart: edit ? '2:00 pm' : '', fEnd: edit ? '3:00 pm' : '', fAppt: 'true', fDay: 'false', fApptCls: 'on', fDayCls: '',
+      days: days2, layer: this.state.layer, toggle: () => this.setState({ layer: !this.state.layer }) };
+  }
+}
+</script>
+</body>
+</html>

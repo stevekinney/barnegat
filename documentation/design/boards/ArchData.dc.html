@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Where data lives</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.ar{position:relative;overflow:hidden;background:var(--cinder-surface-canvas);color:var(--cinder-text-default);font-family:var(--cinder-font-sans)}
+.ar-title{position:absolute;font-size:28px;line-height:36px;font-weight:600;letter-spacing:-0.02em}
+.ar-sub{position:absolute;font-size:16px;line-height:24px;color:var(--cinder-text-muted)}
+.ar-col{position:absolute;font-size:13px;line-height:16px;font-weight:600;color:var(--cinder-text-muted)}
+.ar-lab{position:absolute;font-size:13px;line-height:16px;color:var(--cinder-text-muted);text-align:center}
+.ar-band{position:absolute;box-sizing:border-box;border-radius:var(--cinder-radius-lg);background:var(--cinder-surface-inset)}
+.ar-band.line{background:none;border:1px solid var(--cinder-border-strong)}
+.dg{display:flex;align-items:center;gap:8px;padding:12px 16px;border:1px solid var(--cinder-border-control);border-radius:var(--cinder-radius-md);background:var(--cinder-surface-raised);font-size:15px;line-height:22px;color:var(--cinder-text-default);text-align:left;overflow:hidden}
+.dg.top{align-items:flex-start}
+.dg > span{font-size:13px;line-height:18px}
+.dg > span > b{font-size:15px;line-height:22px}
+.dg.mid{justify-content:center;text-align:center}
+.dg .d{font-size:13px;line-height:18px;color:var(--cinder-text-muted)}
+.dg .t{font-family:var(--cinder-font-mono);font-size:12px;line-height:18px;color:var(--cinder-text-subtle)}
+.dg.own{background:var(--cinder-accent-background);border-color:var(--cinder-accent-border)}
+.dg.own .t{color:var(--cinder-accent-text)}
+.dg.cf{background:var(--cinder-surface-inset)}
+.dg.ext{border-style:dashed}
+.dg.note{background:var(--cinder-surface-raised);border-color:var(--cinder-border-strong)}
+.dg.step{border-radius:var(--cinder-radius-full);justify-content:center;text-align:center;padding:4px;font-size:13px;font-weight:600;background:var(--cinder-surface-inverse);color:var(--cinder-text-inverse);border:0}
+.ar-legend{position:absolute;display:flex;flex-wrap:wrap;gap:8px 24px;font-size:13px;line-height:16px;color:var(--cinder-text-muted)}
+.ar-legend span{display:inline-flex;align-items:center;gap:8px}
+.ar-legend i{display:inline-block;width:24px;height:16px;box-sizing:border-box;border:1px solid var(--cinder-border-control);border-radius:4px;background:var(--cinder-surface-raised)}
+.ar-legend i.own{background:var(--cinder-accent-background);border-color:var(--cinder-accent-border)}
+.ar-legend i.cf{background:var(--cinder-surface-inset)}
+.ar-legend i.ext{border-style:dashed}
+.ar-text{position:absolute;font-size:14px;line-height:21px;color:var(--cinder-text-default)}
+.ar-text b{font-weight:600}
+.ar-text .m{color:var(--cinder-text-muted)}
+code,.mono{font-family:var(--cinder-font-mono);font-size:0.92em}
+</style></helmet>
+<div data-theme="light" class="ar" style="width: 1712px; height: 1104px;">
+<svg role="img" aria-label="From A request to Person router, with its cookie or token" width="127" height="8" viewBox="0 0 127 8" preserveAspectRatio="none" style="position: absolute; left: 368px; top: 300px; width: 127px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-1" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 123 4" marker-end="url(#dc-arrow-head-filled-1)"></path></svg>
+<svg role="img" aria-label="From Person router down to Person object, by person id" width="8" height="95" viewBox="0 0 8 95" preserveAspectRatio="none" style="position: absolute; left: 676px; top: 368px; width: 8px; height: 95px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-2" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 91" marker-end="url(#dc-arrow-head-filled-2)"></path></svg>
+<svg role="img" aria-label="From Sign-in down to Directory, by credential id" width="8" height="95" viewBox="0 0 8 95" preserveAspectRatio="none" style="position: absolute; left: 1108px; top: 368px; width: 8px; height: 95px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-3" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 91" marker-end="url(#dc-arrow-head-filled-3)"></path></svg>
+<svg role="img" aria-label="From OAuth issuer down to Grants" width="8" height="95" viewBox="0 0 8 95" preserveAspectRatio="none" style="position: absolute; left: 1500px; top: 368px; width: 8px; height: 95px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-4" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 91" marker-end="url(#dc-arrow-head-filled-4)"></path></svg>
+<svg role="img" aria-label="From Person object to Files, with presigned upload links" width="127" height="8" viewBox="0 0 127 8" preserveAspectRatio="none" style="position: absolute; left: 369px; top: 580px; width: 127px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-5" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 127 4 L 4 4" marker-end="url(#dc-arrow-head-filled-5)"></path></svg>
+<div class="dg ext " data-id="req" style="position: absolute; left: 64px; top: 240px; width: 304px; height: 128px; box-sizing: border-box;"><span><b>A request</b><br><span class="d">Carries a session cookie from the web app, or a bearer token from an MCP client.</span></span></div>
+<div class="dg own " data-id="router" style="position: absolute; left: 496px; top: 240px; width: 368px; height: 128px; box-sizing: border-box;"><span><b>Person router</b><br><span class="d">Reads the person id from the verified session or token, and from nowhere else.</span><br><span class="t">Barnegat middleware</span></span></div>
+<div class="dg own " data-id="signin" style="position: absolute; left: 960px; top: 240px; width: 304px; height: 128px; box-sizing: border-box;"><span><b>Sign-in</b><br><span class="d">Checks the passkey, then starts a session in the person’s object.</span><br><span class="t">Barnegat</span></span></div>
+<div class="dg pkg " data-id="oauth" style="position: absolute; left: 1360px; top: 240px; width: 288px; height: 128px; box-sizing: border-box;"><span><b>OAuth issuer</b><br><span class="d">Consent, tokens and revocation.</span><br><span class="t">@lostgradient/mcp</span></span></div>
+<div class="dg cf top" data-id="files" style="position: absolute; left: 64px; top: 464px; width: 304px; height: 240px; box-sizing: border-box;"><span><b>Files</b><br><span class="d">R2 bucket, one prefix for each person.</span><br><span class="t">attachments/‹person›/‹id›<br>exports/‹person›/‹date›.zip</span><br><span class="d">Bytes only: names, sizes and keys live in the person object. Browsers upload with a presigned link, and a queue checks each file’s real size.</span><br><span class="t">R2, hoard, Queues</span></span></div>
+<div class="dg own top" data-id="person" style="position: absolute; left: 496px; top: 464px; width: 368px; height: 400px; box-sizing: border-box;"><span><b>Person object</b><br><span class="d">The Person Durable Object, bound as PEOPLE, with SQLite and named by the person id.</span><br><span class="t">items</span> <span class="d">captures, actions, projects, someday, reference</span><br><span class="t">people, waiting_for</span><br><span class="t">contexts, areas</span><br><span class="t">reviews, how_i_work</span><br><span class="t">settings</span> <span class="d">time zone, assistant and research limits</span><br><span class="t">sessions, passkey_names</span><br><span class="t">attachments</span> <span class="d">name, size, R2 key</span><br><span class="t">changes</span> <span class="d">version, kind, id, time: the change feed</span><br><span class="t">research_runs</span> <span class="d">and Weft’s own tables</span><br><span class="t">alarm_work</span> <span class="d">the next reminders and run steps</span><br><span class="d">Open WebSockets are held here too, tagged by tab, and hibernate when idle.</span><br><span class="t">Durable Object, storage-cloudflare</span></span></div>
+<div class="dg cf top" data-id="dir" style="position: absolute; left: 960px; top: 464px; width: 304px; height: 240px; box-sizing: border-box;"><span><b>Directory</b><br><span class="d">D1 database, read from the primary.</span><br><span class="t">people</span> <span class="d">id, display name, status</span><br><span class="t">passkeys</span> <span class="d">credential id, person id, public key, sign count</span><br><span class="t">invite_codes</span> <span class="d">hash, used by, used at</span><br><span class="t">D1, storage-d1</span></span></div>
+<div class="dg cf top" data-id="grants" style="position: absolute; left: 1360px; top: 464px; width: 288px; height: 240px; box-sizing: border-box;"><span><b>Grants</b><br><span class="d">D1 database the OAuth issuer owns.</span><br><span class="t">clients</span> <span class="d">registered, or from a metadata document</span><br><span class="t">grants</span> <span class="d">person, client, scopes, last used</span><br><span class="t">codes, tokens</span> <span class="d">hashes only</span><br><span class="t">device_codes</span> <span class="d">hashes only</span><br><span class="t">D1, storage-d1</span></span></div>
+<div class="ar-title" style="left: 64px; top: 64px; width: 1400px;">Where data lives, and who can reach it</div>
+<div class="ar-sub" style="left: 64px; top: 108px; width: 1500px;">Each person’s records stay in their own object. The Worker reaches an object only through the person router, and only with the id from a verified session or token.</div>
+<div class="ar-legend" style="left: 64px; top: 172px; width: 900px;"><span><i class="own"></i>Barnegat code</span><span><i class="pkg"></i>A @lostgradient package</span><span><i class="cf"></i>A Cloudflare product</span><span><i class="ext"></i>Outside Cloudflare</span></div>
+<div class="ar-lab" style="left: 376px; top: 276px; width: 112px;">cookie or token</div>
+<div class="ar-lab" style="left: 692px; top: 408px; width: 96px; text-align: left;">by person id</div>
+<div class="ar-lab" style="left: 1124px; top: 408px; width: 104px; text-align: left;">credential id</div>
+<div class="ar-lab" style="left: 1516px; top: 408px; width: 96px; text-align: left;">client, grant</div>
+<div class="ar-lab" style="left: 384px; top: 556px; width: 96px;">upload links</div>
+<div class="ar-text" style="left: 64px; top: 928px; width: 1584px;"><b>Rules the code keeps</b><ol style="margin: 8px 0 0; padding-left: 20px; columns: 2; column-gap: 48px;"><li>Only the person router picks a person object, by the id in the verified session or token: never from a URL, a form field or a header. Someone else’s id answers 404.</li><li>Every write bumps the person’s version in the same transaction, and adds a row to the change feed.</li><li>Schema changes are additive. Each object runs them in a transaction the first time it wakes after a deploy.</li><li>Sign-in and token checks read the directory and grants from the primary, so a revoked grant fails on the next call.</li><li>A model sees only what the person approved: the records a suggestion needs, or a public research brief.</li><li>Push messages are encrypted for the device, so push services can’t read them.</li></ol></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1712,"height":1104}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

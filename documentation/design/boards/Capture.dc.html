@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Capture</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.sortbtn{color:var(--cinder-accent-text);padding-left:0}
+.notehd{display:flex;align-items:baseline;gap:0}.notedis{display:flex;flex-direction:column;gap:6px}.notedis>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-weight:600;min-height:32px}.notedis>summary::-webkit-details-marker{display:none}.notedis>summary::before{content:"";width:14px;height:14px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272.5%27 stroke-linecap=%27round%27%3E%3Cpath d=%27m9 18 6-6-6-6%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272.5%27 stroke-linecap=%27round%27%3E%3Cpath d=%27m9 18 6-6-6-6%27/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .15s}.notedis[open]>summary::before{transform:rotate(90deg)}
+.capfoot{align-items:center}
+@container app (max-width: 560px){.capfoot{flex-direction:column-reverse;align-items:stretch}.capfoot .row{flex-direction:column-reverse;align-items:stretch}.capfoot .btn{min-height:44px;width:100%;justify-content:center}.capfoot .row>sc-if{display:contents}.capfoot .kbd{display:none}.sortbtn{justify-content:center;padding-left:12px}}
+</style></helmet>
+<div data-theme="{{theme}}" class="overlay">
+  <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="cap-h">
+    <div class="hd" style="align-items: center;">
+      <h1 id="cap-h">Capture</h1>
+      <a class="btn gh" href="Main.dc.html" aria-label="Close" title="Close (Esc)" style="width: 36px; padding: 0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></a>
+    </div>
+    <p class="mut" style="margin-top: -8px;">No project, date or context needed.</p>
+    <sc-if value="{{showDiscard}}" hint-placeholder-val="{{false}}"><div class="co warn" role="alertdialog" aria-labelledby="disc-h"><div class="col" style="gap: 6px; flex: 1 1 300px;"><strong id="disc-h">Discard this capture?</strong><span>What you typed isn’t saved yet.</span><div class="row"><button class="btn sm" type="button">Keep editing</button><button class="btn sm gh dan" type="button">Discard</button></div></div></div></sc-if>
+    <sc-if value="{{showSplit}}" hint-placeholder-val="{{false}}"><div class="co" role="status"><div class="col" style="gap: 6px; flex: 1 1 300px;"><strong>This looks like 3 captures</strong><span>Each line can be its own capture, so each one is clarified on its own.</span><div class="row"><button class="btn sm pri" type="button">Split into 3 captures</button><button class="btn sm" type="button">Keep as one</button></div></div></div></sc-if>
+    <sc-if value="{{showOffline}}" hint-placeholder-val="{{false}}"><div class="co warn" role="status"><div class="col" style="gap: 2px; flex: 1 1 300px;"><strong>You’re offline</strong><span>Adding saves this capture on the device. <span class="bd info">Will sync</span> when you’re back online.</span></div></div></sc-if>
+    <sc-if value="{{showError}}" hint-placeholder-val="{{false}}"><div class="co dan" role="alert"><div class="col" style="gap: 2px; flex: 1 1 260px;"><strong>Couldn’t save this capture</strong><span>Your text is still here. Nothing was added.</span></div><button class="btn sm" type="button">Try again</button></div></sc-if>
+    <sc-if value="{{showAdded}}" hint-placeholder-val="{{false}}"><div class="co ok" role="status"><strong>Added to Inbox.</strong><span>Ready for the next one.</span></div></sc-if>
+    <div class="col" style="gap: 6px;">
+      <span style="font-weight: 600;">What has your attention?</span>
+      <div class="mdf"><div class="mdf-bar" role="toolbar" aria-label="Formatting" hidden="{{capBar.barHidden}}"><button class="ib" type="button" aria-label="Bold" title="Bold"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"></path></svg></button><button class="ib" type="button" aria-label="Italic" title="Italic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" x2="10" y1="4" y2="4"></line><line x1="14" x2="5" y1="20" y2="20"></line><line x1="15" x2="9" y1="4" y2="20"></line></svg></button><button class="ib" type="button" aria-label="Link" title="Link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></button><button class="ib" type="button" aria-label="Bulleted list" title="Bulleted list"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"></line><line x1="8" x2="21" y1="12" y2="12"></line><line x1="8" x2="21" y1="18" y2="18"></line><line x1="3" x2="3.01" y1="6" y2="6"></line><line x1="3" x2="3.01" y1="12" y2="12"></line><line x1="3" x2="3.01" y1="18" y2="18"></line></svg></button><button class="ib mdf-toggle" type="button" aria-pressed="true" aria-label="Hide formatting" title="Hide formatting" onClick="{{capBar.toggleBar}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg></button></div><button class="mdf-corner" type="button" aria-pressed="false" aria-label="Show formatting" title="Show formatting" hidden="{{capBar.barShown}}" onClick="{{capBar.toggleBar}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg></button><sc-if value="{{capFull}}" hint-placeholder-val="{{true}}"><div class="mdf-body" id="cap" contenteditable="true" role="textbox" aria-multiline="true" aria-label="What has your attention?"><ul><li>Renew passport before <strong>March trip</strong></li><li>Ask Priya about the designer intro</li><li>Check whether the gutters need cleaning</li></ul></div></sc-if><sc-if value="{{capBlank}}" hint-placeholder-val="{{false}}"><div class="mdf-body" id="cap" contenteditable="true" role="textbox" aria-multiline="true" aria-label="What has your attention?"></div></sc-if></div>
+    </div>
+    <details class="notedis">
+      <summary class="notehd">Add a note<span class="optional">Optional</span></summary>
+      <div class="mdf"><div class="mdf-bar" role="toolbar" aria-label="Formatting" hidden="{{noteBar.barHidden}}"><button class="ib" type="button" aria-label="Bold" title="Bold"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"></path></svg></button><button class="ib" type="button" aria-label="Italic" title="Italic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" x2="10" y1="4" y2="4"></line><line x1="14" x2="5" y1="20" y2="20"></line><line x1="15" x2="9" y1="4" y2="20"></line></svg></button><button class="ib" type="button" aria-label="Link" title="Link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></button><button class="ib" type="button" aria-label="Bulleted list" title="Bulleted list"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"></line><line x1="8" x2="21" y1="12" y2="12"></line><line x1="8" x2="21" y1="18" y2="18"></line><line x1="3" x2="3.01" y1="6" y2="6"></line><line x1="3" x2="3.01" y1="12" y2="12"></line><line x1="3" x2="3.01" y1="18" y2="18"></line></svg></button><button class="ib mdf-toggle" type="button" aria-pressed="true" aria-label="Hide formatting" title="Hide formatting" onClick="{{noteBar.toggleBar}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg></button></div><button class="mdf-corner" type="button" aria-pressed="false" aria-label="Show formatting" title="Show formatting" hidden="{{noteBar.barShown}}" onClick="{{noteBar.toggleBar}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg></button><div class="mdf-body" id="note" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note"></div></div>
+    </details>
+    <div class="hd capfoot">
+      <a class="btn gh sortbtn" href="BrainDump.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.94 14.06 4 20"></path><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2Z"></path></svg>Sort it out with me</a>
+      <div class="row">
+        <sc-if value="{{idle}}" hint-placeholder-val="{{true}}"><button class="btn" type="button">Add and capture another <span class="kbd">⇧↵</span></button>
+        <a class="btn pri" href="Inbox.dc.html">{{addLabel}}</a></sc-if>
+        <sc-if value="{{saving}}" hint-placeholder-val="{{false}}"><button class="btn" type="button" disabled>Add and capture another</button>
+        <button class="btn pri" type="button" disabled aria-busy="true">Saving…</button></sc-if>
+      </div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["ready","split","error","discard","offline","saving","preview","previewEmpty","added"],"default":"ready"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { hideCap: false, hideNote: false }; }
+  renderVals() {
+    const st = this.props.state ?? 'ready';
+    const blank = st === 'previewEmpty' || st === 'added';
+    const s = this.state;
+    return { theme: this.props.theme ?? 'light',
+      showDiscard: st === 'discard', showSplit: st === 'split', showOffline: st === 'offline', showError: st === 'error', showAdded: st === 'added',
+      capFull: !blank, capBlank: blank,
+      capBar: { barHidden: s.hideCap, barShown: !s.hideCap, toggleBar: () => this.setState({ hideCap: !s.hideCap }) },
+      noteBar: { barHidden: s.hideNote, barShown: !s.hideNote, toggleBar: () => this.setState({ hideNote: !s.hideNote }) },
+      saving: st === 'saving', idle: st !== 'saving', addLabel: st === 'offline' ? 'Save on this device' : 'Add to Inbox' };
+  }
+}
+</script>
+</body>
+</html>

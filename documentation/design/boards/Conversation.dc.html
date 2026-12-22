@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Talk it through</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.k-agent{--tint:var(--cinder-accent-solid);--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8V4H8'/%3E%3Crect width='16' height='12' x='4' y='8' rx='2'/%3E%3Cpath d='M2 14h2'/%3E%3Cpath d='M20 14h2'/%3E%3Cpath d='M15 13v2'/%3E%3Cpath d='M9 13v2'/%3E%3C/svg%3E")}
+.k-waiting{--tint:var(--cinder-status-warning-solid);--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/svg%3E")}
+.k-ask{--tint:var(--cinder-status-danger-solid);--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E")}
+
+.cvwrap{padding:0;gap:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;align-items:stretch;min-height:0}
+.cvmain{display:flex;flex-direction:column;gap:16px;padding:var(--cinder-space-5) var(--cinder-space-6);min-width:0;max-width:760px;width:100%;box-sizing:border-box;justify-self:start}
+.turns{display:flex;flex-direction:column;gap:18px;flex:1}
+.turn{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start}
+.ava{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--cinder-accent-background);color:var(--cinder-accent-text);font-weight:600}
+.turn p{line-height:1.6;padding-top:3px}
+.quote{color:var(--cinder-text-muted);font-style:italic}
+.mine{align-self:flex-end;max-width:80%;padding:8px 14px;border-radius:16px 16px 4px 16px;background:var(--cinder-accent-solid);color:var(--cinder-accent-contrast);line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding-top:10px}
+.chip{min-height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--cinder-accent-solid);background:transparent;font:inherit;font-size:13px;font-weight:500;color:var(--cinder-accent-text);cursor:pointer}
+.chip:hover{background:color-mix(in oklch,var(--cinder-accent-solid) 10%,transparent)}
+.composer{display:flex;flex-direction:column;gap:6px}
+.mdf-foot{display:flex;justify-content:flex-end;padding:0 8px 8px}
+.linkbtn{font:inherit;color:var(--cinder-accent-text);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.dots{display:inline-flex;gap:5px;align-items:center;padding-top:10px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--cinder-text-muted);opacity:.5}
+.dots i:nth-child(2){opacity:.7}.dots i:nth-child(3){opacity:.9}
+.done-row{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.sum{box-sizing:border-box;min-width:0;padding:20px 20px 24px;background:var(--cinder-surface);border-left:1px solid var(--cinder-border-muted);display:flex;flex-direction:column;gap:20px}
+.sum h2{font-size:16px}
+.srow{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--cinder-border-muted)}
+.srow .lic{width:28px;height:28px}
+.srow .lic::after{inset:7px}
+.srow span:last-child{font-size:14px;min-width:0}
+.srow.new span:last-child{font-weight:600}
+.rule{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--cinder-border-muted)}
+.rule p{font-size:14px;line-height:1.45}
+@container app (max-width: 1100px){.cvwrap{grid-template-columns:minmax(0,1fr) 300px}.cvmain{padding:24px}}
+@container app (max-width: 760px){.cvwrap{display:flex;flex-direction:column}.cvmain{padding:0 0 16px}.sum{border-left:0;border-top:1px solid var(--cinder-border);padding:16px 0}.mine{max-width:90%}.turn > div{display:contents}.turn > div > p{grid-column:2}.turn > div > .chips{grid-column:1 / -1;padding-top:2px}.done-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.done-row .btn{min-width:0;padding:0 10px;white-space:nowrap}.turn > div > .chips{flex-direction:column;align-items:stretch;gap:8px}.chip{min-height:44px;text-align:center}}
+</style></helmet>
+<div data-theme="{{theme}}" class="shell">
+  
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7.5 12 5l3 2.5"></path><path d="M9.5 7.5h5v3h-5z"></path><path d="M10 10.5 9 20h6l-1-9.5"></path><path d="M7 20h10"></path><path d="M3.5 7 7 8"></path><path d="M20.5 7 17 8"></path></svg><span>Barnegat</span></a>
+    <a class="nl" href="Main.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"></path></svg><span class="nlt">Home</span></span></a>
+    <a class="nl on" href="Inbox.dc.html" aria-current="page"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg><span class="nlt">Inbox</span></span></a>
+    <a class="nl" href="Actions.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg><span class="nlt">Actions</span></span></a>
+    <a class="nl" href="Projects.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg><span class="nlt">Projects</span></span></a>
+    <a class="nl" href="People.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span class="nlt">People</span></span></a>
+    <a class="nl" href="Calendar.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path></svg><span class="nlt">Calendar</span></span></a>
+    <a class="nl" href="Library.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg><span class="nlt">Library</span></span></a>
+    <a class="nl" href="Review.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg><span class="nlt">Review</span></span></a>
+    <div style="flex: 1; min-height: 16px;"></div>
+    <a class="nl" href="Settings.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9"></path><path d="M14 17H5"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle></svg><span class="nlt">Settings</span></span></a>
+    <a class="nl nl-more" href="PhoneMore.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg><span class="nlt">More</span></span></a>
+  </nav>
+  <header class="topbar">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="Inbox.dc.html">Inbox</a><span class="sep" aria-hidden="true">›</span><a href="BrainDump.dc.html">Sort what’s on your mind</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">Talk it through</span></nav>
+    <a class="cmdk" href="Search.dc.html" role="button" aria-haspopup="dialog" aria-keyshortcuts="Meta+K C /"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg><span class="cmdk-text">Search or capture</span><span class="kbds" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span></a>
+    <a class="topcap" href="Capture.dc.html" aria-label="Capture"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></a>
+    <button class="acct" type="button" aria-haspopup="dialog" aria-label="Account menu for Jordan"><span class="acct-av" aria-hidden="true">J</span><span class="acct-name">Jordan</span><svg class="acct-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+  </header>
+  <div class="main cvwrap">
+    <main class="cvmain" aria-label="Talk it through">
+      <div class="col" style="gap: 2px;"><h1>Talk it through</h1><span class="sub">From your capture at 9:12 am. <button type="button" class="linkbtn" onClick="{{restart}}">Start over</button></span></div>
+      <div class="turns" aria-live="polite">
+        <sc-for list="{{turns}}" as="t" hint-placeholder-count="3">
+          <sc-if value="{{t.bot}}" hint-placeholder-val="{{true}}">
+            <div class="turn"><span class="ava" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.94 14.06 4 20"></path><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2Z"></path></svg></span><div><p>{{t.text}} <span class="quote">{{t.quote}}</span> {{t.after}}</p>
+              <sc-if value="{{t.ask}}" hint-placeholder-val="{{false}}"><div class="chips" role="group" aria-label="Answers"><sc-for list="{{chips}}" as="c" hint-placeholder-count="2"><button type="button" class="chip" onClick="{{c.pick}}">{{c.label}}</button></sc-for><button type="button" class="chip" onClick="{{skip}}">Skip this question</button></div></sc-if>
+            </div></div>
+          </sc-if>
+          <sc-if value="{{t.me}}" hint-placeholder-val="{{false}}"><div class="mine">{{t.text}}</div></sc-if>
+        </sc-for>
+      </div>
+      <sc-if value="{{showThinking}}" hint-placeholder-val="{{false}}"><div class="turn" role="status" aria-label="Barnegat is thinking"><span class="ava" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.94 14.06 4 20"></path><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2Z"></path></svg></span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div></sc-if>
+      <sc-if value="{{showReplyError}}" hint-placeholder-val="{{false}}"><div class="co dan" role="alert"><div class="col" style="gap: 2px; flex: 1 1 260px;"><strong>Couldn’t get a reply</strong><span>Your answers so far are kept. Check your connection, then try again.</span></div><button class="btn sm" type="button">Try again</button></div></sc-if>
+      <sc-if value="{{showSaveFailed}}" hint-placeholder-val="{{false}}"><div class="co dan" role="alert"><div class="col" style="gap: 2px; flex: 1 1 260px;"><strong>Couldn’t save</strong><span>Nothing was added. Every answer you gave is kept.</span></div><button class="btn sm" type="button">Try again</button></div></sc-if>
+      <sc-if value="{{showSavedCard}}" hint-placeholder-val="{{false}}"><section class="card col" style="gap: 12px;" aria-labelledby="sv-h" role="status">
+        <div class="hd" style="align-items: center;"><div class="row"><span class="bd ok">Saved</span><h2 id="sv-h">{{count}} items added</h2></div><span class="sub">10:02 am</span></div>
+        <div class="co"><div class="col" style="gap: 4px; flex: 1 1 320px;"><strong>Undo is available until you change any of these.</strong><span class="mut">Removes everything just added and returns the capture to the Inbox.</span></div><button class="btn" type="button">Undo</button></div>
+        <div class="row"><a class="btn" href="Inbox.dc.html">Back to Inbox</a></div>
+      </section></sc-if>
+      <sc-if value="{{showDone}}" hint-placeholder-val="{{true}}"><div class="done-row"><a class="btn" href="BrainDump.dc.html">Back to the list</a><a class="btn pri" href="ClarifySaved.dc.html"><span>Save {{count}} items</span></a></div></sc-if>
+      <sc-if value="{{asking}}" hint-placeholder-val="{{true}}">
+        <div class="composer">
+          <div class="mdf"><div class="mdf-bar" role="toolbar" aria-label="Formatting" hidden="{{barHidden}}"><button class="ib" type="button" aria-label="Bold" title="Bold"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"></path></svg></button><button class="ib" type="button" aria-label="Italic" title="Italic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" x2="10" y1="4" y2="4"></line><line x1="14" x2="5" y1="20" y2="20"></line><line x1="15" x2="9" y1="4" y2="20"></line></svg></button><button class="ib" type="button" aria-label="Link" title="Link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></button><button class="ib" type="button" aria-label="Bulleted list" title="Bulleted list"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"></line><line x1="8" x2="21" y1="12" y2="12"></line><line x1="8" x2="21" y1="18" y2="18"></line><line x1="3" x2="3.01" y1="6" y2="6"></line><line x1="3" x2="3.01" y1="12" y2="12"></line><line x1="3" x2="3.01" y1="18" y2="18"></line></svg></button><button class="ib mdf-toggle" type="button" aria-pressed="true" aria-label="Hide formatting" title="Hide formatting" onClick="{{toggleBar}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg></button></div><button class="mdf-corner" type="button" aria-pressed="false" aria-label="Show formatting" title="Show formatting" hidden="{{barShown}}" onClick="{{toggleBar}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg></button><sc-if value="{{prefilled}}" hint-placeholder-val="{{false}}"><div class="mdf-body" id="reply" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Or answer in your own words" onInput="{{typeReply}}"><p>Pat, the one <strong>next door</strong>. Not the client.</p></div></sc-if><sc-if value="{{notPrefilled}}" hint-placeholder-val="{{true}}"><div class="mdf-body" id="reply" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Or answer in your own words" onInput="{{typeReply}}"></div></sc-if><div class="mdf-foot"><button class="btn pri sm" type="button" aria-label="Send" title="Send (Enter)" disabled="{{sendOff}}" style="min-width: 44px; min-height: 44px; padding: 0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg></button></div></div>
+        </div>
+      </sc-if>
+    </main>
+    <aside class="sum" aria-label="What will be saved">
+      <section class="col" style="gap: 0;">
+        <div class="hd" style="align-items: baseline; padding-bottom: 6px;"><h2>Will be saved</h2><span class="sub">{{count}} items, not saved yet</span></div>
+        <sc-for list="{{saved}}" as="r" hint-placeholder-count="6"><div class="{{r.cls}}"><span class="{{r.kind}}" aria-hidden="true"></span><span>{{r.title}}</span></div></sc-for>
+      </section>
+      <section class="col" style="gap: 0;">
+        <div class="hd" style="align-items: baseline; padding-bottom: 6px;"><h2>Rules from your answers</h2><a href="HowIWork.dc.html" class="sub">How I work</a></div>
+        <sc-if value="{{noRules}}" hint-placeholder-val="{{true}}"><p class="sub" style="padding: 8px 0; border-top: 1px solid var(--cinder-border-muted);">When an answer could apply next time, it shows up here.</p></sc-if>
+        <sc-for list="{{rules}}" as="r" hint-placeholder-count="1">
+          <label class="rule"><p>{{r.text}}<br><span class="sub">{{r.note}}</span></p><input type="checkbox" role="switch" class="switch" checked="{{r.on}}" onChange="{{r.toggle}}" aria-label="Add to How I work"></label>
+        </sc-for>
+      </section>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["ready","thinking","error","preview","rules","saved","saveFailed"],"default":"ready"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const m = props.state ?? 'ready';
+    const base = { step: 0, who: null, remember: null, venue: null, ruleOn: false, reply: '', hideBar: false };
+    if (m === 'thinking' || m === 'error') Object.assign(base, { step: 1, who: 'Pat Henderson' });
+    if (m === 'preview') Object.assign(base, { reply: 'Pat, the one next door. Not the client.' });
+    if (m === 'rules') Object.assign(base, { step: 2, who: 'Pat Henderson', remember: true, ruleOn: true });
+    if (m === 'saved' || m === 'saveFailed') Object.assign(base, { step: 3, who: 'Pat Henderson', remember: true, venue: 'promise' });
+    this.state = base;
+  }
+  renderVals() {
+    const s = this.state; const mode = this.props.state ?? 'ready';
+    const bot = (text, quote, after, ask) => ({ bot: true, me: false, text, quote: quote || '', after: after || '', ask: !!ask });
+    const me = (text) => ({ bot: false, me: true, text, quote: '', after: '', ask: false });
+    const turns = [bot('Two things in what you wrote aren’t clear to me yet. First:', '“Call the Henderson people back about the thing.”', 'You have two Hendersons. Which one?', s.step === 0)];
+    let chips = [{ label: 'Henderson & Co, the client', pick: () => this.setState({ step: 1, who: 'Henderson & Co' }) }, { label: 'Pat Henderson, next door', pick: () => this.setState({ step: 1, who: 'Pat Henderson' }) }, { label: 'Someone else', pick: () => this.setState({ step: 1, who: 'Pat Henderson' }) }];
+    if (s.step >= 1) {
+      turns.push(me(s.who === 'Pat Henderson' ? 'Pat, next door' : 'The client'));
+      turns.push(bot('Got it: “Call ' + s.who + ' back”, in Calls. When you just say “Henderson”, should I assume ' + s.who + ' from now on?', '', '', s.step === 1));
+      if (s.step === 1) chips = [{ label: 'Yes, remember that', pick: () => this.setState({ step: 2, remember: true }) }, { label: 'Ask me each time', pick: () => this.setState({ step: 2, remember: false }) }];
+    }
+    if (s.step >= 2) {
+      turns.push(me(s.remember ? 'Yes, remember that' : 'Ask me each time'));
+      turns.push(bot((s.remember ? 'I’ll suggest that as a rule; it’s on the right. ' : 'I’ll keep asking. ') + 'Last one, about Mom’s 70th:', '“I said I’d figure out a venue.”', 'Did you promise the family?', s.step === 2));
+      if (s.step === 2) chips = [{ label: 'Yes, I promised', pick: () => this.setState({ step: 3, venue: 'promise' }) }, { label: 'No, just a thought', pick: () => this.setState({ step: 3, venue: 'idea' }) }];
+    }
+    if (s.step >= 3) {
+      turns.push(me(s.venue === 'promise' ? 'Yes, I promised' : 'No, just a thought'));
+      turns.push(bot('Thanks, that’s everything I needed. ' + (s.venue === 'promise' ? 'Finding a venue is tracked as a promise you made, on the project.' : 'The venue stays part of the project, with no promise.') + '', '', '', false));
+      chips = [];
+    }
+    const pendingReply = mode === 'thinking' || mode === 'error';
+    if (pendingReply) { turns.pop(); chips = []; }
+    const k = (kind, title, isNew) => ({ kind: 'lic ' + kind, title, cls: isNew ? 'srow new' : 'srow' });
+    const saved = [k('k-project', 'Mom’s 70th birthday is celebrated'), k('k-project', 'Car’s grinding noise is fixed'), k('k-action', 'Find the brokerage 1099'), k('k-action', 'Pay the Q4 estimated tax'), k('k-action', 'Follow up with Dana Moss about the approval'), k('k-action', 'Check whether the gutters need cleaning'), k('k-agent', 'Research standing desks under $600'), k('k-idea', 'Learn conversational Spanish')];
+    if (s.step >= 1) saved.push(k('k-action', 'Call ' + s.who + ' back', true));
+    if (s.step >= 3 && s.venue === 'promise') saved.push(k('k-waiting', 'You promised the family a venue for Mom’s 70th', true));
+    const rules = s.step >= 2 && s.remember ? [{ text: '“Henderson” means ' + s.who + ' unless I say otherwise.', note: s.ruleOn ? 'Adds the rule to How I work when you save.' : 'Off: only used for this capture.', on: s.ruleOn, toggle: () => this.setState({ ruleOn: !s.ruleOn }) }].concat(mode === 'rules' ? [{ text: '“Dana” means Dana Moss unless I say otherwise.', note: 'Off: only used for this capture.', on: false, toggle: () => {} }] : []) : [];
+    const saveState = mode === 'saved';
+    return { theme: this.props.theme ?? 'light', turns, chips, saved, count: saved.length, rules, noRules: rules.length === 0, finished: s.step >= 3, asking: s.step < 3 && !saveState,
+      restart: () => this.setState({ step: 0, who: null, remember: null, venue: null, ruleOn: false }), skip: () => {},
+      showThinking: mode === 'thinking', showReplyError: mode === 'error', showSaveFailed: mode === 'saveFailed', showSavedCard: saveState, showDone: !saveState && !pendingReply,
+      prefilled: mode === 'preview', notPrefilled: mode !== 'preview', barHidden: s.hideBar, barShown: !s.hideBar, toggleBar: () => this.setState({ hideBar: !s.hideBar }),
+      typeReply: (e) => this.setState({ reply: e.target.innerText }), sendOff: s.reply.trim() === '' };
+  }
+}
+</script>
+</body>
+</html>

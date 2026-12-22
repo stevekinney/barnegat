@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How I work</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.hiw{max-width:1180px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:40px;align-items:start}
+.hgrid .mdf .mdf-body{min-height:420px;font-size:16px}
+.rail{display:flex;flex-direction:column;gap:24px}
+.rail h2{font-size:16px;margin-bottom:6px}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--cinder-border-muted)}
+.rrow p{font-size:14px;line-height:1.45}
+.racts{display:flex;gap:2px;align-items:center}
+.learned{color:var(--cinder-accent-text);font-weight:500}
+@container app (max-width: 900px){.hgrid{grid-template-columns:minmax(0,1fr);gap:24px}.hgrid .mdf .mdf-body{min-height:280px}}
+.hgrid .rrow .mdf .mdf-body{min-height:76px;font-size:inherit}
+</style></helmet>
+<div data-theme="{{theme}}" class="shell">
+  
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7.5 12 5l3 2.5"></path><path d="M9.5 7.5h5v3h-5z"></path><path d="M10 10.5 9 20h6l-1-9.5"></path><path d="M7 20h10"></path><path d="M3.5 7 7 8"></path><path d="M20.5 7 17 8"></path></svg><span>Barnegat</span></a>
+    <a class="nl" href="Main.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"></path></svg><span class="nlt">Home</span></span></a>
+    <a class="nl" href="Inbox.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg><span class="nlt">Inbox</span></span></a>
+    <a class="nl" href="Actions.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg><span class="nlt">Actions</span></span></a>
+    <a class="nl" href="Projects.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg><span class="nlt">Projects</span></span></a>
+    <a class="nl" href="People.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span class="nlt">People</span></span></a>
+    <a class="nl" href="Calendar.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path></svg><span class="nlt">Calendar</span></span></a>
+    <a class="nl" href="Library.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg><span class="nlt">Library</span></span></a>
+    <a class="nl" href="Review.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg><span class="nlt">Review</span></span></a>
+    <div style="flex: 1; min-height: 16px;"></div>
+    <a class="nl on" href="Settings.dc.html" aria-current="page"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9"></path><path d="M14 17H5"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle></svg><span class="nlt">Settings</span></span></a>
+    <a class="nl nl-more" href="PhoneMore.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg><span class="nlt">More</span></span></a>
+  </nav>
+  <header class="topbar">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="Settings.dc.html">Settings</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">How I work</span></nav>
+    <a class="cmdk" href="Search.dc.html" role="button" aria-haspopup="dialog" aria-keyshortcuts="Meta+K C /"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg><span class="cmdk-text">Search or capture</span><span class="kbds" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span></a>
+    <a class="topcap" href="Capture.dc.html" aria-label="Capture"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></a>
+    <button class="acct" type="button" aria-haspopup="dialog" aria-label="Account menu for Jordan"><span class="acct-av" aria-hidden="true">J</span><span class="acct-name">Jordan</span><svg class="acct-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+  </header>
+  <main class="main hiw">
+    <div class="col" style="gap: 2px;">
+      <h1>How I work</h1>
+      <span class="sub">The assistant reads this when it makes suggestions. It reads the saved version only.</span>
+    </div>
+    <div class="hgrid">
+      <div class="col" style="gap: 12px; min-width: 0;"><div class="mdf"><div class="mdf-bar" role="toolbar" aria-label="Formatting" hidden="{{docBar.barHidden}}"><button class="ib" type="button" aria-label="Bold" title="Bold"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"></path></svg></button><button class="ib" type="button" aria-label="Italic" title="Italic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" x2="10" y1="4" y2="4"></line><line x1="14" x2="5" y1="20" y2="20"></line><line x1="15" x2="9" y1="4" y2="20"></line></svg></button><button class="ib" type="button" aria-label="Link" title="Link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></button><button class="ib" type="button" aria-label="Bulleted list" title="Bulleted list"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"></line><line x1="8" x2="21" y1="12" y2="12"></line><line x1="8" x2="21" y1="18" y2="18"></line><line x1="3" x2="3.01" y1="6" y2="6"></line><line x1="3" x2="3.01" y1="12" y2="12"></line><line x1="3" x2="3.01" y1="18" y2="18"></line></svg></button><button class="ib mdf-toggle" type="button" aria-pressed="true" aria-label="Hide formatting" title="Hide formatting" onClick="{{docBar.toggleBar}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg></button></div><button class="mdf-corner" type="button" aria-pressed="false" aria-label="Show formatting" title="Show formatting" hidden="{{docBar.barShown}}" onClick="{{docBar.toggleBar}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg></button><sc-if value="{{docFilled}}" hint-placeholder-val="{{true}}"><div class="mdf-body" id="hiw" contenteditable="true" role="textbox" aria-multiline="true" aria-label="How I work" onInput="{{typeDoc}}"><h3>Where I work</h3><ul><li>Contexts: Home, Calls, Computer, Errands.</li><li>School pickup at 3:15 on weekdays, so nothing deep after 2:30.</li></ul><h3>When I do what</h3><ul><li>Deep work: mornings, before 11.</li><li>Calls: right after lunch, all together.</li><li>Errands: Saturday morning, one trip.</li></ul><h3>How small a next action is</h3><ul><li>Something I can finish in one sitting, under an hour.</li><li>A call or an email is always its own action.</li></ul><h3>Words I use</h3><ul><li>“The offsite” is the Q1 planning offsite project.</li><li>“Mom” is Linda Kinney.</li><sc-for list="{{added}}" as="r" hint-placeholder-count="1"><li class="learned">{{r.text}} <span class="sub">(learned {{r.when}})</span></li></sc-for></ul></div></sc-if><sc-if value="{{docEmpty}}" hint-placeholder-val="{{false}}"><div class="mdf-body" id="hiw" contenteditable="true" role="textbox" aria-multiline="true" aria-label="How I work" data-placeholder="Write how you work: where and when you do things, how small a next action is, and the words you use." onInput="{{typeDoc}}"></div></sc-if></div>
+        <div class="row" style="justify-content: space-between; gap: 12px; flex-wrap: wrap; min-height: 44px;"><span class="sub" role="status" style="display: inline-flex; align-items: center; gap: 6px;"><sc-if value="{{saved}}" hint-placeholder-val="{{true}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if><strong style="color: var(--cinder-text-default); font-weight: 600;">{{statusText}}</strong><span>{{statusNote}}</span></span><button class="btn pri" type="button" disabled="{{saveOff}}" onClick="{{save}}">Save</button></div>
+        <p class="sub" style="margin: 0;">The assistant reads only the saved version. Changes here don’t reach it until you save.</p>
+      </div>
+      <aside class="rail">
+        <section aria-labelledby="lr-h">
+          <div class="hd" style="align-items: baseline;"><h2 id="lr-h">Learned from your answers</h2><span class="sub">{{pendingCount}}</span></div>
+          <sc-for list="{{pending}}" as="r" hint-placeholder-count="2">
+            <div class="rrow"><p>{{r.text}}<br><span class="sub">From <a href="Conversation.dc.html">Talk it through</a>, {{r.when}}</span></p><div class="racts"><button class="btn sm" type="button" onClick="{{r.add}}" aria-label="Add rule: {{r.text}}">Add</button><button class="btn gh sm" type="button" aria-label="Dismiss rule: {{r.text}}" title="Dismiss" onClick="{{r.dismiss}}" style="width: 28px; padding: 0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div></div>
+          </sc-for>
+          <sc-if value="{{ruleError}}" hint-placeholder-val="{{false}}"><div class="co dan" role="alert" style="margin-top: 8px;"><div class="col" style="gap: 2px; flex: 1 1 200px;"><strong>Couldn’t add that rule</strong><span>Nothing was changed. Try again.</span></div><button class="btn sm" type="button">Try again</button></div></sc-if>
+          <sc-if value="{{noPending}}" hint-placeholder-val="{{false}}"><p class="sub" style="padding: 10px 0; border-top: 1px solid var(--cinder-border-muted);">Nothing waiting.</p></sc-if>
+        </section>
+        <sc-if value="{{hasAccepted}}" hint-placeholder-val="{{false}}"><section aria-labelledby="ar-h">
+          <div class="hd" style="align-items: baseline;"><h2 id="ar-h">Rules you accepted</h2><span class="sub">{{acceptedCount}}</span></div>
+          <sc-for list="{{accepted}}" as="a" hint-placeholder-count="2">
+            <div class="rrow"><div class="col" style="gap: 6px; min-width: 0;"><sc-if value="{{a.editing}}" hint-placeholder-val="{{false}}"><div class="mdf"><div class="mdf-bar" role="toolbar" aria-label="Formatting" hidden="{{a.ed.barHidden}}"><button class="ib" type="button" aria-label="Bold" title="Bold"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"></path></svg></button><button class="ib" type="button" aria-label="Italic" title="Italic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" x2="10" y1="4" y2="4"></line><line x1="14" x2="5" y1="20" y2="20"></line><line x1="15" x2="9" y1="4" y2="20"></line></svg></button><button class="ib" type="button" aria-label="Link" title="Link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></button><button class="ib" type="button" aria-label="Bulleted list" title="Bulleted list"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"></line><line x1="8" x2="21" y1="12" y2="12"></line><line x1="8" x2="21" y1="18" y2="18"></line><line x1="3" x2="3.01" y1="6" y2="6"></line><line x1="3" x2="3.01" y1="12" y2="12"></line><line x1="3" x2="3.01" y1="18" y2="18"></line></svg></button><button class="ib mdf-toggle" type="button" aria-pressed="true" aria-label="Hide formatting" title="Hide formatting" onClick="{{a.ed.toggleBar}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg></button></div><button class="mdf-corner" type="button" aria-pressed="false" aria-label="Show formatting" title="Show formatting" hidden="{{a.ed.barShown}}" onClick="{{a.ed.toggleBar}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg></button><div class="mdf-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Edit rule">{{a.text}}</div></div><div class="row"><button class="btn sm pri" type="button" onClick="{{a.done}}">Save rule</button><button class="btn sm" type="button" onClick="{{a.done}}">Cancel</button></div></sc-if><sc-if value="{{a.shown}}" hint-placeholder-val="{{true}}"><p>{{a.text}}<br><span class="sub learned">Learned {{a.when}}</span></p></sc-if></div><sc-if value="{{a.shown}}" hint-placeholder-val="{{true}}"><div class="racts"><button class="btn gh sm" type="button" aria-label="Edit rule: {{a.text}}" onClick="{{a.edit}}">Edit</button><button class="btn gh sm dan" type="button" aria-label="Delete rule: {{a.text}}" onClick="{{a.del}}">Delete</button></div></sc-if></div>
+          </sc-for>
+        </section></sc-if>
+        <section aria-labelledby="rd-h">
+          <h2 id="rd-h">What the assistant reads</h2>
+          <p class="mut" style="font-size: 14px; line-height: 1.5;">This document and the records each suggestion needs. Turn assistant features on or off in <a href="Settings.dc.html">Settings</a>.</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["","unsaved","empty","rule-error","rules"],"default":""},"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+  // Each editor's formatting toolbar can be hidden; it starts shown.
+  bar(k) {
+    const hide = !!this.state['hide-' + k];
+    return { barHidden: hide, barShown: !hide, toggleBar: () => this.setState({ ['hide-' + k]: !hide }) };
+  }
+  constructor(props) {
+    super(props);
+    const st = this.props.state ?? '';
+    this.state = { added: [], gone: [], dirty: st === 'unsaved', savedOnce: st !== 'empty', empty: st === 'empty',
+      editing: st === 'rules' ? 'r1' : '', accepted: st === 'rules' ? ['r1', 'r2'] : [], ruleError: st === 'rule-error' };
+  }
+  renderVals() {
+    const s = this.state;
+    const all = [
+      { id: 'h', text: '“Henderson” means Pat Henderson next door unless I say otherwise.', when: 'today' },
+      { id: 'c', text: 'Car repairs go to Rivera Auto; book them as calls.', when: 'Nov 12' }
+    ];
+    const known = { r1: { text: 'Calls to the school go in the morning, before 10.', when: 'Oct 28' }, r2: { text: '“Mom” always means Linda Kinney, never a project.', when: 'Oct 14' } };
+    const pending = all.filter((r) => !s.added.includes(r.id) && !s.gone.includes(r.id)).map((r) => ({ ...r, add: () => this.setState({ added: s.added.concat(r.id), dirty: true }), dismiss: () => this.setState({ gone: s.gone.concat(r.id) }) }));
+    const added = all.filter((r) => s.added.includes(r.id)).map((r) => ({ text: r.text, when: 'today' }));
+    const accepted = s.accepted.filter((id) => known[id]).map((id) => ({ ed: this.bar('rule-' + id), id, text: known[id].text, when: known[id].when, editing: s.editing === id, shown: s.editing !== id,
+      edit: () => this.setState({ editing: id }), done: () => this.setState({ editing: '' }), del: () => this.setState({ accepted: s.accepted.filter((x) => x !== id) }) }));
+    const dirty = s.dirty;
+    const statusText = dirty ? 'Unsaved changes' : (s.empty && !s.savedOnce ? 'Nothing saved yet' : 'Saved');
+    const statusNote = dirty ? 'The assistant still reads the last saved version.' : (s.empty && !s.savedOnce ? 'Write something, then save it.' : 'The assistant is reading this version.');
+    return { theme: this.props.theme ?? 'light', pending, added, accepted, hasAccepted: accepted.length > 0, acceptedCount: accepted.length + (accepted.length === 1 ? ' rule' : ' rules'),
+      docBar: this.bar('doc'), docFilled: this.props.state !== 'empty', docEmpty: this.props.state === 'empty', ruleError: s.ruleError, saved: !dirty && !(s.empty && !s.savedOnce), statusText, statusNote, saveOff: !dirty,
+      typeDoc: () => { if (!this.state.dirty) this.setState({ dirty: true }); }, save: () => this.setState({ dirty: false, savedOnce: true, empty: false }),
+      pendingCount: pending.length ? pending.length + ' to review' : '', noPending: pending.length === 0 };
+  }
+}
+</script>
+</body>
+</html>

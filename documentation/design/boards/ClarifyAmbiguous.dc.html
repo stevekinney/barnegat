@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Which person, and a late suggestion</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.sdl{gap:6px}.sdl svg{flex:none}
+@container app (max-width: 760px){.sdl-t{display:none}.sdl{width:44px;min-height:44px;padding:0}}</style></helmet>
+<div data-theme="{{theme}}" style="min-height: 900px; display: flex; flex-direction: column;">
+  <header class="topbar flowbar">
+    <div class="row" style="gap: 12px;"><a href="Inbox.dc.html">Inbox</a><span class="sub" aria-hidden="true">›</span><strong>Clarify</strong><span class="sub">2 of 7</span></div>
+    <div class="row"><span class="sub" role="status">Draft saved 10:47 am</span><a class="btn gh sm sdl" href="Inbox.dc.html" aria-label="Save draft and leave" title="Save draft and leave"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><path d="m10 17 5-5-5-5"></path><path d="M15 12H3"></path></svg><span class="sdl-t">Save draft and leave</span></a></div>
+  </header>
+  <div style="display: flex; flex-wrap: wrap; flex: 1;">
+    <aside class="cl-list mlist" aria-label="Captures to clarify">
+      <div class="mhead"><span>Unprocessed</span><span>7</span></div>
+      <a class="mrow" href="Clarify.dc.html"><span class="mtop"><span class="mtitle">Look into a better home office setup</span><span class="mwhen">Nov 7</span></span><span class="msub">Draft, Details</span></a>
+      <a class="mrow on" href="Clarify.dc.html" aria-current="true"><span class="mtop"><span class="mtitle">Get Alex’s revised estimate for the office</span><span class="mwhen">Nov 8</span></span><span class="msub">Involves someone</span></a>
+      <a class="mrow" href="Clarify.dc.html"><span class="mtop"><span class="mtitle">Maybe turn the garage into a workshop</span><span class="mwhen">Nov 5</span></span><span class="msub">Someday?</span></a>
+      <a class="mrow" href="Clarify.dc.html"><span class="mtop"><span class="mtitle">Desk dimensions and installation guide</span><span class="mwhen">Nov 6</span></span><span class="msub">Has a link</span></a>
+      <a class="mrow" href="Clarify.dc.html"><span class="mtop"><span class="mtitle">Submit the renovation application</span><span class="mwhen">Nov 4</span></span><span class="msub">Skipped Nov 8</span></a>
+      <a class="mrow" href="Clarify.dc.html"><span class="mtop"><span class="mtitle">Call dentist about the cracked filling</span><span class="mwhen">Nov 3</span></span><span class="msub">Typed on phone</span></a>
+      <a class="mmore" href="Inbox.dc.html">1 more in the Inbox</a>
+    </aside>
+    <main style="flex: 999 1 520px; min-width: 0; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <div class="well col" style="gap: 2px;"><span class="lbl">Original capture</span><span>Get Alex’s revised estimate for the office</span></div>
+      <nav class="stepper" aria-label="Progress"><span class="done">Meaning</span><span aria-hidden="true">→</span><span class="now">Decision</span><span aria-hidden="true">→</span><span>Details</span><span aria-hidden="true">→</span><span>Confirm</span></nav>
+      <h1>Which Alex is this?</h1>
+      <div class="col" role="radiogroup" aria-label="Which Alex is this?">
+        <sc-for list="{{people}}" as="p" hint-placeholder-count="4">
+          <button type="button" role="radio" aria-checked="{{p.checked}}" class="{{p.cls}}" onClick="{{p.pick}}">
+            <span class="col" style="gap: 2px;"><span style="font-weight: 600;">{{p.name}} <sc-if value="{{p.likely}}" hint-placeholder-val="{{false}}"><span class="bd sug">More likely</span></sc-if></span><span class="mut">{{p.desc}}</span></span>
+          </button>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{pending}}" hint-placeholder-val="{{true}}"><div class="co" role="status" aria-live="polite">
+        <div class="col" style="gap: 8px; flex: 1 1 320px;">
+          <strong>New wording suggestions arrived after you edited the action.</strong>
+          <span class="mut">Your wording is kept.</span>
+          <div class="col" style="gap: 6px;">
+            <div class="rec"><span class="lbl">Yours (kept)</span><span>Text Alex for the revised office estimate</span></div>
+            <div class="rec dash"><span class="lbl">Suggestion</span><span>{{sugText}}</span></div>
+          </div>
+          <div class="row"><button class="btn sm" type="button" onClick="{{useIt}}">Use the suggestion</button><button class="btn sm gh" type="button" onClick="{{dismissIt}}">Dismiss</button></div>
+        </div>
+      </div></sc-if>
+      <sc-if value="{{used}}" hint-placeholder-val="{{false}}"><div class="co ok" role="status" aria-live="polite"><div class="col" style="gap: 2px; flex: 1 1 320px;"><strong>Suggestion used</strong><span>The action now reads “{{sugText}}”. The summary shows it.</span></div><button class="btn sm gh" type="button" onClick="{{undoLate}}">Undo</button></div></sc-if>
+      <sc-if value="{{dismissed}}" hint-placeholder-val="{{false}}"><div class="co" role="status" aria-live="polite"><div class="col" style="gap: 2px; flex: 1 1 320px;"><strong>Suggestion dismissed</strong><span>Your wording stays as you typed it.</span></div><button class="btn sm gh" type="button" onClick="{{undoLate}}">Undo</button></div></sc-if>
+
+      <div class="hd" style="align-items: center; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--cinder-border-muted);">
+        <div class="row" style="gap: 4px;"><a class="btn gh" href="Clarify.dc.html">Back</a><a class="btn gh" href="Inbox.dc.html">Skip for now</a></div>
+        <a class="btn pri" href="Clarify.dc.html">Continue</a>
+      </div>
+    </main>
+    <aside style="flex: 1 1 340px; min-width: 0; box-sizing: border-box; padding: 24px 20px; border-left: 1px solid var(--cinder-border); background: var(--cinder-surface); display: flex; flex-direction: column; gap: 14px;" aria-label="Summary">
+      <div class="hd" style="align-items: center;"><h2>Will be saved</h2><span class="sub">Not saved yet</span></div>
+      <h3 class="lbl">Records</h3>
+      <div class="rec"><span class="bd">Action</span><strong>{{actionTitle}}</strong><span class="sub">Next, Calls, {{linkText}}</span></div>
+      <sc-if value="{{isNew}}" hint-placeholder-val="{{false}}"><div class="rec dash"><span class="bd">Person</span><strong>Alex</strong><span class="sub">New person, add a last name later</span></div></sc-if>
+      <h3 class="lbl">You commit to</h3><p class="mut">Asking Alex.</p>
+      <h3 class="lbl">Comes back</h3><p class="mut">{{comesBack}}</p>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["ready","used","dismissed"],"default":"ready"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); const st = props.state ?? 'ready'; this.state = { p: 0, late: st === 'used' ? 'used' : st === 'dismissed' ? 'dismissed' : null }; }
+  renderVals() {
+    const P = [
+      { name: 'Alex Rivera', desc: 'Contractor, linked to Home office and Renovation, last contact Nov 2', likely: true },
+      { name: 'Alex Chen', desc: 'Coworker, linked to Q1 planning offsite' },
+      { name: 'Someone new named Alex', desc: 'Creates a new person.' },
+      { name: 'Not a person', desc: 'Nobody gets linked.' }
+    ];
+    const p = this.state.p, late = this.state.late;
+    const sugText = p < 2 ? 'Ask ' + P[p].name + ' for the revised office estimate' : p === 2 ? 'Ask Alex for the revised office estimate' : 'Ask for the revised office estimate';
+    const linkText = p < 2 ? 'linked to ' + P[p].name : p === 2 ? 'linked to New person: Alex' : 'not linked to a person';
+    const comesBack = p < 2 ? 'Actions under Calls, and ' + P[p].name + '’s page.' : p === 2 ? 'Actions under Calls. New person: Alex.' : 'Actions under Calls.';
+    return { theme: this.props.theme ?? 'light', 
+      people: P.map((x, i) => ({ ...x, likely: !!x.likely, checked: i === p ? 'true' : 'false', cls: i === p ? 'opt on' : 'opt', pick: () => this.setState({ p: i }) })),
+      sugText, linkText, comesBack, actionTitle: late === 'used' ? sugText : 'Text Alex for the revised office estimate', isNew: p === 2,
+      pending: !late, used: late === 'used', dismissed: late === 'dismissed',
+      useIt: () => this.setState({ late: 'used' }), dismissIt: () => this.setState({ late: 'dismissed' }), undoLate: () => this.setState({ late: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

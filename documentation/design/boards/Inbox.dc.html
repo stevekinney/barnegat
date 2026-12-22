@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inbox</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.main.scr{display:flex;flex-direction:column;gap:16px}
+.main.scr > *{width:100%;box-sizing:border-box;flex:none}
+.card.emptypanel{padding:72px 20px}
+nav.seg button{border:0;background:transparent;font:inherit;cursor:pointer;color:inherit}
+nav.seg .on{background:var(--cinder-surface-raised);font-weight:600}
+.capform{display:flex;gap:8px;align-items:center;padding:6px;border:1px solid var(--cinder-border);border-radius:var(--radius-lg,12px);background:var(--cinder-surface-raised)}
+.capform input{flex:1;min-width:0;border:0;background:transparent;font-size:1rem;padding:4px 8px}
+.capform input:not([type=checkbox]):not([type=radio]):focus-visible{outline:none}
+.capform:focus-within{box-shadow:0 0 0 2px var(--cinder-accent-solid)}
+.capform:has(input[aria-invalid=true]){border-color:var(--cinder-status-danger-solid)}
+.taskrow{display:grid !important;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.taskmain{display:flex;gap:12px;align-items:flex-start;cursor:pointer;min-width:0}
+.taskmain input{margin-top:4px;flex:none}
+.taskmain .ttl{font-weight:500}
+.donerow{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;align-items:flex-start;gap:12px}
+.donerow > span:last-child{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+.donerow .tick{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--cinder-status-success-text,var(--cinder-status-success-solid));color:var(--cinder-surface-raised,#fff);flex:none}
+.donerow:first-child{border-top:0}
+.plain{list-style:none;margin:0;padding:0}
+.dayhd{border:0;padding:0;margin:20px 0 8px;text-transform:uppercase;letter-spacing:.06em;font-size:0.75rem;font-weight:500;font-family:var(--font-sans,inherit);color:var(--cinder-text-muted)}
+.emptypanel{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:40px 20px}
+.emptypanel h2,.emptypanel p{margin:0}
+.eicon{display:inline-flex;color:var(--cinder-text-muted)}
+.ferr{margin:0;color:var(--cinder-status-danger-text,var(--cinder-status-danger-solid));font-size:0.8333rem;font-weight:500}
+.skel{display:block;height:14px;border-radius:6px;background:var(--cinder-skeleton-background)}
+.skelrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--cinder-border-muted)}
+.skelrow:first-child{border-top:0}
+.hint-narrow{display:none}
+@container app (max-width: 760px){.hint-wide{display:none}.hint-narrow{display:inline}}
+.inbmeta{margin:0;text-align:right}.inbmeta a{color:var(--cinder-text-muted);white-space:nowrap}.inbmeta a:hover{color:var(--cinder-text-default)}
+@container app (max-width: 760px){.main.scr > .hd > .col{align-items:flex-start !important}.main.scr > .hd > .inbhd{flex:1 1 100%;align-items:stretch !important}.inbhd sc-if{display:contents}.inbhd > .btn,.inbhd sc-if > .btn{width:100%}.inbmeta{text-align:left}}
+@container app (max-width: 760px){.taskrow{grid-template-columns:minmax(0,1fr)}.taskrow .taskcta{justify-self:start;min-height:44px;margin-left:34px}.taskmain input{width:1.375rem;height:1.375rem}.capform .btn,.main.scr .tabs .tab{min-height:44px}.main.scr .hd .btn{min-height:44px}}
+</style></helmet>
+<div data-theme="{{theme}}" class="shell">
+  
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7.5 12 5l3 2.5"></path><path d="M9.5 7.5h5v3h-5z"></path><path d="M10 10.5 9 20h6l-1-9.5"></path><path d="M7 20h10"></path><path d="M3.5 7 7 8"></path><path d="M20.5 7 17 8"></path></svg><span>Barnegat</span></a>
+    <a class="nl" href="Main.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"></path></svg><span class="nlt">Home</span></span></a>
+    <a class="nl on" href="Inbox.dc.html" aria-current="page"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg><span class="nlt">Inbox</span></span></a>
+    <a class="nl" href="Actions.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg><span class="nlt">Actions</span></span></a>
+    <a class="nl" href="Projects.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg><span class="nlt">Projects</span></span></a>
+    <a class="nl" href="People.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span class="nlt">People</span></span></a>
+    <a class="nl" href="Calendar.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path></svg><span class="nlt">Calendar</span></span></a>
+    <a class="nl" href="Library.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg><span class="nlt">Library</span></span></a>
+    <a class="nl" href="Review.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg><span class="nlt">Review</span></span></a>
+    <div style="flex: 1; min-height: 16px;"></div>
+    <a class="nl" href="Settings.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9"></path><path d="M14 17H5"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle></svg><span class="nlt">Settings</span></span></a>
+    <a class="nl nl-more" href="PhoneMore.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg><span class="nlt">More</span></span></a>
+  </nav>
+  <header class="topbar">
+    <nav class="crumbs" aria-label="Breadcrumb"><span aria-current="page">Inbox</span></nav>
+    <a class="cmdk" href="Search.dc.html" role="button" aria-haspopup="dialog" aria-keyshortcuts="Meta+K C /"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg><span class="cmdk-text">Search or capture</span><span class="kbds" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span></a>
+    <a class="topcap" href="Capture.dc.html" aria-label="Capture"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></a>
+    <button class="acct" type="button" aria-haspopup="dialog" aria-label="Account menu for Jordan"><span class="acct-av" aria-hidden="true">J</span><span class="acct-name">Jordan</span><svg class="acct-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+  </header>
+  <main class="main scr {{wideCls}}" style="container: app / inline-size;">
+    <div class="hd">
+      <h1>Inbox</h1>
+      <div class="col inbhd" style="gap: 8px; align-items: flex-end;"><p class="sub inbmeta"><sc-if value="{{showSummary}}" hint-placeholder-val="{{true}}"><span>{{summary}}</span><span aria-hidden="true"> · </span></sc-if><a href="CaptureHistory.dc.html">Capture history</a></p><sc-if value="{{online}}" hint-placeholder-val="{{true}}"><a class="btn" href="Clarify.dc.html">Clarify from the top</a></sc-if><sc-if value="{{offline}}" hint-placeholder-val="{{false}}"><button class="btn" type="button" disabled aria-describedby="off-why">Clarify from the top</button></sc-if></div>
+    </div>
+    <sc-if value="{{offline}}" hint-placeholder-val="{{false}}">
+      <div class="co warn" role="status"><div class="col" style="gap: 2px; flex: 1 1 300px;"><strong>You’re offline</strong><span id="off-why">Captures you add are saved on this phone and sync when you’re back online. Clarify and Sort it out need a connection to the server.</span></div></div>
+    </sc-if>
+    <form class="capform" aria-label="Capture" onSubmit="{{add}}" novalidate>
+      <label for="cap" style="position: absolute; left: -9999px;">Capture a task</label>
+      <input id="cap" placeholder="What has your attention?" autocomplete="off" aria-invalid="{{capBad}}" value="{{text}}" onChange="{{type}}">
+      <button class="btn pri" type="submit">Capture</button>
+    </form>
+    <sc-if value="{{capError}}" hint-placeholder-val="{{false}}"><p class="ferr" role="alert">{{capErrorText}}</p></sc-if>
+    <sc-if value="{{saveFailed}}" hint-placeholder-val="{{false}}"><div class="co dan" role="alert"><div class="col" style="gap: 2px; flex: 1 1 260px;"><strong>Couldn’t capture that</strong><span>Your text is still in the box. Nothing was added.</span></div><button class="btn sm" type="button">Try again</button></div></sc-if>
+    <sc-if value="{{counter}}" hint-placeholder-val="{{false}}"><p class="sub" style="margin-block: 0; text-align: right;">{{counterText}}</p></sc-if>
+    <div class="tabs" role="tablist" aria-label="Inbox filter"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" class="{{t.cls}}" aria-selected="{{t.sel}}" onClick="{{t.pick}}">{{t.label}}</button></sc-for></div>
+    <sc-if value="{{loading}}" hint-placeholder-val="{{false}}">
+      <div class="card" role="status" aria-label="Loading the Inbox" style="padding-top: 6px; padding-bottom: 6px;"><span class="vh">Loading the Inbox</span><div aria-hidden="true">
+        <sc-for list="{{placeholders}}" as="ph" hint-placeholder-count="6"><div class="skelrow"><span class="skel" style="width: 20px; height: 20px; border-radius: 4px; flex: none;"></span><div class="col" style="gap: 6px; flex: 1; min-width: 0;"><span class="skel" style="width: {{ph.w}};"></span><span class="skel" style="width: 34%; height: 10px;"></span></div><span class="skel" style="width: 64px; height: 32px; border-radius: 999px; flex: none;"></span></div></sc-for>
+      </div></div>
+    </sc-if>
+    <sc-if value="{{none}}" hint-placeholder-val="{{false}}">
+      <div class="card emptypanel"><span class="eicon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg></span><h2>Your Inbox is clear</h2><p class="mut">Last capture clarified Nov 8, 4:10 pm.</p></div>
+    </sc-if>
+    <sc-if value="{{tabEmpty}}" hint-placeholder-val="{{false}}">
+      <div class="emptypanel"><p class="mut">{{tabEmptyText}}</p></div>
+    </sc-if>
+    <sc-if value="{{some}}" hint-placeholder-val="{{true}}">
+      <div class="card" aria-label="Inbox tasks" role="group" style="padding-top: 6px; padding-bottom: 6px;">
+        <sc-for list="{{rows}}" as="c" hint-placeholder-count="6">
+          <div class="li taskrow">
+            <label class="taskmain"><input type="checkbox" aria-labelledby="ttl-{{c.id}}" checked="{{c.checked}}" onChange="{{c.complete}}"><span class="col" style="gap: 4px; min-width: 0;"><span class="ttl" id="ttl-{{c.id}}">{{c.text}}</span><span class="sub">{{c.when}}</span><span class="row" style="gap: 8px;"><span class="sub">{{c.meta}}</span><sc-if value="{{c.draft}}" hint-placeholder-val="{{false}}"><span class="bd info">Draft, at {{c.step}}</span></sc-if><sc-if value="{{c.skipped}}" hint-placeholder-val="{{false}}"><span class="bd">Skipped Nov 8</span></sc-if><sc-if value="{{c.queued}}" hint-placeholder-val="{{false}}"><span class="bd info">Will sync</span></sc-if></span></span></label>
+            <sc-if value="{{c.live}}" hint-placeholder-val="{{true}}"><a class="btn sm taskcta" href="{{c.href}}">{{c.cta}}</a></sc-if>
+            <sc-if value="{{c.off}}" hint-placeholder-val="{{false}}"><button class="btn sm taskcta" type="button" disabled aria-describedby="off-why">{{c.cta}}</button></sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{undoToast}}" hint-placeholder-val="{{false}}">
+      <div class="co ok" role="status" style="align-items: center;"><span style="flex: 1 1 240px;">Checked off “{{undoText}}”.</span><button class="btn sm" type="button" onClick="{{undoPut}}">Undo</button></div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"empty":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["ready","loading","offline","undo","captureError","noDrafts","noSkipped"],"default":"ready"},"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const st = props.state ?? 'ready';
+    this.state = { tab: st === 'noDrafts' ? 'Drafts' : st === 'noSkipped' ? 'Skipped' : 'All', text: st === 'captureError' ? 'Call the plumber about the shower' : '', tried: false, n: 0, undo: null,
+      items: [
+        { id: 'k7', text: 'something about a garden someday', when: 'Captured Oct 28', meta: 'Phone, offline, synced 9:40 am', cta: 'Clarify' },
+        { id: 'k6', text: 'Submit the renovation application once the landlord sends written approval', when: 'Captured Nov 4', meta: 'Typed on desktop', skipped: true, cta: 'Clarify' },
+        { id: 'k4', text: 'Maybe turn the garage into a workshop', when: 'Captured Nov 5', meta: 'Typed on desktop', cta: 'Clarify' },
+        { id: 'k5', text: 'Desk dimensions and installation guide', when: 'Captured Nov 6', meta: 'Shared from Safari on phone, 1 link, 1 note', cta: 'Clarify' },
+        { id: 'k1', text: 'Look into a better home office setup', when: 'Captured Nov 7', meta: 'Typed on desktop', draft: true, step: 'Details', cta: 'Resume' },
+        { id: 'k2', text: 'Ugh, everything at once. Taxes: I still haven’t found the 1099 from the brokerage and the Q4 estimated payment is due…', when: 'Captured today, 9:12 am', meta: 'Typed on desktop. Looks like about 10 things', cta: 'Sort it out', href: 'BrainDump.dc.html' },
+        { id: 'k3', text: 'Standing desk research: top pick and two alternatives', when: 'Captured today, 9:24 am', meta: 'From the research agent you started', cta: 'Clarify' }
+      ] };
+    if (props.empty) this.state.items = [];
+    if (st === 'noDrafts') this.state.items = this.state.items.filter((c) => !c.draft);
+    if (st === 'noSkipped') this.state.items = this.state.items.filter((c) => !c.skipped);
+    if (st === 'offline') this.state.items = this.state.items.concat([{ id: 'q1', text: 'Gate latch is sticking again', when: 'Captured today, 9:50 am', meta: 'Typed on this phone', queued: true, cta: 'Clarify' }]);
+    if (st === 'undo') { const k = this.state.items.find((c) => c.id === 'k5'); this.state.items = this.state.items.filter((c) => c.id !== 'k5'); this.state.undo = k; }
+  }
+  renderVals() {
+    const s = this.state, t = this.state.tab, st = this.props.state ?? 'ready';
+    const loading = st === 'loading', offline = st === 'offline';
+    const nd = s.items.filter((c) => c.draft).length, ns = s.items.filter((c) => c.skipped).length;
+    const shown = (t === 'Drafts' ? s.items.filter((c) => c.draft) : t === 'Skipped' ? s.items.filter((c) => c.skipped) : s.items);
+    const rows = shown.map((c) => ({ href: 'Clarify.dc.html', ...c, checked: false, draft: !!c.draft, skipped: !!c.skipped, queued: !!c.queued, live: !offline, off: offline,
+      complete: () => this.setState({ items: s.items.filter((x) => x.id !== c.id), undo: c }) }));
+    const len = s.text.length;
+    const err = s.tried && (s.text.trim() === '' ? 'Enter something to capture.' : len > 500 ? 'Keep it under 500 characters.' : '');
+    const oldest = s.items.length ? s.items[0].when.replace('Captured ', '') : '';
+    return {
+      theme: this.props.theme ?? 'light',
+      online: !offline, offline, loading, wideCls: s.items.length === 0 && !loading ? 'wide' : '', showSummary: loading || s.items.length > 0, placeholders: ['62%', '48%', '70%', '55%', '66%', '40%'].map((w) => ({ w })),
+      summary: loading ? 'Loading' : s.items.length ? s.items.length + ' unprocessed' + (nd ? ', ' + nd + ' draft' + (nd > 1 ? 's' : '') + ' in progress' : '') + ', oldest from ' + oldest : 'Nothing waiting',
+      text: s.text, type: (e) => this.setState({ text: e.target.value, tried: false }),
+      add: (e) => { if (e && e.preventDefault) e.preventDefault(); const v = s.text.trim(); if (v === '' || v.length > 500) { this.setState({ tried: true }); return; }
+        this.setState({ items: s.items.concat([{ id: 'n' + s.n, text: v, when: 'Captured today, 9:50 am', meta: offline ? 'Typed on this phone' : 'Typed on desktop', queued: offline, cta: 'Clarify' }]), text: '', tried: false, n: s.n + 1, tab: 'All' }); },
+      capError: !!err, capErrorText: err || '', capBad: err ? 'true' : 'false', counter: len >= 450, counterText: len + ' / 500', saveFailed: st === 'captureError',
+      tabs: [['All', 'All ' + s.items.length], ['Drafts', 'Drafts ' + nd], ['Skipped', 'Skipped ' + ns]].map(([k, label]) => ({ label, cls: t === k ? 'tab on' : 'tab', sel: t === k ? 'true' : 'false', pick: () => this.setState({ tab: k }) })),
+      rows, some: !loading && rows.length > 0, none: !loading && s.items.length === 0,
+      tabEmpty: !loading && s.items.length > 0 && rows.length === 0, tabEmptyText: t === 'Drafts' ? 'No drafts in progress.' : 'Nothing skipped.',
+      undoToast: !!s.undo, undoText: s.undo ? s.undo.text : '',
+      undoPut: () => { const u = s.undo; const all = s.items.concat([u]); const order = ['k7', 'k6', 'k4', 'k5', 'k1', 'k2', 'k3']; all.sort((x, y) => (order.indexOf(x.id) < 0 ? 99 : order.indexOf(x.id)) - (order.indexOf(y.id) < 0 ? 99 : order.indexOf(y.id))); this.setState({ items: all, undo: null }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan a project</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.ferr{margin:0;color:var(--cinder-status-danger-text,var(--cinder-status-danger-solid));font-size:0.8333rem;font-weight:500}
+.gnote{display:flex;flex-direction:column;gap:4px;padding:12px 16px;border:1px solid var(--cinder-border);border-radius:var(--cinder-radius-lg,12px);background:var(--cinder-surface-muted,transparent)}
+.gnote.ok{border-color:var(--cinder-status-success-border,var(--cinder-border));background:var(--cinder-status-success-background,transparent)}
+.gnote.info{border-color:var(--cinder-status-info-border,var(--cinder-border));background:var(--cinder-status-info-background,transparent)}
+.gnote.warn{border-color:var(--cinder-status-warning-border,var(--cinder-border));background:var(--cinder-status-warning-background,transparent)}
+.gnote.dan{border-color:var(--cinder-status-danger-border,var(--cinder-border));background:var(--cinder-status-danger-background,transparent)}
+.gnote.line{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.emptypanel{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:40px 20px}
+.emptypanel h2,.emptypanel p{margin:0}
+.eicon{display:inline-flex;color:var(--cinder-text-muted)}
+.skel{display:block;height:14px;border-radius:6px;background:var(--cinder-surface-hover,rgba(128,128,128,.18))}
+.skelrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--cinder-border-muted)}
+.helper{margin:0;font-size:0.8333rem;color:var(--cinder-text-muted);font-weight:400}
+.isug{display:flex;align-items:center;gap:var(--cinder-space-2);flex-wrap:wrap;padding:0 0 var(--cinder-space-2-5) calc(var(--cinder-space-3) + 1rem);font-size:var(--cinder-text-sm);color:var(--cinder-text-muted)}.isug q{color:var(--cinder-text-default);font-weight:var(--cinder-font-medium)}.isug .btn{margin-left:auto}.isug .btn + .btn{margin-left:0}
+</style></helmet>
+<div data-theme="{{theme}}" style="min-height: 900px; display: flex; flex-direction: column;">
+  <header class="topbar flowbar">
+    <sc-if value="{{notNew}}" hint-placeholder-val="{{true}}"><div class="row" style="gap: 12px;"><a href="ProjectDetail.dc.html">Q1 planning offsite booked</a><span class="sub" aria-hidden="true">›</span><strong>Plan</strong></div></sc-if><sc-if value="{{isNew}}" hint-placeholder-val="{{false}}"><div class="row" style="gap: 12px;"><a href="Projects.dc.html">Projects</a><span class="sub" aria-hidden="true">›</span><strong>New project</strong></div></sc-if>
+    <div class="row"><span class="sub">{{savedText}}</span><a class="btn sm" href="ProjectDetail.dc.html">Save and leave</a></div>
+  </header>
+  <div style="display: flex; flex-wrap: wrap; flex: 1;">
+    <main style="flex: 999 1 520px; min-width: 0; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <sc-if value="{{notNew}}" hint-placeholder-val="{{true}}"><nav class="stepper" aria-label="Planning steps"><sc-for list="{{steps}}" as="s" hint-placeholder-count="6"><sc-if value="{{s.link}}" hint-placeholder-val="{{false}}"><a class="done" href="{{s.href}}">{{s.label}}</a></sc-if><sc-if value="{{s.plain}}" hint-placeholder-val="{{true}}"><span class="{{s.cls}}" aria-current="{{s.cur}}">{{s.label}}</span></sc-if><sc-if value="{{s.arrow}}" hint-placeholder-val="{{true}}"><span aria-hidden="true">→</span></sc-if></sc-for></nav></sc-if>
+      <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}"><div role="status" aria-label="Loading the plan"><span class="vh">Loading the plan</span><div aria-hidden="true"><div class="skelrow"><span class="skel" style="width:20px;height:20px;border-radius:4px;flex:none;"></span><div class="col" style="gap:6px;flex:1;min-width:0;"><span class="skel" style="width:62%;"></span><span class="skel" style="width:34%;height:10px;"></span></div></div><div class="skelrow"><span class="skel" style="width:20px;height:20px;border-radius:4px;flex:none;"></span><div class="col" style="gap:6px;flex:1;min-width:0;"><span class="skel" style="width:62%;"></span><span class="skel" style="width:34%;height:10px;"></span></div></div><div class="skelrow"><span class="skel" style="width:20px;height:20px;border-radius:4px;flex:none;"></span><div class="col" style="gap:6px;flex:1;min-width:0;"><span class="skel" style="width:62%;"></span><span class="skel" style="width:34%;height:10px;"></span></div></div><div class="skelrow"><span class="skel" style="width:20px;height:20px;border-radius:4px;flex:none;"></span><div class="col" style="gap:6px;flex:1;min-width:0;"><span class="skel" style="width:62%;"></span><span class="skel" style="width:34%;height:10px;"></span></div></div><div class="skelrow"><span class="skel" style="width:20px;height:20px;border-radius:4px;flex:none;"></span><div class="col" style="gap:6px;flex:1;min-width:0;"><span class="skel" style="width:62%;"></span><span class="skel" style="width:34%;height:10px;"></span></div></div></div></div></sc-if>
+      <sc-if value="{{isError}}" hint-placeholder-val="{{false}}"><div class="gnote dan" role="alert"><strong>The plan didn’t load</strong><span>Your saved choices are safe. Check your connection, then try again.</span><div class="row"><button class="btn sm" type="button">Try again</button></div></div></sc-if>
+      <sc-if value="{{isConflict}}" hint-placeholder-val="{{false}}"><div class="gnote warn" role="alert"><strong>This project changed somewhere else</strong><span>Your unsaved choices are kept on this page. Look at the latest version, then save again.</span><div class="row"><button class="btn sm" type="button">See the latest</button><button class="btn sm" type="button">Keep my choices</button></div></div></sc-if>
+      <sc-if value="{{isActions}}" hint-placeholder-val="{{true}}">
+      <h1>Which of these can you do next?</h1>
+      <p class="mut">Pick the steps that can start now.</p>
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+        <section class="lgrp">
+          <h2 class="lgrp-h">{{g.name}}</h2>
+          <sc-for list="{{g.ideas}}" as="i" hint-placeholder-count="3">
+            <label class="li" style="cursor: pointer;">
+              <input type="checkbox" checked="{{i.on}}" onChange="{{i.toggle}}">
+              <span style="flex: 1 1 220px;">{{i.text}}</span>
+              <sc-if value="{{i.hasNote}}" hint-placeholder-val="{{false}}"><span class="{{i.noteCls}}">{{i.note}}</span></sc-if>
+            </label>
+            <sc-if value="{{i.suggesting}}" hint-placeholder-val="{{false}}"><div class="isug" role="group" aria-label="Suggested wording"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;color:var(--cinder-accent-text)"><path d="M12 3l1.9 5.8L20 10.7l-5.1 3.7L16.8 21 12 17.3 7.2 21l1.9-6.6L4 10.7l6.1-1.9z"></path></svg><span>Try <q>{{i.suggest}}</q></span><button class="btn sm" type="button" onClick="{{i.useIt}}">Use this wording</button><button class="btn sm gh" type="button" onClick="{{i.keepMine}}">Keep mine</button></div></sc-if>
+          </sc-for>
+        </section>
+      </sc-for>
+      <div class="hd" style="align-items: center; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--cinder-border-muted);">
+        <button class="btn" type="button">Back</button><button class="btn pri" type="button">Review changes</button>
+      </div>
+      </sc-if>
+      <sc-if value="{{isPurpose}}" hint-placeholder-val="{{false}}">
+        <h1>Why does this project matter?</h1>
+        <p class="mut">A sentence or two. It’s what you come back to when the plan gets crowded.</p>
+        <div class="fld"><span>Purpose</span><div class="mdf"><div class="mdf-bar" role="toolbar" aria-label="Formatting" hidden="{{purposeEd.barHidden}}"><button class="ib" type="button" aria-label="Bold" title="Bold"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"></path></svg></button><button class="ib" type="button" aria-label="Italic" title="Italic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" x2="10" y1="4" y2="4"></line><line x1="14" x2="5" y1="20" y2="20"></line><line x1="15" x2="9" y1="4" y2="20"></line></svg></button><button class="ib" type="button" aria-label="Link" title="Link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></button><button class="ib" type="button" aria-label="Bulleted list" title="Bulleted list"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"></line><line x1="8" x2="21" y1="12" y2="12"></line><line x1="8" x2="21" y1="18" y2="18"></line><line x1="3" x2="3.01" y1="6" y2="6"></line><line x1="3" x2="3.01" y1="12" y2="12"></line><line x1="3" x2="3.01" y1="18" y2="18"></line></svg></button><button class="ib mdf-toggle" type="button" aria-pressed="true" aria-label="Hide formatting" title="Hide formatting" onClick="{{purposeEd.toggleBar}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg></button></div><button class="mdf-corner" type="button" aria-pressed="false" aria-label="Show formatting" title="Show formatting" hidden="{{purposeEd.barShown}}" onClick="{{purposeEd.toggleBar}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg></button><div class="mdf-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Purpose"><p>{{purposeEd.text}}</p></div></div></div>
+        <div class="hd" style="align-items: center; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--cinder-border-muted);"><button class="btn" type="button">Back</button><button class="btn pri" type="button">Next: Outcome</button></div>
+      </sc-if>
+      <sc-if value="{{isOutcome}}" hint-placeholder-val="{{false}}">
+        <h1>What does done look like?</h1>
+        <p class="mut">Write it as if it already happened.</p>
+        <div class="fld"><span>Outcome</span><div class="mdf"><div class="mdf-bar" role="toolbar" aria-label="Formatting" hidden="{{outcomeEd.barHidden}}"><button class="ib" type="button" aria-label="Bold" title="Bold"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"></path></svg></button><button class="ib" type="button" aria-label="Italic" title="Italic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" x2="10" y1="4" y2="4"></line><line x1="14" x2="5" y1="20" y2="20"></line><line x1="15" x2="9" y1="4" y2="20"></line></svg></button><button class="ib" type="button" aria-label="Link" title="Link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></button><button class="ib" type="button" aria-label="Bulleted list" title="Bulleted list"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"></line><line x1="8" x2="21" y1="12" y2="12"></line><line x1="8" x2="21" y1="18" y2="18"></line><line x1="3" x2="3.01" y1="6" y2="6"></line><line x1="3" x2="3.01" y1="12" y2="12"></line><line x1="3" x2="3.01" y1="18" y2="18"></line></svg></button><button class="ib mdf-toggle" type="button" aria-pressed="true" aria-label="Hide formatting" title="Hide formatting" onClick="{{outcomeEd.toggleBar}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg></button></div><button class="mdf-corner" type="button" aria-pressed="false" aria-label="Show formatting" title="Show formatting" hidden="{{outcomeEd.barShown}}" onClick="{{outcomeEd.toggleBar}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg></button><div class="mdf-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Outcome"><p>{{outcomeEd.text}}</p></div></div></div>
+        <div class="hd" style="align-items: center; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--cinder-border-muted);"><button class="btn" type="button">Back</button><button class="btn pri" type="button">Next: Ideas</button></div>
+      </sc-if>
+      <sc-if value="{{isIdeas}}" hint-placeholder-val="{{false}}">
+        <h1>What’s on your mind about it?</h1>
+        <p class="mut">Get it all out. Nothing here has to be a step yet.</p>
+        <section class="card" style="padding-top: 8px; padding-bottom: 8px;">
+          <sc-for list="{{allIdeas}}" as="i" hint-placeholder-count="6"><div class="li"><span style="flex: 1 1 220px;">{{i.text}}</span></div></sc-for>
+        </section>
+        <div class="row" style="align-items: flex-end;"><label class="fld" style="flex: 1 1 260px;">Add an idea<input type="text" placeholder="Anything about the offsite"></label><button class="btn" type="button">Add</button></div>
+        <div class="hd" style="align-items: center; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--cinder-border-muted);"><button class="btn" type="button">Back</button><button class="btn pri" type="button">Next: Organize</button></div>
+      </sc-if>
+      <sc-if value="{{isOrganize}}" hint-placeholder-val="{{false}}">
+        <h1>Group what you’ve got</h1>
+        <p class="mut">Put related ideas together. You choose the next steps after this.</p>
+        <sc-for list="{{plainGroups}}" as="g" hint-placeholder-count="2">
+          <section class="card" style="padding-top: 8px; padding-bottom: 8px;">
+            <h2 style="font-size: 14px; padding: 4px 0;">{{g.name}}</h2>
+            <sc-for list="{{g.ideas}}" as="i" hint-placeholder-count="3"><div class="li"><span style="flex: 1 1 220px;">{{i.text}}</span><button class="btn sm gh" type="button">Move</button></div></sc-for>
+          </section>
+        </sc-for>
+        <div><button class="btn sm" type="button">Add a group</button></div>
+        <div class="hd" style="align-items: center; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--cinder-border-muted);"><button class="btn" type="button">Back</button><button class="btn pri" type="button">Next: Next actions</button></div>
+      </sc-if>
+      <sc-if value="{{isConfirm}}" hint-placeholder-val="{{false}}">
+        <h1>Confirm what changes</h1>
+        <p class="mut">Nothing changes until you confirm.</p>
+        <div class="chgs"><section class="lgrp"><h3 class="lgrp-h">Outcome<span class="n">edited</span></h3><p>The team has a booked venue, an agenda, and travel for a two-day Q1 planning offsite.</p></section><section class="lgrp"><h3 class="lgrp-h">New next actions<span class="n">{{count}}</span></h3><ul class="chg"><sc-for list="{{chosen}}" as="c" hint-placeholder-count="2"><li><span>{{c.text}}</span><span class="sub">{{c.note}}</span></li></sc-for></ul><sc-if value="{{none}}" hint-placeholder-val="{{false}}"><p class="mut">None picked. The project will still show “No next action”.</p></sc-if></section><section class="lgrp"><h3 class="lgrp-h">Kept as planning notes<span class="n">{{notesCount}}</span></h3><ul class="chg"><sc-for list="{{kept}}" as="k" hint-placeholder-count="2"><li class="kept">{{k.text}}</li></sc-for></ul></section></div>
+        <div class="hd" style="align-items: center; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--cinder-border-muted);"><button class="btn" type="button">Back</button><button class="btn pri" type="button">Save changes</button></div>
+      </sc-if>
+      <sc-if value="{{isNew}}" hint-placeholder-val="{{false}}">
+        <h1>Start a project</h1>
+        <p class="mut">A name and what done looks like is enough to begin. You can plan the rest as you go.</p>
+        <label class="fld">Project name<input type="text" placeholder="Q1 planning offsite booked" aria-label="Project name"></label>
+        <div class="fld"><span>Outcome</span><div class="mdf"><div class="mdf-bar" role="toolbar" aria-label="Formatting" hidden="{{newOutcomeEd.barHidden}}"><button class="ib" type="button" aria-label="Bold" title="Bold"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"></path></svg></button><button class="ib" type="button" aria-label="Italic" title="Italic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" x2="10" y1="4" y2="4"></line><line x1="14" x2="5" y1="20" y2="20"></line><line x1="15" x2="9" y1="4" y2="20"></line></svg></button><button class="ib" type="button" aria-label="Link" title="Link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></button><button class="ib" type="button" aria-label="Bulleted list" title="Bulleted list"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"></line><line x1="8" x2="21" y1="12" y2="12"></line><line x1="8" x2="21" y1="18" y2="18"></line><line x1="3" x2="3.01" y1="6" y2="6"></line><line x1="3" x2="3.01" y1="12" y2="12"></line><line x1="3" x2="3.01" y1="18" y2="18"></line></svg></button><button class="ib mdf-toggle" type="button" aria-pressed="true" aria-label="Hide formatting" title="Hide formatting" onClick="{{newOutcomeEd.toggleBar}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg></button></div><button class="mdf-corner" type="button" aria-pressed="false" aria-label="Show formatting" title="Show formatting" hidden="{{newOutcomeEd.barShown}}" onClick="{{newOutcomeEd.toggleBar}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg></button><div class="mdf-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Outcome" data-placeholder="Describe it as if it already happened"></div></div></div>
+        <div class="hd" style="align-items: center; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--cinder-border-muted);"><a class="btn" href="Projects.dc.html">Cancel</a><button class="btn pri" type="button" aria-disabled="true">Start planning</button></div>
+        <p class="helper" style="margin: 0;">Start planning turns on once the project has a name.</p>
+      </sc-if>
+    </main>
+    <sc-if value="{{notNew}}" hint-placeholder-val="{{true}}"><aside style="flex: 1 1 340px; min-width: 0; box-sizing: border-box; padding: 24px 20px; border-left: 1px solid var(--cinder-border); background: var(--cinder-surface); display: flex; flex-direction: column; gap: 12px;" aria-label="Changes to save">
+      <h2>Changes to save</h2>
+      <div class="chgs"><section class="lgrp"><h3 class="lgrp-h">Outcome<span class="n">edited</span></h3><p>The team has a booked venue, an agenda, and travel for a two-day Q1 planning offsite.</p></section><section class="lgrp"><h3 class="lgrp-h">New next actions<span class="n">{{count}}</span></h3><ul class="chg"><sc-for list="{{chosen}}" as="c" hint-placeholder-count="2"><li><span>{{c.text}}</span><span class="sub">{{c.note}}</span></li></sc-for></ul><sc-if value="{{none}}" hint-placeholder-val="{{false}}"><p class="mut">None picked. The project will still show “No next action”.</p></sc-if></section><section class="lgrp"><h3 class="lgrp-h">Kept as planning notes<span class="n">{{notesCount}}</span></h3><ul class="chg"><sc-for list="{{kept}}" as="k" hint-placeholder-count="2"><li class="kept">{{k.text}}</li></sc-for></ul></section></div>
+    </aside></sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  // Each editor's formatting toolbar can be hidden; it starts shown.
+  bar(k) {
+    const hide = !!this.state['hide-' + k];
+    return { barHidden: hide, barShown: !hide, toggleBar: () => this.setState({ ['hide-' + k]: !hide }) };
+  }
+  constructor(props) { super(props); this.state = { on: { 0: true, 3: true } }; }
+  renderVals() {
+    const G = [
+      { name: 'Venue', ideas: [{ id: 0, text: 'Call the lake house about Jan 22–23 availability', note: 'Calls' }, { id: 1, text: 'City venue as a backup?', note: 'Not a step yet', warn: true }, { id: 2, text: 'Wait for Alex Chen’s venue options', note: 'Already in Waiting For' }] },
+      { name: 'Agenda and people', ideas: [{ id: 3, text: 'Ask Priya which sessions her team needs', note: 'Calls, Priya Shah' }, { id: 4, text: 'Think about catering', note: 'Not a step yet', warn: true, suggest: 'Ask the venue for their catering menu' }, { id: 5, text: 'Book travel once the venue is set', note: 'Would be blocked' }] }
+    ];
+    const on = this.state.on; const st = this.state;
+    const mode = this.props.state ?? 'ready';
+    const stepKey = this.props.step ?? 'actions';
+    const isNew = mode === 'new';
+    const blocked = mode === 'loading' || mode === 'error';
+    const keys = ['purpose', 'outcome', 'ideas', 'organize', 'actions', 'confirm'];
+    const labels = ['Purpose', 'Outcome', 'Ideas', 'Organize', 'Next actions', 'Confirm'];
+    const at = keys.indexOf(stepKey);
+    const steps = labels.map((label, i) => ({ label, link: i < at, plain: i >= at, cls: i === at ? 'now' : '', cur: i === at ? 'step' : 'false', href: '/states/ProjectPlan' + ['Purpose', 'Outcome', 'Ideas', 'Organize', 'Actions', 'Confirm'][i] + '.dc.html', arrow: i < labels.length - 1 }));
+    const flat = G.reduce((a, g) => a.concat(g.ideas), []);
+    const chosen = flat.filter((i) => on[i.id]);
+    return { purposeEd: { ...this.bar('purpose'), text: 'The team plans the year together before budgets lock, so Q1 work is chosen on purpose.' }, outcomeEd: { ...this.bar('outcome'), text: 'The team has a booked venue, an agenda, and travel for a two-day Q1 planning offsite.' }, newOutcomeEd: this.bar('newOutcome'), theme: this.props.theme ?? 'light', steps, notNew: !isNew, isNew, savedText: isNew ? 'Not saved yet' : 'Saved 2:14 pm',
+      isLoading: mode === 'loading', isError: mode === 'error', isConflict: mode === 'conflict',
+      isPurpose: !blocked && !isNew && stepKey === 'purpose', isOutcome: !blocked && !isNew && stepKey === 'outcome', isIdeas: !blocked && !isNew && stepKey === 'ideas', isOrganize: !blocked && !isNew && stepKey === 'organize', isActions: !blocked && !isNew && stepKey === 'actions', isConfirm: !blocked && !isNew && stepKey === 'confirm',
+      allIdeas: flat.map((i) => ({ text: i.text })), plainGroups: G.map((g) => ({ name: g.name, ideas: g.ideas.map((i) => ({ text: i.text })) })),
+      groups: G.map((g) => ({ name: g.name, ideas: g.ideas.map((i) => { const used = (st.wording || {})[i.id]; const sugOn = !!i.suggest && !used && !(st.kept || {})[i.id]; return { text: used || i.text, note: used ? '' : i.note, hasNote: !used && !!i.note, noteCls: i.warn ? 'bd warn' : 'sub', suggesting: sugOn, suggest: i.suggest || '', useIt: () => this.setState({ wording: { ...(st.wording || {}), [i.id]: i.suggest } }), keepMine: () => this.setState({ kept: { ...(st.kept || {}), [i.id]: true } }), on: !!on[i.id], toggle: () => this.setState({ on: { ...on, [i.id]: !on[i.id] } }) }; }) })),
+      chosen: chosen.map((i) => ({ text: (st.wording || {})[i.id] || i.text, note: i.note.replace(', ', ' · ') })), kept: flat.filter((i) => !on[i.id]).map((i) => ({ text: (st.wording || {})[i.id] || i.text })), count: chosen.length, none: chosen.length === 0, notesCount: flat.length - chosen.length
+    };
+  }
+}
+</script>
+</body>
+</html>

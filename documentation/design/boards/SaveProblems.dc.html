@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Save conflict and failure</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div data-theme="{{theme}}" style="min-height: 900px; display: flex; flex-direction: column;">
+  <header class="topbar flowbar">
+    <div class="row" style="gap: 12px;"><a href="Inbox.dc.html">Inbox</a><span class="sub" aria-hidden="true">›</span><strong>Clarify</strong><span class="sub">4 of 7, {{headState}}</span></div>
+    <div class="seg" role="tablist" aria-label="Example: which problem to show">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{t.sel}}" class="{{t.cls}}" onClick="{{t.pick}}">{{t.label}}</button></sc-for>
+    </div>
+  </header>
+  <main style="flex: 1; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; gap: 16px; max-width: 880px; width: 100%; margin: 0 auto;">
+    <div class="well col" style="gap: 2px;"><span class="lbl">Saving</span><span>{{savingWhat}}</span></div>
+
+    <sc-if value="{{isConflict}}" hint-placeholder-val="{{true}}">
+      <section class="card col" style="gap: 12px;" aria-labelledby="cf-h" role="alert" tabindex="-1">
+        <div class="row"><span class="bd warn">Changed elsewhere</span><h1 id="cf-h">{{cf.title}}</h1></div>
+        <p class="mut">{{cf.text}}</p>
+        <div class="col" role="radiogroup" aria-label="Resolve the conflict">
+          <sc-for list="{{cf.options}}" as="o" hint-placeholder-count="3">
+            <button type="button" role="radio" aria-checked="{{o.checked}}" class="{{o.cls}}"><span class="col" style="gap: 2px;"><strong>{{o.label}}</strong><span class="mut">{{o.desc}}</span></span></button>
+          </sc-for>
+        </div>
+        <div class="row" style="justify-content: flex-end;"><a class="btn gh" href="Clarify.dc.html">Back</a><a class="btn pri" href="ClarifySaved.dc.html">{{cf.primary}}</a></div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{isDeleted}}" hint-placeholder-val="{{false}}">
+      <section class="card col" style="gap: 12px;" aria-labelledby="dl-h" role="alert" tabindex="-1">
+        <div class="row"><span class="bd dan">No longer exists</span><h1 id="dl-h">The project you picked was deleted</h1></div>
+        <p class="mut">“Home office is ready for daily use” was deleted in another tab. Nothing was saved. Your other answers are kept.</p>
+        <div class="row"><button class="btn" type="button">Create it again as a new project</button><button class="btn" type="button">Pick another project</button><button class="btn" type="button">Keep it unlinked</button></div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{isFailed}}" hint-placeholder-val="{{false}}">
+      <section class="card col" style="gap: 12px;" aria-labelledby="fl-h" role="alert" tabindex="-1">
+        <div class="row"><span class="bd dan">Not saved</span><h1 id="fl-h">Couldn’t save</h1></div>
+        <p class="mut">{{cause}} Nothing was created, and your answers are kept.</p>
+        <div class="well col" style="gap: 2px;"><span class="lbl">Retrying is safe</span></div>
+        <div class="row"><button class="btn pri" type="button">Try again</button><a class="btn" href="Inbox.dc.html">Leave it as a draft</a></div>
+      </section>
+    </sc-if>
+    <sc-if value="{{isSaving}}" hint-placeholder-val="{{false}}">
+      <section class="card col" style="gap: 12px;" aria-labelledby="sv-h" role="status" aria-busy="true">
+        <div class="row"><span class="bd info">Saving</span><h1 id="sv-h">Saving…</h1></div>
+        <p class="mut">Nothing is final until this finishes. Your answers stay as they are.</p>
+        <div class="row"><button class="btn pri" type="button" disabled aria-busy="true">Saving…</button><button class="btn" type="button" disabled>Leave it as a draft</button></div>
+      </section>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["ready","failedServer","failedSession","conflictPerson","conflictContext","saving"],"default":"ready"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); const st = props.state ?? 'ready'; this.state = { t: st === 'failedServer' || st === 'failedSession' ? 2 : 0 }; }
+  renderVals() {
+    const t = this.state.t; const st = this.props.state ?? 'ready';
+    const sv = st === 'saving';
+    const C = {
+      ready: { what: 'Desk dimensions and installation guide → Reference, linked to Home office is ready for daily use', title: '“Home office is ready for daily use” moved to Someday', text: 'Changed in another tab at 10:58 am. What should this reference link to?', primary: 'Link and save',
+        options: [['Link it to the Someday project anyway', 'Nothing becomes active.'], ['Pick a different project', 'Back to the project choice with your other answers kept.'], ['Keep it unlinked', 'Library only.']] },
+      conflictPerson: { what: 'Get Alex’s revised estimate for the office → Action, linked to Alex Rivera', title: '“Alex Rivera” was merged into another person', text: 'Changed in another tab at 10:58 am. Every answer you gave is kept. Review which person this links to, then save again.', primary: 'Review and save again',
+        options: [['Link it to the merged person', 'The action goes on that person’s page.'], ['Pick a different person', 'Back to the person choice with your other answers kept.'], ['Keep it unlinked', 'Not linked to a person.']] },
+      conflictContext: { what: 'Call dentist about the cracked filling → Action, Calls', title: 'The “Calls” context was renamed to “Phone calls”', text: 'Changed in another tab at 10:58 am. Every answer you gave is kept. Review the context, then save again.', primary: 'Review and save again',
+        options: [['Use “Phone calls”', 'The action keeps the same place in your lists.'], ['Pick a different context', 'Back to the context choice with your other answers kept.'], ['Leave the context unset', 'The action shows under Anywhere.']] }
+    };
+    const key = st === 'conflictPerson' || st === 'conflictContext' ? st : 'ready';
+    const c = C[key];
+    const cause = st === 'failedServer' ? 'Barnegat had a problem on its side.' : st === 'failedSession' ? 'Your session ended.' : 'The connection dropped.';
+    return { theme: this.props.theme ?? 'light', 
+      tabs: ['Changed elsewhere', 'Deleted elsewhere', 'Save failed'].map((label, i) => ({ label, sel: i === t ? 'true' : 'false', cls: i === t ? 'on' : '', pick: () => this.setState({ t: i }) })),
+      isConflict: !sv && t === 0, isDeleted: !sv && t === 1, isFailed: !sv && t === 2, isSaving: sv,
+      headState: sv ? 'Saving…' : 'Saving', savingWhat: c.what, cause,
+      cf: { title: c.title, text: c.text, primary: c.primary, options: c.options.map((o, i) => ({ label: o[0], desc: o[1], checked: i === 0 ? 'true' : 'false', cls: i === 0 ? 'opt on' : 'opt' })) }
+    };
+  }
+}
+</script>
+</body>
+</html>

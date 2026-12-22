@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Suggested record: read first, edit on demand</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>
+body{margin:0}
+.opt-col{flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.tint{background:color-mix(in oklch,var(--cinder-accent-solid) 6%,var(--cinder-surface-raised));border:1px solid color-mix(in oklch,var(--cinder-accent-solid) 28%,transparent);border-radius:12px}
+.bare{font:inherit;field-sizing:content;font-size:16px;font-weight:600;line-height:1.35;color:var(--cinder-text-default);background:transparent;border:0;border-radius:6px;padding:4px 6px;margin:-4px -6px;width:calc(100% + 12px);resize:none;box-sizing:border-box}
+.bare:hover{background:color-mix(in oklch,var(--cinder-accent-solid) 8%,transparent)}
+.bare:focus{outline:2px solid var(--cinder-ring-color);outline-offset:0;background:var(--cinder-control-background)}
+.meta{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-items:baseline}
+.meta dd{margin:0}
+.skel{display:block;height:14px;border-radius:6px;background:var(--cinder-skeleton-background)}
+</style></helmet>
+<div data-theme="{{theme}}" style="min-height: 844px; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 20px;">
+  <div class="col" style="gap: 4px;"><h1>Suggested action: read first, edit on demand</h1></div>
+  <div class="row" style="gap: 24px; align-items: flex-start;">
+
+    <section class="opt-col" style="max-width: 560px;" aria-labelledby="ob">
+      <h2 id="ob">The suggested action</h2>
+      <sc-if value="{{showUnavailable}}" hint-placeholder-val="{{false}}"><div class="co warn" role="status"><div class="col" style="gap: 2px; flex: 1 1 260px;"><strong>Suggestions are unavailable right now.</strong><span>Every step works by hand. Write the action yourself.</span></div></div></sc-if>
+      <sc-if value="{{showError}}" hint-placeholder-val="{{false}}"><div class="co dan" role="alert"><div class="col" style="gap: 2px; flex: 1 1 260px;"><strong>Couldn’t get a suggestion</strong><span>Nothing was changed. You can write the action yourself or try again.</span></div><button class="btn sm" type="button">Try again</button></div></sc-if>
+      <sc-if value="{{showLoading}}" hint-placeholder-val="{{false}}">
+        <div class="tint" style="padding: 16px; display: flex; flex-direction: column; gap: 12px;" role="status" aria-label="Loading a suggestion"><span class="vh">Loading a suggestion</span>
+          <div class="row" style="justify-content: space-between;" aria-hidden="true"><span class="lbl">Action</span><span class="sub" style="color: var(--cinder-accent-text);">Suggesting wording…</span></div>
+          <span class="skel" style="width: 82%; height: 18px;" aria-hidden="true"></span>
+          <div class="col" style="gap: 10px;" aria-hidden="true"><span class="skel" style="width: 46%;"></span><span class="skel" style="width: 38%;"></span><span class="skel" style="width: 58%;"></span></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{showManual}}" hint-placeholder-val="{{false}}">
+        <div class="card col" style="gap: 12px;">
+          <div class="row" style="justify-content: space-between;"><span class="lbl">Action</span></div>
+          <label for="m1" class="sub">Action wording</label>
+          <input id="m1" placeholder="What is the next action?" style="min-height: 44px; width: 100%;">
+          <dl class="meta"><dt class="sub">Context</dt><dd>Calls</dd><dt class="sub">Person</dt><dd>Alex Rivera</dd><dt class="sub">Project</dt><dd>Home office is ready for daily use</dd></dl>
+        </div>
+      </sc-if>
+      <sc-if value="{{showCard}}" hint-placeholder-val="{{true}}">
+      <div class="{{cardCls}}" style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+        <div class="row" style="justify-content: space-between;"><span class="lbl">Action</span><sc-if value="{{isSuggested}}" hint-placeholder-val="{{true}}"><span class="sub" style="color: var(--cinder-accent-text);">Suggested wording</span></sc-if><sc-if value="{{isEdited}}" hint-placeholder-val="{{false}}"><span class="sub">Edited by you</span></sc-if></div>
+        <sc-if value="{{viewB}}" hint-placeholder-val="{{true}}">
+          <div class="row" style="justify-content: space-between; align-items: flex-start; flex-wrap: nowrap; gap: 12px;">
+            <p style="font-size: 16px; font-weight: 600; line-height: 1.35;">{{wordingB}}</p>
+            <button class="btn sm" type="button" onClick="{{editB}}">Edit</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{editingB}}" hint-placeholder-val="{{false}}">
+          <label for="b1" class="sub">Action wording</label>
+          <input id="b1" value="{{draftB}}" onChange="{{typeB}}" style="min-height: 44px; width: 100%;">
+          <div class="row"><button class="btn sm pri" type="button" onClick="{{doneB}}">Done</button><button class="btn sm gh" type="button" onClick="{{cancelB}}">Cancel</button></div>
+        </sc-if>
+        <dl class="meta"><dt class="sub">Context</dt><dd>Calls</dd><dt class="sub">Person</dt><dd>Alex Rivera</dd><dt class="sub">Project</dt><dd>Home office is ready for daily use</dd></dl>
+      </div>
+      </sc-if>
+      <p class="sub">Accent-tinted items are suggestions. Nothing is saved until you confirm the summary.</p>
+    </section>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["ready","loading","unavailable","error","edited"],"default":"ready"},"$preview":{"width":1280,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const w = (props.state ?? 'ready') === 'edited' ? 'Ask Alex Rivera to send the revised office estimate' : 'Ask Alex Rivera for the revised office estimate';
+    this.state = { editing: false, wording: w, draft: w };
+  }
+  renderVals() {
+    const s = this.state; const st = this.props.state ?? 'ready';
+    const edited = s.wording !== 'Ask Alex Rivera for the revised office estimate';
+    return {
+      theme: this.props.theme ?? 'light',
+      viewB: !s.editing, editingB: s.editing, wordingB: s.wording, draftB: s.draft,
+      showCard: st === 'ready' || st === 'edited', showLoading: st === 'loading', showUnavailable: st === 'unavailable', showError: st === 'error', showManual: st === 'unavailable' || st === 'error',
+      isSuggested: !edited, isEdited: edited, cardCls: edited ? 'card' : 'tint',
+      editB: () => this.setState({ editing: true, draft: s.wording }),
+      typeB: (e) => this.setState({ draft: e.target.value }),
+      doneB: () => this.setState({ editing: false, wording: s.draft.trim() === '' ? s.wording : s.draft }),
+      cancelB: () => this.setState({ editing: false, draft: s.wording })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,17 +1,38 @@
 # Barnegat
 
-A personal Getting Things Done application on Cloudflare Workers: Svelte 5 on Velveteen, with the Cinder component library and Backchannel. The Barnegat design canvas holds the prototype and the architecture boards (A1–A9) that the work implements. Treat its decisions (D1–D13) as requirements, and its boards as acceptance criteria for the screens they show.
+A personal Getting Things Done application on Cloudflare Workers: Svelte 5 on Velveteen, with the Cinder component library and Backchannel. `documentation/design/` holds the agreed design: a frozen copy of the design canvas, a numbered row for each thing it promises, and the decisions made since. Rows are acceptance criteria, and `decisions.md` wins over rows and boards.
 
 ## Tracking
 
 - Linear team `BAR` (Barnegat), a sub-team of `ENG`. File Barnegat work there, never in `ENG`.
-- GitHub repository `stevekinney/barnegat`. Pull requests go straight into `main`. An agent may merge its own pull request once its checks pass and its review threads are resolved; the owner said so on 2026-12-15, overriding the canvas's D13 line that only the owner merges.
+- GitHub repository `stevekinney/barnegat`. No pull requests (owner, 2026-12-22): see [Delivery](#delivery).
 - A defect in a `@lostgradient/*` package is filed upstream: Velveteen, Cinder and Backchannel in `COR`, and environmentalist on its own GitHub repository. Link it to the Barnegat issue it blocks with a native `blocked by` relation, and don't patch around it here.
-- Before building an issue, compare it with `main` and the canvas, and correct what has gone stale. Read it again before closing it, and check the result against its current text.
+- Before building an issue, compare it with `main` and `documentation/design/`, and correct what has gone stale. Read it again before closing it, and check the result against its current text.
 - If another session owns the issue, stop and ask the owner.
 - When the owner decides something in chat, record it on the issue it settles straight away, and here if it changes a standing rule.
 - When a check fails on your branch and on `main` too, look for an open pull request that already fixes it before writing another fix.
 - See a regression test fail without the fix before you trust it.
+
+## Delivery
+
+An agent delivers its own issue, from its own worktree:
+
+1. Commit on the branch, then run `git fetch origin main` and `git merge origin/main`.
+2. Run every check under [Tooling](#tooling) on the merged result.
+3. Fast-forward local `main` with `git fetch . HEAD:main`, then `git push origin main`. If Git refuses because another worktree has `main` checked out, use `git push origin HEAD:main` and leave that worktree alone.
+4. Deploy with `bun run deploy`, and confirm the live health check reports the commit you pushed. The first foundation issue adds that command; until then, delivery ends at the push.
+
+One session merges at a time. If the push is rejected, start again from the first step, and never force-push. Browser suites run on a Sprite once for each milestone, not for each issue.
+
+## Interface work
+
+Every issue that changes a screen carries these, and isn't done without them:
+
+- Read `ui.rules.md` and Loupe's `ui-rules` cards before writing the screen.
+- Run Loupe's `ui-verify` on each changed screen and state at 390, 834 and 1280 pixels, in light and dark. Fix every blocking finding and run it again.
+- Record a result for every design row the issue carries, and a recorded walkthrough of the journey, on the issue.
+
+If Loupe can't run, the issue stays open. A screenshot someone looked at isn't a substitute.
 
 ## Layout
 
@@ -27,7 +48,7 @@ Board A3 plans three packages: `packages/protocol/` (the operation catalog), `pa
 
 ## Lessons from Narrowleaf
 
-Before changing sign-in, authorization, storage, error handling, MCP, live updates, screens or deployment, or planning a project, read that area's section in `documentation/lessons-from-narrowleaf.md`. The canvas wins where the two disagree.
+Before changing sign-in, authorization, storage, error handling, MCP, live updates, screens or deployment, or planning a project, read that area's section in `documentation/lessons-from-narrowleaf.md`. The design folder wins where the two disagree.
 
 ## Tooling
 
@@ -36,7 +57,7 @@ Before changing sign-in, authorization, storage, error handling, MCP, live updat
 - Tests use `bun test`. Code that needs a real Worker runtime uses `@lostgradient/workerd-testing`.
 - Settings come from `@lostgradient/environmentalist` through `applications/barnegat/src/environment-configuration.ts`, never from `process.env` or a binding read directly.
 - Use a Cinder component before writing a bespoke one, and compose a bespoke one from Cinder.
-- Interface work, design canvas boards included, follows `ui.rules.md`. Read Loupe's `ui-rules` cards before drawing or building a screen, and run `ui-verify` on what you drew or built before you publish it or call it done.
+- Model calls go through `@lostgradient/operative` and `@lostgradient/operative-openrouter`, never a provider's own SDK, so a model can be swapped in Settings.
 
 ## Worktrees and the development server
 

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clarification saved</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div data-theme="{{theme}}" style="min-height: 900px; display: flex; flex-direction: column;">
+  <header class="topbar flowbar">
+    <div class="row" style="gap: 12px;"><a href="Inbox.dc.html">Inbox</a><span class="sub" aria-hidden="true">›</span><strong>Clarify</strong><span class="sub">2 of 7</span></div>
+    <a class="btn sm" href="Inbox.dc.html">Back to Inbox</a>
+  </header>
+  <main style="flex: 1; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; gap: 16px; max-width: 880px; width: 100%; margin: 0 auto;">
+    <sc-if value="{{saved}}" hint-placeholder-val="{{true}}">
+      <section class="card col" style="gap: 12px;" aria-labelledby="rc-h" role="status">
+        <div class="hd" style="align-items: center;">
+          <div class="row"><span class="bd ok">Saved</span><h1 id="rc-h">Look into a better home office setup</h1></div>
+          <span class="sub">10:44 am</span>
+        </div>
+        <div class="col" style="gap: 0;">
+          <div class="li"><span class="bd">Project</span><a href="ProjectDetail.dc.html" style="flex: 1 1 200px;">Home office is ready for daily use</a><span class="sub">new</span></div>
+          <div class="li"><span class="bd">Action</span><a href="ActionDetail.dc.html" style="flex: 1 1 200px;">Measure the available desk space</a><span class="sub">next, Home</span></div>
+          <sc-if value="{{showLeft}}" hint-placeholder-val="{{false}}"><div class="li"><span class="bd warn">Left in Inbox</span><span style="flex: 1 1 200px;">Call the Henderson people back about the thing.</span><span class="sub">still needs an answer</span></div></sc-if>
+          <div class="li"><span class="bd">Capture</span><span style="flex: 1 1 200px;">Original kept and marked clarified</span></div>
+        </div>
+        <sc-if value="{{showUndo}}" hint-placeholder-val="{{true}}"><div class="co">
+          <div class="col" style="gap: 4px; flex: 1 1 320px;">
+            <strong>Undo is available until you change any of these.</strong>
+            <span class="mut">Removes the project and action and returns the capture to the Inbox.</span>
+          </div>
+          <button class="btn" type="button" onClick="{{undo}}">Undo</button>
+        </div></sc-if>
+        <sc-if value="{{showExpired}}" hint-placeholder-val="{{false}}"><div class="co warn">
+          <div class="col" style="gap: 4px; flex: 1 1 320px;">
+            <strong>Undo isn’t available any more.</strong>
+            <span>Since you saved it, “Measure the available desk space” was completed. Reopen lists each record so you can keep, edit or remove it.</span>
+          </div>
+          <a class="btn" href="Reopen.dc.html">Reopen</a>
+        </div></sc-if>
+        <sc-if value="{{showRejected}}" hint-placeholder-val="{{false}}"><div class="co dan" role="alert">
+          <div class="col" style="gap: 4px; flex: 1 1 320px;">
+            <strong>Couldn’t undo this</strong>
+            <span>“Measure the available desk space” was completed after you saved, so nothing was removed. Reopen lets you choose what to do with each record.</span>
+          </div>
+          <a class="btn" href="Reopen.dc.html">Reopen</a>
+        </div></sc-if>
+      </section>
+    </sc-if>
+    <sc-if value="{{undone}}" hint-placeholder-val="{{false}}">
+      <section class="card col" style="gap: 8px;" role="status">
+        <div class="row"><span class="bd">Undone</span><h1>Look into a better home office setup is back in the Inbox</h1></div>
+        <p class="mut">Undone. Your answers are kept as a draft.</p>
+        <div class="row"><a class="btn" href="Clarify.dc.html">Open the draft</a><button class="btn gh" type="button" onClick="{{redo}}">Redo</button></div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{noNext}}" hint-placeholder-val="{{false}}"><section class="card col" style="gap: 10px;" aria-labelledby="nn-h">
+      <h2 id="nn-h">That was the last one</h2>
+      <span class="sub">Nothing else is waiting to be clarified.</span>
+      <div class="row"><a class="btn pri" href="Inbox.dc.html">Back to Inbox</a></div>
+    </section></sc-if>
+    <sc-if value="{{hasNext}}" hint-placeholder-val="{{true}}"><section class="card col" style="gap: 10px;" aria-labelledby="nx-h">
+      <span class="lbl">Up next</span>
+      <h2 id="nx-h">Get Alex’s revised estimate for the office</h2>
+      <span class="sub">Phone, voice note, Nov 8, mentions a person</span>
+      <div class="row"><a class="btn pri" href="Clarify.dc.html">Clarify this</a><a class="btn gh" href="Clarify.dc.html">Skip it</a></div>
+    </section></sc-if>
+
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["ready","expired","rejected","last","left"],"default":"ready"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { undone: false }; }
+  renderVals() {
+    const st = this.props.state ?? 'ready';
+    return { theme: this.props.theme ?? 'light',  saved: !this.state.undone, undone: this.state.undone, undo: () => this.setState({ undone: true }), redo: () => this.setState({ undone: false }),
+      showUndo: st === 'ready' || st === 'last' || st === 'left', showExpired: st === 'expired', showRejected: st === 'rejected', showLeft: st === 'left',
+      noNext: st === 'last', hasNext: st !== 'last' };
+  }
+}
+</script>
+</body>
+</html>

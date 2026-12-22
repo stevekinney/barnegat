@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clarify without suggestions</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.ferr{margin:0;color:var(--cinder-status-danger-text,var(--cinder-status-danger-solid));font-size:0.8333rem;font-weight:500}
+.sdl{gap:6px}.sdl svg{flex:none}
+.qhelp{margin:0;max-width:62ch;font-size:var(--cinder-text-sm);line-height:1.5;color:var(--cinder-text-muted)}
+.sub-form{display:flex;flex-direction:column;gap:12px;padding:12px 14px;border:1px solid var(--cinder-border);border-radius:var(--cinder-radius-md);background:var(--cinder-surface-raised);max-width:560px}
+@container app (max-width: 760px){.sdl-t{display:none}.sdl{width:44px;min-height:44px;padding:0}}.rec.rcard{border:1px solid var(--cinder-border);border-radius:var(--cinder-radius-md);background:var(--cinder-surface-raised);padding:10px 12px 12px;gap:4px;margin-top:8px}
+.rec.rcard:first-of-type{margin-top:0}
+.rec.rcard > .bd{align-self:flex-start}
+</style></helmet>
+<div data-theme="{{theme}}" style="min-height: 900px; display: flex; flex-direction: column;">
+  <header class="topbar flowbar">
+    <div class="row" style="gap: 12px;"><a href="Inbox.dc.html">Inbox</a><span class="sub" aria-hidden="true">›</span><strong>Clarify</strong><span class="sub">6 of 7</span></div>
+    <div class="row"><span class="sub" role="status">Draft saved 11:02 am</span><a class="btn gh sm sdl" href="Inbox.dc.html" aria-label="Save draft and leave" title="Save draft and leave"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><path d="m10 17 5-5-5-5"></path><path d="M15 12H3"></path></svg><span class="sdl-t">Save draft and leave</span></a></div>
+  </header>
+  <div style="display: flex; flex-wrap: wrap; flex: 1;">
+    <aside class="cl-list mlist" aria-label="Captures to clarify">
+      <div class="mhead"><span>Unprocessed</span><span>7</span></div>
+      <a class="mrow" href="Clarify.dc.html"><span class="mtop"><span class="mtitle">Look into a better home office setup</span><span class="mwhen">Nov 7</span></span><span class="msub">Draft, Details</span></a>
+      <a class="mrow" href="Clarify.dc.html"><span class="mtop"><span class="mtitle">Get Alex’s revised estimate for the office</span><span class="mwhen">Nov 8</span></span><span class="msub">Involves someone</span></a>
+      <a class="mrow" href="Clarify.dc.html"><span class="mtop"><span class="mtitle">Maybe turn the garage into a workshop</span><span class="mwhen">Nov 5</span></span><span class="msub">Someday?</span></a>
+      <a class="mrow" href="Clarify.dc.html"><span class="mtop"><span class="mtitle">Desk dimensions and installation guide</span><span class="mwhen">Nov 6</span></span><span class="msub">Has a link</span></a>
+      <a class="mrow" href="Clarify.dc.html"><span class="mtop"><span class="mtitle">Submit the renovation application</span><span class="mwhen">Nov 4</span></span><span class="msub">Skipped Nov 8</span></a>
+      <a class="mrow on" href="Clarify.dc.html" aria-current="true"><span class="mtop"><span class="mtitle">Call dentist about the cracked filling</span><span class="mwhen">Nov 3</span></span><span class="msub">Typed on phone</span></a>
+      <a class="mmore" href="Inbox.dc.html">1 more in the Inbox</a>
+    </aside>
+    <main style="flex: 999 1 520px; min-width: 0; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <div class="co warn"><div class="col" style="gap: 2px;"><strong>Suggestions are unavailable right now.</strong></div></div>
+      <div class="well col" style="gap: 2px;"><span class="lbl">Original capture</span><span>Call dentist about the cracked filling</span></div>
+      <nav class="stepper" aria-label="Progress"><span class="done">Meaning</span><span aria-hidden="true">→</span><span class="done">Decision</span><span aria-hidden="true">→</span><span class="now">Details</span><span aria-hidden="true">→</span><span>Confirm</span></nav>
+
+      <sc-if value="{{showLate}}" hint-placeholder-val="{{false}}"><div class="co" role="status" aria-live="polite">
+        <div class="col" style="gap: 8px; flex: 1 1 320px;">
+          <strong>A suggestion arrived while you were typing.</strong>
+          <span class="mut">What you typed is kept.</span>
+          <div class="col" style="gap: 6px;">
+            <div class="rec"><span class="lbl">Yours (kept)</span><span>Call Dr. Osei’s office about the cracked filling</span></div>
+            <div class="rec dash"><span class="lbl">Suggestion</span><span>Call Dr. Osei’s office to book the filling repair</span></div>
+          </div>
+          <div class="row"><button class="btn sm" type="button" onClick="{{closeLate}}">Use the suggestion</button><button class="btn sm gh" type="button" onClick="{{closeLate}}">Dismiss</button></div>
+        </div>
+      </div></sc-if>
+      <div class="col" style="gap: 4px;"><label class="fld" for="na">Next action<input id="na" key="{{actKey}}" value="{{action}}" aria-invalid="{{actBad}}" aria-describedby="na-err" onChange="{{setAction}}"></label><sc-if value="{{actEmpty}}" hint-placeholder-val="{{false}}"><p class="ferr" id="na-err" role="alert">Write the next action to continue.</p></sc-if></div>
+      <div class="row" style="gap: 12px; align-items: flex-start;">
+        <label class="fld" style="flex: 1 1 200px;">Project<select onChange="{{setProj}}" aria-controls="newproj"><option value="none" selected="{{projNone}}">None, standalone action</option><option value="existing">Home office is ready for daily use</option><option value="new" selected="{{projNew}}">New project…</option></select></label>
+        <label class="fld" style="flex: 1 1 160px;">Context<select><option>Calls</option><option>Home</option><option>Computer</option><option>Errands</option></select></label>
+        <label class="fld" style="flex: 1 1 120px;"><span>Time<span class="optional">Optional</span></span><select><option>5 minutes</option><option>15 minutes</option><option>Not set</option></select></label>
+      </div>
+      <sc-if value="{{showNewProj}}" hint-placeholder-val="{{false}}"><fieldset class="sub-form" id="newproj" style="border-width: 1px; margin: 0;"><legend class="lbl" style="padding: 0 6px;">New project</legend>
+        <label class="fld">Title<input defaultValue="Dental work is finished"></label>
+        <label class="fld">Outcome<input placeholder="What does done look like?" defaultValue="The cracked filling is repaired and I have a follow-up date"></label>
+        <label class="fld"><span>Area<span class="optional">Optional</span></span><select><option>None</option><option>Health</option><option>Home</option></select></label>
+        <p class="qhelp">Confirm the title and outcome. The next action above becomes the project’s first action, and the new project opens after you save.</p>
+      </fieldset></sc-if>
+
+      <div class="col" style="gap: 8px;">
+        <span class="fld" id="mv-h">How will it move forward?</span>
+        <div class="seg many" role="radiogroup" aria-labelledby="mv-h" aria-describedby="mode-help">
+          <sc-for list="{{modes}}" as="m" hint-placeholder-count="6"><button type="button" role="radio" aria-checked="{{m.checked}}" class="{{m.cls}}" onClick="{{m.pick}}">{{m.label}}</button></sc-for>
+        </div>
+        <p class="qhelp" id="mode-help">{{modeHelp}}</p>
+        <sc-if value="{{showDate}}" hint-placeholder-val="{{false}}"><label class="fld" style="max-width: 240px;">{{dateLabel}}<input type="date" defaultValue="2026-11-16"></label></sc-if>
+        <sc-if value="{{showBlocked}}" hint-placeholder-val="{{false}}"><div class="sub-form">
+          <span class="fld" id="bk-h">What is it waiting on?</span>
+          <div class="col" role="radiogroup" aria-labelledby="bk-h" style="gap: 2px;">
+            <button type="button" role="radio" aria-checked="{{bkNoteChecked}}" class="{{bkNoteCls}}" onClick="{{pickNote}}"><span class="col" style="gap: 2px;"><strong>A note</strong><span class="mut">Say what it’s waiting on, in your own words.</span></span></button>
+            <button type="button" role="radio" aria-checked="{{bkCommitChecked}}" class="{{bkCommitCls}}" onClick="{{pickCommit}}"><span class="col" style="gap: 2px;"><strong>A commitment someone made</strong><span class="mut">Link a promise you are already tracking in Waiting For.</span></span></button>
+          </div>
+          <sc-if value="{{bkNote}}" hint-placeholder-val="{{true}}"><label class="fld">Blocker note<input placeholder="What is it waiting on?"></label></sc-if>
+          <sc-if value="{{bkCommit}}" hint-placeholder-val="{{false}}"><label class="fld">Commitment<select><option value="">Choose a commitment</option><option>Dana Moss sends written approval for the renovation</option><option>Alex Rivera sends the revised office estimate</option></select></label></sc-if>
+          <p class="qhelp">Nothing here assumes anyone agreed. A commitment appears only if you already recorded one.</p>
+        </div></sc-if>
+        <sc-if value="{{showSomeone}}" hint-placeholder-val="{{false}}"><div class="sub-form">
+          <label class="fld">Person<select><option value="">Choose a person</option><option>Alex Rivera</option><option>Alex Chen</option><option>Someone new…</option><option>Not a person</option></select></label>
+          <span class="fld" id="ag-h">Has this person already agreed to do it?</span>
+          <div class="seg" role="radiogroup" aria-labelledby="ag-h" aria-describedby="ag-help">
+            <button type="button" role="radio" aria-checked="{{agYesChecked}}" class="{{agYesCls}}" onClick="{{pickYes}}">Yes, they agreed</button>
+            <button type="button" role="radio" aria-checked="{{agNoChecked}}" class="{{agNoCls}}" onClick="{{pickNo}}">No, I still need to ask</button>
+          </div>
+          <p class="qhelp" id="ag-help">Yes tracks their promise in Waiting For. No makes this your action to ask them. Nothing is chosen until you say.</p>
+        </div></sc-if>
+      </div>
+
+      <div class="hd" style="align-items: center; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--cinder-border-muted);">
+        <div class="row" style="gap: 4px;"><a class="btn gh" href="ClarifyBranch.dc.html">Back</a><a class="btn gh" href="Inbox.dc.html">Skip for now</a></div>
+        <sc-if value="{{canSave}}" hint-placeholder-val="{{true}}"><a class="btn pri" href="ClarifySaved.dc.html">Save</a></sc-if>
+        <sc-if value="{{cannotSave}}" hint-placeholder-val="{{false}}"><div class="row"><span class="sub" id="save-why">Write the next action to save.</span><button class="btn pri" type="button" disabled aria-describedby="save-why">Save</button></div></sc-if>
+      </div>
+    </main>
+    <aside style="flex: 1 1 340px; min-width: 0; box-sizing: border-box; padding: 24px 20px; border-left: 1px solid var(--cinder-border); background: var(--cinder-surface); display: flex; flex-direction: column; gap: 14px;" aria-label="Summary">
+      <div class="hd" style="align-items: center;"><h2>Will be saved</h2><span class="sub">Not saved yet</span></div>
+      <h3 class="lbl">Records</h3>
+      <div class="rec rcard"><span class="bd">Action</span><strong>{{recTitle}}</strong><span class="sub">{{recMeta}}</span></div>
+      <sc-if value="{{showNewProj}}" hint-placeholder-val="{{false}}"><div class="rec dash rcard"><span class="bd">Project</span><strong>Dental work is finished</strong><span class="sub">New, active, opens after saving</span></div></sc-if>
+      <h3 class="lbl">You commit to</h3><p class="mut">{{commit}}</p>
+      <h3 class="lbl">Comes back</h3><p class="mut">{{back}}</p>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["ready","blocked","someone","newProject","late","emptyAction"],"default":"ready"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const st = props.state ?? 'ready';
+    this.state = { m: st === 'blocked' ? 3 : st === 'someone' ? 4 : 1, proj: st === 'newProject' ? 'new' : 'none', bk: 'note', ag: null, late: st === 'late', action: st === 'emptyAction' ? '' : 'Call Dr. Osei’s office about the cracked filling' };
+  }
+  renderVals() {
+    const M = [
+      { label: 'Do it now', help: 'Takes under two minutes? Do it, then mark what happened. Choosing this doesn’t complete it.', meta: 'Open, you’re doing it now', commit: 'Doing it now.', back: 'Stays a next action until you mark it done.' },
+      { label: 'Next', help: 'Ready whenever you are. No date needed.', meta: 'Next, Calls, standalone', commit: 'Making the call.', back: 'Actions, and Home when you pick Calls.' },
+      { label: 'Later', date: 'Available from', help: 'Hidden until the date, then appears as available. This is not a deadline.', meta: 'Next, Calls, available from Nov 16', commit: 'Making the call, from Nov 16.', back: 'Appears on Home on Nov 16.' },
+      { label: 'Blocked', help: 'Name what it’s waiting on: a note, or a commitment someone made.', meta: 'Blocked, Calls', commit: 'Making the call once unblocked.', back: 'Blocked list and weekly review.' },
+      { label: 'Someone else', help: 'Has someone already agreed to do it? If not, this becomes your action to ask them.', meta: 'Your action to hand off', commit: 'Handing it off.', back: 'Actions, then Waiting For once they agree.' },
+      { label: 'On the calendar', date: 'Date', help: 'Only for something that must happen on a specific day or time. Creates an appointment or day item.', meta: 'Calendar, Nov 16', commit: 'Being there on the day.', back: 'Calendar and Home on that day.' }
+    ];
+    const m = this.state.m; const c = M[m]; const S = this.state;
+    const st = this.props.state ?? 'ready';
+    const empty = S.action.trim() === '';
+    const meta = m === 4 ? (S.ag === 'yes' ? 'Commitment, waiting on the person you pick' : S.ag === 'no' ? 'Your action to ask, Calls' : c.meta) : c.meta;
+    return { theme: this.props.theme ?? 'light', 
+      modes: M.map((x, i) => ({ label: x.label, cls: i === m ? 'on' : '', checked: i === m ? 'true' : 'false', pick: () => this.setState({ m: i }) })),
+      modeHelp: c.help, showDate: !!c.date, dateLabel: c.date || '', recMeta: meta, recTitle: empty ? 'Untitled action' : S.action, commit: c.commit, back: c.back,
+      showLate: S.late, closeLate: () => this.setState({ late: false }),
+      action: S.action, actKey: 'act-' + st, setAction: (e) => this.setState({ action: e.target.value }), actEmpty: empty, actBad: empty ? 'true' : 'false', canSave: !empty, cannotSave: empty,
+      projNone: S.proj === 'none', projNew: S.proj === 'new', showNewProj: S.proj === 'new', setProj: (e) => this.setState({ proj: e.target.value === 'new' ? 'new' : 'none' }),
+      showBlocked: m === 3, bkNote: S.bk === 'note', bkCommit: S.bk === 'commit',
+      bkNoteChecked: S.bk === 'note' ? 'true' : 'false', bkCommitChecked: S.bk === 'commit' ? 'true' : 'false', bkNoteCls: S.bk === 'note' ? 'opt on' : 'opt', bkCommitCls: S.bk === 'commit' ? 'opt on' : 'opt',
+      pickNote: () => this.setState({ bk: 'note' }), pickCommit: () => this.setState({ bk: 'commit' }),
+      showSomeone: m === 4, agYesChecked: S.ag === 'yes' ? 'true' : 'false', agNoChecked: S.ag === 'no' ? 'true' : 'false', agYesCls: S.ag === 'yes' ? 'on' : '', agNoCls: S.ag === 'no' ? 'on' : '',
+      pickYes: () => this.setState({ ag: 'yes' }), pickNo: () => this.setState({ ag: 'no' })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Changing an earlier answer</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.sdl{gap:6px}.sdl svg{flex:none}
+@container app (max-width: 760px){.sdl-t{display:none}.sdl{width:44px;min-height:44px;padding:0}}</style></helmet>
+<div data-theme="{{theme}}" style="min-height: 900px; display: flex; flex-direction: column;">
+  <header class="topbar flowbar">
+    <div class="row" style="gap: 12px;"><a href="Inbox.dc.html">Inbox</a><span class="sub" aria-hidden="true">›</span><strong>Clarify</strong><span class="sub">1 of 7</span></div>
+    <div class="row"><span class="sub" role="status">Draft saved 10:51 am</span><a class="btn gh sm sdl" href="Inbox.dc.html" aria-label="Save draft and leave" title="Save draft and leave"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><path d="m10 17 5-5-5-5"></path><path d="M15 12H3"></path></svg><span class="sdl-t">Save draft and leave</span></a></div>
+  </header>
+  <div style="display: flex; flex-wrap: wrap; flex: 1;">
+    <aside class="cl-list mlist" aria-label="Captures to clarify">
+      <div class="mhead"><span>Unprocessed</span><span>7</span></div>
+      <a class="mrow on" href="Clarify.dc.html" aria-current="true"><span class="mtop"><span class="mtitle">Look into a better home office setup</span><span class="mwhen">Nov 7</span></span><span class="msub">Draft, Details</span></a>
+      <a class="mrow" href="Clarify.dc.html"><span class="mtop"><span class="mtitle">Get Alex’s revised estimate for the office</span><span class="mwhen">Nov 8</span></span><span class="msub">Involves someone</span></a>
+      <a class="mrow" href="Clarify.dc.html"><span class="mtop"><span class="mtitle">Maybe turn the garage into a workshop</span><span class="mwhen">Nov 5</span></span><span class="msub">Someday?</span></a>
+      <a class="mrow" href="Clarify.dc.html"><span class="mtop"><span class="mtitle">Desk dimensions and installation guide</span><span class="mwhen">Nov 6</span></span><span class="msub">Has a link</span></a>
+      <a class="mrow" href="Clarify.dc.html"><span class="mtop"><span class="mtitle">Submit the renovation application</span><span class="mwhen">Nov 4</span></span><span class="msub">Skipped Nov 8</span></a>
+      <a class="mrow" href="Clarify.dc.html"><span class="mtop"><span class="mtitle">Call dentist about the cracked filling</span><span class="mwhen">Nov 3</span></span><span class="msub">Typed on phone</span></a>
+      <a class="mmore" href="Inbox.dc.html">1 more in the Inbox</a>
+    </aside>
+    <main style="flex: 999 1 520px; min-width: 0; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <div class="well col" style="gap: 2px;"><span class="lbl">Original capture</span><span>Look into a better home office setup</span></div>
+      <nav class="stepper" aria-label="Progress"><span class="done">Meaning</span><span aria-hidden="true">→</span><span class="now">Decision</span><span aria-hidden="true">→</span><span>Details</span><span aria-hidden="true">→</span><span>Confirm</span></nav>
+      <h1>Does this need action now?</h1>
+      <p class="mut">You changed this answer.</p>
+      <div class="col" role="radiogroup" aria-label="Does this need action now?">
+        <button type="button" role="radio" aria-checked="{{actChecked}}" class="{{actCls}}" onClick="{{pickAct}}"><span class="col" style="gap: 2px;"><strong>Yes, I’m committing to it</strong><span class="mut">Active project with a next action.</span></span></button>
+        <button type="button" role="radio" aria-checked="{{somChecked}}" class="{{somCls}}" onClick="{{pickSom}}"><span class="col" style="gap: 2px;"><strong>Not now, maybe later</strong><span class="mut">Someday/Maybe, no next action.</span></span></button>
+        <button type="button" role="radio" aria-checked="{{refChecked}}" class="{{refCls}}" onClick="{{pickRef}}"><span class="col" style="gap: 2px;"><strong>It’s only reference</strong><span class="mut">Keep it; nothing to do.</span></span></button>
+      </div>
+      <sc-if value="{{showWarn}}" hint-placeholder-val="{{true}}">
+        <div class="co warn">
+          <div class="col" style="gap: 6px; flex: 1 1 300px;">
+            <strong>1 earlier answer no longer fits</strong>
+            <span>“Measure the available desk space” was your next action. Someday projects don’t need one.</span>
+            <div class="row"><button class="btn sm" type="button" onClick="{{keepNote}}">Keep it as a note on the project</button><button class="btn sm gh" type="button" onClick="{{dropIt}}">Drop it</button></div>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{showResolved}}" hint-placeholder-val="{{false}}">
+        <div class="co ok" role="status"><div class="col" style="gap: 2px; flex: 1 1 300px;"><strong>{{resolvedTitle}}</strong><span>{{resolvedText}}</span></div><button class="btn sm gh" type="button" onClick="{{reopenChoice}}">Change</button></div>
+      </sc-if>
+      <div class="hd" style="align-items: center; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--cinder-border-muted);">
+        <div class="row" style="gap: 4px;"><a class="btn gh" href="Clarify.dc.html">Back</a><a class="btn gh" href="Inbox.dc.html">Skip for now</a></div>
+        <a class="btn pri" href="ClarifySaved.dc.html">Save</a>
+      </div>
+    </main>
+    <aside style="flex: 1 1 340px; min-width: 0; box-sizing: border-box; padding: 24px 20px; border-left: 1px solid var(--cinder-border); background: var(--cinder-surface); display: flex; flex-direction: column; gap: 14px;" aria-label="Summary">
+      <div class="hd" style="align-items: center;"><h2>Will be saved</h2><span class="sub">Not saved yet</span></div>
+      <h3 class="lbl">Records</h3>
+      <sc-if value="{{someday}}" hint-placeholder-val="{{true}}">
+        <div class="rec dash"><span class="bd">Someday project</span><strong>Home office is ready for daily use</strong><span class="sub">Someday/Maybe, reconsider: at weekly review</span></div>
+        <sc-if value="{{showWarn}}" hint-placeholder-val="{{true}}"><div class="rec flag"><div class="row" style="justify-content: space-between;"><span class="bd">Action</span><span class="bd warn">Needs a decision</span></div><s class="mut">Measure the available desk space</s><span class="sub">Won’t be created unless you keep it</span></div></sc-if>
+        <sc-if value="{{isNote}}" hint-placeholder-val="{{false}}"><div class="rec dash"><span class="bd">Note</span><strong>Measure the available desk space</strong><span class="sub">Kept as a note on the project</span></div></sc-if>
+        <sc-if value="{{isDrop}}" hint-placeholder-val="{{false}}"><div class="rec flag"><div class="row" style="justify-content: space-between;"><span class="bd">Action</span><span class="bd">Dropped</span></div><s class="mut">Measure the available desk space</s><span class="sub">Won’t be created</span></div></sc-if>
+        <h3 class="lbl">You commit to</h3><p class="mut">Nothing yet.</p>
+        <h3 class="lbl">Comes back</h3><p class="mut">Each weekly review.</p>
+      </sc-if>
+      <sc-if value="{{isRef}}" hint-placeholder-val="{{false}}">
+        <div class="rec dash"><span class="bd">Reference</span><strong>Look into a better home office setup</strong><span class="sub">Library, optionally linked to a project, person or area</span></div>
+        <h3 class="lbl">You commit to</h3><p class="mut">Nothing.</p>
+        <h3 class="lbl">Comes back</h3><p class="mut">Nothing. Find it in the Library or with Search.</p>
+        <h3 class="lbl">The capture</h3><p class="mut">Marked clarified, linked to 1 record.</p>
+      </sc-if>
+      <sc-if value="{{active}}" hint-placeholder-val="{{false}}">
+        <div class="rec dash"><span class="bd">Project</span><strong>Home office is ready for daily use</strong><span class="sub">Active</span></div>
+        <div class="rec dash"><span class="bd">Action</span><strong>Measure the available desk space</strong><span class="sub">Next, Home</span></div>
+        <h3 class="lbl">You commit to</h3><p class="mut">The outcome and one next action.</p>
+        <h3 class="lbl">Comes back</h3><p class="mut">Actions under Home, and every weekly review.</p>
+      </sc-if>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["ready","note","drop","reference"],"default":"ready"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const st = props.state ?? 'ready';
+    this.state = { br: st === 'reference' ? 'ref' : 'someday', res: st === 'note' ? 'note' : st === 'drop' ? 'drop' : null };
+  }
+  renderVals() {
+    const b = this.state.br, r = this.state.res;
+    const someday = b === 'someday';
+    return { theme: this.props.theme ?? 'light',
+      someday, active: b === 'active', isRef: b === 'ref',
+      showWarn: someday && !r, showResolved: someday && !!r, isNote: someday && r === 'note', isDrop: someday && r === 'drop',
+      resolvedTitle: r === 'note' ? 'Kept as a note on the project' : 'Dropped',
+      resolvedText: r === 'note' ? '“Measure the available desk space” is attached to “Home office is ready for daily use” as a note. It is not an action.' : '“Measure the available desk space” won’t be created. Nothing else changes.',
+      actCls: b === 'active' ? 'opt on' : 'opt', somCls: someday ? 'opt on' : 'opt', refCls: b === 'ref' ? 'opt on' : 'opt',
+      actChecked: b === 'active' ? 'true' : 'false', somChecked: someday ? 'true' : 'false', refChecked: b === 'ref' ? 'true' : 'false',
+      pickAct: () => this.setState({ br: 'active', res: null }), pickSom: () => this.setState({ br: 'someday' }), pickRef: () => this.setState({ br: 'ref', res: null }),
+      keepNote: () => this.setState({ res: 'note' }), dropIt: () => this.setState({ res: 'drop' }), reopenChoice: () => this.setState({ res: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Background work</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.ar{position:relative;overflow:hidden;background:var(--cinder-surface-canvas);color:var(--cinder-text-default);font-family:var(--cinder-font-sans)}
+.ar-title{position:absolute;font-size:28px;line-height:36px;font-weight:600;letter-spacing:-0.02em}
+.ar-sub{position:absolute;font-size:16px;line-height:24px;color:var(--cinder-text-muted)}
+.ar-col{position:absolute;font-size:13px;line-height:16px;font-weight:600;color:var(--cinder-text-muted)}
+.ar-lab{position:absolute;font-size:13px;line-height:16px;color:var(--cinder-text-muted);text-align:center}
+.ar-band{position:absolute;box-sizing:border-box;border-radius:var(--cinder-radius-lg);background:var(--cinder-surface-inset)}
+.ar-band.line{background:none;border:1px solid var(--cinder-border-strong)}
+.dg{display:flex;align-items:center;gap:8px;padding:12px 16px;border:1px solid var(--cinder-border-control);border-radius:var(--cinder-radius-md);background:var(--cinder-surface-raised);font-size:15px;line-height:22px;color:var(--cinder-text-default);text-align:left;overflow:hidden}
+.dg.top{align-items:flex-start}
+.dg > span{font-size:13px;line-height:18px}
+.dg > span > b{font-size:15px;line-height:22px}
+.dg.mid{justify-content:center;text-align:center}
+.dg .d{font-size:13px;line-height:18px;color:var(--cinder-text-muted)}
+.dg .t{font-family:var(--cinder-font-mono);font-size:12px;line-height:18px;color:var(--cinder-text-subtle)}
+.dg.own{background:var(--cinder-accent-background);border-color:var(--cinder-accent-border)}
+.dg.own .t{color:var(--cinder-accent-text)}
+.dg.cf{background:var(--cinder-surface-inset)}
+.dg.ext{border-style:dashed}
+.dg.note{background:var(--cinder-surface-raised);border-color:var(--cinder-border-strong)}
+.dg.step{border-radius:var(--cinder-radius-full);justify-content:center;text-align:center;padding:4px;font-size:13px;font-weight:600;background:var(--cinder-surface-inverse);color:var(--cinder-text-inverse);border:0}
+.ar-legend{position:absolute;display:flex;flex-wrap:wrap;gap:8px 24px;font-size:13px;line-height:16px;color:var(--cinder-text-muted)}
+.ar-legend span{display:inline-flex;align-items:center;gap:8px}
+.ar-legend i{display:inline-block;width:24px;height:16px;box-sizing:border-box;border:1px solid var(--cinder-border-control);border-radius:4px;background:var(--cinder-surface-raised)}
+.ar-legend i.own{background:var(--cinder-accent-background);border-color:var(--cinder-accent-border)}
+.ar-legend i.cf{background:var(--cinder-surface-inset)}
+.ar-legend i.ext{border-style:dashed}
+.ar-text{position:absolute;font-size:14px;line-height:21px;color:var(--cinder-text-default)}
+.ar-text b{font-weight:600}
+.ar-text .m{color:var(--cinder-text-muted)}
+code,.mono{font-family:var(--cinder-font-mono);font-size:0.92em}
+</style></helmet>
+<div data-theme="light" class="ar" style="width: 1720px; height: 1288px;">
+<div class="ar-band " style="left: 64px; top: 240px; width: 1592px; height: 200px;"></div>
+<div class="ar-band " style="left: 64px; top: 472px; width: 1592px; height: 200px;"></div>
+<div class="ar-band " style="left: 64px; top: 704px; width: 1592px; height: 200px;"></div>
+<div class="ar-band " style="left: 64px; top: 936px; width: 1592px; height: 200px;"></div>
+<svg role="img" aria-label="From The alarm fires to Due work" width="55" height="8" viewBox="0 0 55 8" preserveAspectRatio="none" style="position: absolute; left: 304px; top: 348px; width: 55px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-1" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 51 4" marker-end="url(#dc-arrow-head-filled-1)"></path></svg>
+<svg role="img" aria-label="From Due work to Quiet hours" width="55" height="8" viewBox="0 0 55 8" preserveAspectRatio="none" style="position: absolute; left: 568px; top: 348px; width: 55px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-2" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 51 4" marker-end="url(#dc-arrow-head-filled-2)"></path></svg>
+<svg role="img" aria-label="From Quiet hours to Web Push" width="55" height="8" viewBox="0 0 55 8" preserveAspectRatio="none" style="position: absolute; left: 832px; top: 348px; width: 55px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-3" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 51 4" marker-end="url(#dc-arrow-head-filled-3)"></path></svg>
+<svg role="img" aria-label="From Web Push to Next alarm" width="55" height="8" viewBox="0 0 55 8" preserveAspectRatio="none" style="position: absolute; left: 1096px; top: 348px; width: 55px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-4" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 51 4" marker-end="url(#dc-arrow-head-filled-4)"></path></svg>
+<svg role="img" aria-label="From Presigned upload to R2 event" width="55" height="8" viewBox="0 0 55 8" preserveAspectRatio="none" style="position: absolute; left: 304px; top: 580px; width: 55px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-5" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 51 4" marker-end="url(#dc-arrow-head-filled-5)"></path></svg>
+<svg role="img" aria-label="From R2 event to Queue" width="55" height="8" viewBox="0 0 55 8" preserveAspectRatio="none" style="position: absolute; left: 568px; top: 580px; width: 55px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-6" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 51 4" marker-end="url(#dc-arrow-head-filled-6)"></path></svg>
+<svg role="img" aria-label="From Queue to Size check" width="55" height="8" viewBox="0 0 55 8" preserveAspectRatio="none" style="position: absolute; left: 832px; top: 580px; width: 55px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-7" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 51 4" marker-end="url(#dc-arrow-head-filled-7)"></path></svg>
+<svg role="img" aria-label="From Size check to Attachment ready" width="55" height="8" viewBox="0 0 55 8" preserveAspectRatio="none" style="position: absolute; left: 1096px; top: 580px; width: 55px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-8" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 51 4" marker-end="url(#dc-arrow-head-filled-8)"></path></svg>
+<svg role="img" aria-label="From Export to Weft job" width="55" height="8" viewBox="0 0 55 8" preserveAspectRatio="none" style="position: absolute; left: 304px; top: 812px; width: 55px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-9" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 51 4" marker-end="url(#dc-arrow-head-filled-9)"></path></svg>
+<svg role="img" aria-label="From Weft job to Archive in R2" width="55" height="8" viewBox="0 0 55 8" preserveAspectRatio="none" style="position: absolute; left: 568px; top: 812px; width: 55px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-10" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 51 4" marker-end="url(#dc-arrow-head-filled-10)"></path></svg>
+<svg role="img" aria-label="From Archive in R2 to Link in the Inbox" width="55" height="8" viewBox="0 0 55 8" preserveAspectRatio="none" style="position: absolute; left: 832px; top: 812px; width: 55px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-11" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 51 4" marker-end="url(#dc-arrow-head-filled-11)"></path></svg>
+<svg role="img" aria-label="From Daily Cron Trigger to Sweep" width="55" height="8" viewBox="0 0 55 8" preserveAspectRatio="none" style="position: absolute; left: 304px; top: 1044px; width: 55px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-12" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 51 4" marker-end="url(#dc-arrow-head-filled-12)"></path></svg>
+<svg role="img" aria-label="From Sweep to Directory and grants" width="55" height="8" viewBox="0 0 55 8" preserveAspectRatio="none" style="position: absolute; left: 568px; top: 1044px; width: 55px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-13" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 51 4" marker-end="url(#dc-arrow-head-filled-13)"></path></svg>
+<div class="dg cf " data-id="m1" style="position: absolute; left: 96px; top: 288px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>The alarm fires</b><br><span class="d">One per person, set for the earliest row in alarm_work.</span><br><span class="t">Durable Object</span></span></div>
+<div class="dg own " data-id="m2" style="position: absolute; left: 360px; top: 288px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Due work</b><br><span class="d">Reminders, tickler items, follow-ups, deadline mornings, review day.</span></span></div>
+<div class="dg own " data-id="m3" style="position: absolute; left: 624px; top: 288px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Quiet hours</b><br><span class="d">Held until morning in the person’s time zone, then sent together.</span></span></div>
+<div class="dg ext " data-id="m4" style="position: absolute; left: 888px; top: 288px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Web Push</b><br><span class="d">To the devices that allowed it. Home shows it either way.</span></span></div>
+<div class="dg own " data-id="m5" style="position: absolute; left: 1152px; top: 288px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Next alarm</b><br><span class="d">Set from what is left in the list.</span></span></div>
+<div class="dg pkg " data-id="u1" style="position: absolute; left: 96px; top: 520px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Presigned upload</b><br><span class="d">The browser puts the file straight into R2.</span><br><span class="t">hoard</span></span></div>
+<div class="dg cf " data-id="u2" style="position: absolute; left: 360px; top: 520px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>R2 event</b><br><span class="d">An object-created notification.</span><br><span class="t">R2</span></span></div>
+<div class="dg cf " data-id="u3" style="position: absolute; left: 624px; top: 520px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Queue</b><br><span class="d">Retries until the check succeeds.</span><br><span class="t">Queues</span></span></div>
+<div class="dg own " data-id="u4" style="position: absolute; left: 888px; top: 520px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Size check</b><br><span class="d">Records the real size. Deletes a file over 4 MB or over quota.</span></span></div>
+<div class="dg own " data-id="u5" style="position: absolute; left: 1152px; top: 520px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Attachment ready</b><br><span class="d">Shows on its record, live.</span></span></div>
+<div class="dg own " data-id="e1" style="position: absolute; left: 96px; top: 752px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Export</b><br><span class="d">Settings, Data.</span></span></div>
+<div class="dg pkg " data-id="e2" style="position: absolute; left: 360px; top: 752px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Weft job</b><br><span class="d">In the person object, one step per batch of records.</span><br><span class="t">weft</span></span></div>
+<div class="dg cf " data-id="e3" style="position: absolute; left: 624px; top: 752px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Archive in R2</b><br><span class="d">JSON, Markdown and attachments in one file.</span><br><span class="t">R2, hoard</span></span></div>
+<div class="dg own " data-id="e4" style="position: absolute; left: 888px; top: 752px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Link in the Inbox</b><br><span class="d">A download link that expires.</span></span></div>
+<div class="dg cf " data-id="t1" style="position: absolute; left: 96px; top: 984px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Daily Cron Trigger</b><br><span class="d">Once a day, for everyone.</span><br><span class="t">Cron Triggers</span></span></div>
+<div class="dg own " data-id="t2" style="position: absolute; left: 360px; top: 984px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Sweep</b><br><span class="d">Deletes only what is marked expired or used.</span></span></div>
+<div class="dg cf " data-id="t3" style="position: absolute; left: 624px; top: 984px; width: 208px; height: 128px; box-sizing: border-box;"><span><b>Directory and grants</b><br><span class="d">Used invite codes, expired OAuth codes and device codes.</span><br><span class="t">D1</span></span></div>
+<div class="ar-title" style="left: 64px; top: 64px; width: 1400px;">Background work</div>
+<div class="ar-sub" style="left: 64px; top: 108px; width: 1560px;">Nothing waits on a cron loop that scans everyone. Each person’s object sets its own alarm; Cloudflare events and one daily sweep do the rest.</div>
+<div class="ar-legend" style="left: 64px; top: 172px; width: 900px;"><span><i class="own"></i>Barnegat code</span><span><i class="pkg"></i>A @lostgradient package</span><span><i class="cf"></i>A Cloudflare product</span><span><i class="ext"></i>Outside Cloudflare</span></div>
+<div class="ar-col" style="left: 88px; top: 256px; width: 600px;">Reminders and the tickler</div>
+<div class="ar-col" style="left: 88px; top: 488px; width: 600px;">Uploads</div>
+<div class="ar-col" style="left: 88px; top: 720px; width: 600px;">Export everything</div>
+<div class="ar-col" style="left: 88px; top: 952px; width: 600px;">Retention</div>
+<div class="ar-text" style="left: 64px; top: 1200px; width: 1592px;"><b>In previews</b><span class="m"> Queue consumers and Cron Triggers run only in production, so previews skip the size check and the sweep. Local runs in Miniflare cover both.</span></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1720,"height":1288}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Person</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.pmain{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:start}
+.plist{display:flex;flex-direction:column;gap:0;position:sticky;top:0}
+.plist a.pplist{border:0;border-top:1px solid var(--cinder-border-muted);border-radius:0;background:transparent;box-shadow:none;padding:10px 12px;margin:0 -12px;width:calc(100% + 24px);align-items:flex-start}
+.plist a.pplist:hover{background:var(--cinder-surface-hover)}
+.plist a.pplist.on{background:var(--cinder-selected-background)}
+.plist a.pplist:last-of-type{border-bottom:1px solid var(--cinder-border-muted)}
+.pbody{display:flex;flex-direction:column;gap:16px;min-width:0}
+.prow{display:grid;grid-template-columns:10px minmax(0,1fr) 16px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--cinder-border-muted);color:var(--cinder-text-default);text-decoration:none}
+.prow:hover .pt{text-decoration:underline}
+.prow .pt{font-weight:500}
+.prow svg{color:var(--cinder-text-subtle)}
+.prow .dot{width:10px;height:10px;border-radius:50%}
+@container app (max-width: 900px){.pmain{grid-template-columns:minmax(0,1fr)}.plist{position:static}}
+
+.ferr{margin:0;color:var(--cinder-status-danger-text,var(--cinder-status-danger-solid));font-size:0.8333rem;font-weight:500}
+.gnote{display:flex;flex-direction:column;gap:4px;padding:12px 16px;border:1px solid var(--cinder-border);border-radius:var(--cinder-radius-lg,12px);background:var(--cinder-surface-muted,transparent)}
+.gnote.ok{border-color:var(--cinder-status-success-border,var(--cinder-border));background:var(--cinder-status-success-background,transparent)}
+.gnote.info{border-color:var(--cinder-status-info-border,var(--cinder-border));background:var(--cinder-status-info-background,transparent)}
+.gnote.warn{border-color:var(--cinder-status-warning-border,var(--cinder-border));background:var(--cinder-status-warning-background,transparent)}
+.gnote.dan{border-color:var(--cinder-status-danger-border,var(--cinder-border));background:var(--cinder-status-danger-background,transparent)}
+.gnote.line{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.emptypanel{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:40px 20px}
+.emptypanel h2,.emptypanel p{margin:0}
+.eicon{display:inline-flex;color:var(--cinder-text-muted)}
+.skel{display:block;height:14px;border-radius:6px;background:var(--cinder-surface-hover,rgba(128,128,128,.18))}
+.skelrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--cinder-border-muted)}
+.helper{margin:0;font-size:0.8333rem;color:var(--cinder-text-muted);font-weight:400}
+</style></helmet>
+<div data-theme="{{theme}}" class="shell">
+  
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7.5 12 5l3 2.5"></path><path d="M9.5 7.5h5v3h-5z"></path><path d="M10 10.5 9 20h6l-1-9.5"></path><path d="M7 20h10"></path><path d="M3.5 7 7 8"></path><path d="M20.5 7 17 8"></path></svg><span>Barnegat</span></a>
+    <a class="nl" href="Main.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"></path></svg><span class="nlt">Home</span></span></a>
+    <a class="nl" href="Inbox.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg><span class="nlt">Inbox</span></span></a>
+    <a class="nl" href="Actions.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg><span class="nlt">Actions</span></span></a>
+    <a class="nl" href="Projects.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg><span class="nlt">Projects</span></span></a>
+    <a class="nl on" href="People.dc.html" aria-current="page"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span class="nlt">People</span></span></a>
+    <a class="nl" href="Calendar.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path></svg><span class="nlt">Calendar</span></span></a>
+    <a class="nl" href="Library.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg><span class="nlt">Library</span></span></a>
+    <a class="nl" href="Review.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg><span class="nlt">Review</span></span></a>
+    <div style="flex: 1; min-height: 16px;"></div>
+    <a class="nl" href="Settings.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9"></path><path d="M14 17H5"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle></svg><span class="nlt">Settings</span></span></a>
+    <a class="nl nl-more" href="PhoneMore.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg><span class="nlt">More</span></span></a>
+  </nav>
+  <header class="topbar">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="People.dc.html">People</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">{{name}}</span></nav>
+    <a class="cmdk" href="Search.dc.html" role="button" aria-haspopup="dialog" aria-keyshortcuts="Meta+K C /"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg><span class="cmdk-text">Search or capture</span><span class="kbds" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span></a>
+    <a class="topcap" href="Capture.dc.html" aria-label="Capture"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></a>
+    <button class="acct" type="button" aria-haspopup="dialog" aria-label="Account menu for Jordan"><span class="acct-av" aria-hidden="true">J</span><span class="acct-name">Jordan</span><svg class="acct-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+  </header>
+
+  <main class="main pmain">
+  <div class="plist">
+    <label for="ppl" style="position: absolute; left: -9999px;">Find a person</label>
+    <input id="ppl" placeholder="Find a person" defaultValue="{{query}}" style="margin-bottom: 8px;">
+    <sc-if value="{{emptySearch}}" hint-placeholder-val="{{false}}"><p class="mut" style="margin: 4px 0;">No one matches “Zed”.</p></sc-if>
+    <sc-if value="{{showList}}" hint-placeholder-val="{{true}}">
+    <a class="opt pplist on" href="People.dc.html" aria-current="page" style="flex-direction: column; gap: 0;"><strong>Alex Chen</strong><span class="sub">3 agenda, 1 owes you, you owe 1</span></a>
+    <a class="opt pplist" href="People.dc.html" style="flex-direction: column; gap: 0;"><strong>Alex Rivera</strong><span class="sub">1 owes you (late)</span></a>
+    <a class="opt pplist" href="People.dc.html" style="flex-direction: column; gap: 0;"><strong>Dana Moss</strong><span class="sub">1 owes you</span></a>
+    <a class="opt pplist" href="People.dc.html" style="flex-direction: column; gap: 0;"><strong>Priya Shah</strong><span class="sub">you owe 1, 1 agenda</span></a></sc-if>
+  </div>
+    <div class="pbody">
+    <div class="hd">
+      <div class="col" style="gap: 2px;"><h1>{{name}}</h1><span class="sub">{{metaLine}}</span></div>
+      <button class="btn" type="button">Edit</button>
+    </div>
+    <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}"><div role="status" aria-label="Loading this person"><span class="vh">Loading this person</span><div aria-hidden="true"><div class="skelrow"><span class="skel" style="width:20px;height:20px;border-radius:4px;flex:none;"></span><div class="col" style="gap:6px;flex:1;min-width:0;"><span class="skel" style="width:62%;"></span><span class="skel" style="width:34%;height:10px;"></span></div></div><div class="skelrow"><span class="skel" style="width:20px;height:20px;border-radius:4px;flex:none;"></span><div class="col" style="gap:6px;flex:1;min-width:0;"><span class="skel" style="width:62%;"></span><span class="skel" style="width:34%;height:10px;"></span></div></div><div class="skelrow"><span class="skel" style="width:20px;height:20px;border-radius:4px;flex:none;"></span><div class="col" style="gap:6px;flex:1;min-width:0;"><span class="skel" style="width:62%;"></span><span class="skel" style="width:34%;height:10px;"></span></div></div><div class="skelrow"><span class="skel" style="width:20px;height:20px;border-radius:4px;flex:none;"></span><div class="col" style="gap:6px;flex:1;min-width:0;"><span class="skel" style="width:62%;"></span><span class="skel" style="width:34%;height:10px;"></span></div></div><div class="skelrow"><span class="skel" style="width:20px;height:20px;border-radius:4px;flex:none;"></span><div class="col" style="gap:6px;flex:1;min-width:0;"><span class="skel" style="width:62%;"></span><span class="skel" style="width:34%;height:10px;"></span></div></div></div></div></sc-if>
+    <sc-if value="{{isError}}" hint-placeholder-val="{{false}}"><div class="gnote dan" role="alert"><strong>This person didn’t load</strong><span>Check your connection, then try again.</span><div class="row"><button class="btn sm" type="button">Try again</button></div></div></sc-if>
+    <sc-if value="{{emptyPerson}}" hint-placeholder-val="{{false}}"><div class="split"><div class="a"><section class="card" aria-labelledby="eag"><h2 id="eag" style="margin-bottom: 4px;">Agenda</h2><p class="mut" style="margin: 0;">Nothing to raise with Sam yet.</p></section><section class="card" aria-labelledby="eow"><h2 id="eow" style="margin-bottom: 4px;">Promises</h2><p class="mut" style="margin: 0;">No open promises either way.</p></section></div><div class="b"><section class="card" aria-labelledby="eac"><h2 id="eac" style="margin-bottom: 4px;">Actions involving Sam</h2><p class="mut" style="margin: 0;">No actions involve Sam.</p></section><section class="card" aria-labelledby="epj"><h2 id="epj" style="margin-bottom: 4px;">Projects with Sam</h2><p class="mut" style="margin: 0;">No projects with Sam.</p></section><section class="card" aria-labelledby="ent"><h2 id="ent" style="margin-bottom: 4px;">Notes</h2><p class="mut" style="margin: 0;">No notes yet.</p></section></div></div></sc-if>
+    <sc-if value="{{showFull}}" hint-placeholder-val="{{true}}"><div class="split">
+      <div class="a">
+        <section class="card" aria-labelledby="ag-h">
+          <div class="hd" style="align-items: center; margin-bottom: 4px;"><h2 id="ag-h">Agenda</h2><span class="sub">for your next conversation</span></div>
+          <sc-for list="{{topics}}" as="t" hint-placeholder-count="3">
+            <div class="li">
+              <span class="kbd" aria-hidden="true">{{t.n}}</span>
+              <span style="flex: 1 1 200px;">{{t.text}}</span>
+              <span class="sub">{{t.meta}}</span>
+              <button class="btn sm" type="button" onClick="{{t.done}}" aria-label="Mark “{{t.text}}” discussed">Mark discussed</button>
+            </div>
+          </sc-for>
+          <sc-if value="{{noTopics}}" hint-placeholder-val="{{false}}"><p class="mut" style="margin: 4px 0;">Nothing to raise with Alex yet.</p></sc-if>
+          <form class="row" style="padding-top: 10px;"><label for="tp" style="position: absolute; left: -9999px;">New topic</label><input id="tp" placeholder="Add a topic to raise with Alex" style="flex: 1 1 240px;"><button class="btn" type="button">Add</button></form>
+          <sc-if value="{{hasDone}}" hint-placeholder-val="{{false}}"><p class="sub" style="padding-top: 8px;">Discussed: {{doneText}}. Anything that came out of it goes to the Inbox with one click.</p></sc-if>
+        </section>
+        <section class="card" aria-labelledby="ow-h">
+          <h2 id="ow-h" style="margin-bottom: 4px;">Promises</h2>
+          <div class="li"><span class="bd info">Alex owes you</span><a href="CommitmentDetail.dc.html" style="flex: 1 1 200px;">Venue options for the offsite</a><span class="sub">expected Nov 13</span></div>
+          <div class="li"><span class="bd warn">You owe Alex</span><a href="CommitmentDetail.dc.html" style="flex: 1 1 200px;">Feedback on the offsite budget</a><span class="sub">by Nov 11, no action yet</span><button class="btn sm" type="button">Make an action</button></div>
+        </section>
+        <sc-if value="{{showHistory}}" hint-placeholder-val="{{false}}"><section class="card" aria-labelledby="hi-h"><h2 id="hi-h" style="margin-bottom: 4px;">Discussed</h2><div class="li"><span style="flex: 1 1 200px;">Q4 headcount</span><span class="sub">discussed Oct 29</span></div><div class="li"><span style="flex: 1 1 200px;">Who covers the December on-call</span><span class="sub">discussed Oct 15</span></div><div class="li"><span style="flex: 1 1 200px;">Offsite dates</span><span class="sub">discussed Oct 1</span></div></section></sc-if>
+      </div>
+      <div class="b">
+        <section class="card" aria-labelledby="ac-h"><h2 id="ac-h" style="margin-bottom: 4px;">Actions involving Alex</h2><label class="li" style="cursor: pointer;"><input type="checkbox" aria-labelledby="ax1"><a id="ax1" href="ActionDetail.dc.html" style="flex: 1;">Ask Alex Chen to share the headcount list</a><span class="sub">Calls</span></label></section>
+        <section class="card" aria-labelledby="pj-h"><h2 id="pj-h" style="margin-bottom: 4px;">Projects with Alex</h2><a class="prow" href="ProjectDetail.dc.html"><span class="dot" style="background: var(--cinder-status-info-solid);" aria-hidden="true"></span><span class="col" style="gap: 1px; min-width: 0;"><span class="pt">Q1 planning offsite booked</span><span class="sub">Waiting on Alex: venue options, expected Nov 13</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></a><a class="prow" href="Projects.dc.html"><span class="dot" style="background: var(--cinder-status-warning-solid);" aria-hidden="true"></span><span class="col" style="gap: 1px; min-width: 0;"><span class="pt">Hiring plan for 2027 approved</span><span class="sub">Alex is the second reviewer. Untouched since your Oct 30 review</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></a></section>
+        <section class="card col" style="gap: 6px;" aria-labelledby="nt-h"><h2 id="nt-h">Notes</h2><p class="mut">Prefers async updates; out Dec 20 to Jan 3.</p></section>
+      </div>
+    </div></sc-if>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { done: [] }; }
+  renderVals() {
+    const T = [
+      { id: 'a', text: 'Raise budget concerns about the offsite', meta: 'added Nov 6' },
+      { id: 'b', text: 'Whether the hiring plan needs a second reviewer', meta: 'from capture, Nov 3' },
+      { id: 'c', text: 'Congratulate on the launch', meta: 'added Nov 8' }
+    ];
+    const d = this.state.done;
+    const m = this.props.state ?? 'ready';
+    const open = (m === 'empty_agenda' ? [] : T).filter((t) => d.indexOf(t.id) < 0);
+    return { theme: this.props.theme ?? 'light', name: m === 'empty_person' ? 'Sam Okafor' : 'Alex Chen', metaLine: m === 'empty_person' ? 'Neighbor, Home area' : 'Coworker, Work area, next 1:1 Thu 10:00 am (on Calendar)',
+      query: m === 'empty_search' ? 'Zed' : '', emptySearch: m === 'empty_search', showList: m !== 'empty_search',
+      isLoading: m === 'loading', isError: m === 'error', emptyPerson: m === 'empty_person', showFull: m !== 'loading' && m !== 'error' && m !== 'empty_person',
+      noTopics: open.length === 0 && m === 'empty_agenda', showHistory: m === 'history',
+      topics: open.map((t, i) => ({ n: i + 1, text: t.text, meta: t.meta, done: () => this.setState({ done: d.concat(t.id) }) })),
+      hasDone: d.length > 0, doneText: T.filter((t) => d.indexOf(t.id) >= 0).map((t) => t.text).join('; ')
+    };
+  }
+}
+</script>
+</body>
+</html>

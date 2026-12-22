@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Barnegat on Cloudflare</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.ar{position:relative;overflow:hidden;background:var(--cinder-surface-canvas);color:var(--cinder-text-default);font-family:var(--cinder-font-sans)}
+.ar-title{position:absolute;font-size:28px;line-height:36px;font-weight:600;letter-spacing:-0.02em}
+.ar-sub{position:absolute;font-size:16px;line-height:24px;color:var(--cinder-text-muted)}
+.ar-col{position:absolute;font-size:13px;line-height:16px;font-weight:600;color:var(--cinder-text-muted)}
+.ar-lab{position:absolute;font-size:13px;line-height:16px;color:var(--cinder-text-muted);text-align:center}
+.ar-band{position:absolute;box-sizing:border-box;border-radius:var(--cinder-radius-lg);background:var(--cinder-surface-inset)}
+.ar-band.line{background:none;border:1px solid var(--cinder-border-strong)}
+.dg{display:flex;align-items:center;gap:8px;padding:12px 16px;border:1px solid var(--cinder-border-control);border-radius:var(--cinder-radius-md);background:var(--cinder-surface-raised);font-size:15px;line-height:22px;color:var(--cinder-text-default);text-align:left;overflow:hidden}
+.dg.top{align-items:flex-start}
+.dg > span{font-size:13px;line-height:18px}
+.dg > span > b{font-size:15px;line-height:22px}
+.dg.mid{justify-content:center;text-align:center}
+.dg .d{font-size:13px;line-height:18px;color:var(--cinder-text-muted)}
+.dg .t{font-family:var(--cinder-font-mono);font-size:12px;line-height:18px;color:var(--cinder-text-subtle)}
+.dg.own{background:var(--cinder-accent-background);border-color:var(--cinder-accent-border)}
+.dg.own .t{color:var(--cinder-accent-text)}
+.dg.cf{background:var(--cinder-surface-inset)}
+.dg.ext{border-style:dashed}
+.dg.note{background:var(--cinder-surface-raised);border-color:var(--cinder-border-strong)}
+.dg.step{border-radius:var(--cinder-radius-full);justify-content:center;text-align:center;padding:4px;font-size:13px;font-weight:600;background:var(--cinder-surface-inverse);color:var(--cinder-text-inverse);border:0}
+.ar-legend{position:absolute;display:flex;flex-wrap:wrap;gap:8px 24px;font-size:13px;line-height:16px;color:var(--cinder-text-muted)}
+.ar-legend span{display:inline-flex;align-items:center;gap:8px}
+.ar-legend i{display:inline-block;width:24px;height:16px;box-sizing:border-box;border:1px solid var(--cinder-border-control);border-radius:4px;background:var(--cinder-surface-raised)}
+.ar-legend i.own{background:var(--cinder-accent-background);border-color:var(--cinder-accent-border)}
+.ar-legend i.cf{background:var(--cinder-surface-inset)}
+.ar-legend i.ext{border-style:dashed}
+.ar-text{position:absolute;font-size:14px;line-height:21px;color:var(--cinder-text-default)}
+.ar-text b{font-weight:600}
+.ar-text .m{color:var(--cinder-text-muted)}
+code,.mono{font-family:var(--cinder-font-mono);font-size:0.92em}
+</style></helmet>
+<div data-theme="light" class="ar" style="width: 1904px; height: 1192px;">
+<svg role="img" aria-label="From Web app to Sign-in, with a passkey" width="191" height="8" viewBox="0 0 191 8" preserveAspectRatio="none" style="position: absolute; left: 272px; top: 336px; width: 191px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-1" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 187 4" marker-end="url(#dc-arrow-head-filled-1)"></path></svg>
+<svg role="img" aria-label="From Web app to Pages and API: pages, calls and the live feed" width="191" height="8" viewBox="0 0 191 8" preserveAspectRatio="none" style="position: absolute; left: 272px; top: 520px; width: 191px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-2" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 187 4" marker-end="url(#dc-arrow-head-filled-2)"></path></svg>
+<svg role="img" aria-label="From MCP clients to Remote MCP, for tool calls" width="191" height="8" viewBox="0 0 191 8" preserveAspectRatio="none" style="position: absolute; left: 272px; top: 704px; width: 191px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-3" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 187 4" marker-end="url(#dc-arrow-head-filled-3)"></path></svg>
+<svg role="img" aria-label="From MCP clients to the OAuth issuer, to connect" width="191" height="8" viewBox="0 0 191 8" preserveAspectRatio="none" style="position: absolute; left: 272px; top: 888px; width: 191px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-4" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 187 4" marker-end="url(#dc-arrow-head-filled-4)"></path></svg>
+<svg role="img" aria-label="From Sign-in to Directory, to look up the passkey" width="127" height="8" viewBox="0 0 127 8" preserveAspectRatio="none" style="position: absolute; left: 704px; top: 336px; width: 127px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-5" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 123 4" marker-end="url(#dc-arrow-head-filled-5)"></path></svg>
+<svg role="img" aria-label="From Pages and API to Person router, with the session" width="127" height="8" viewBox="0 0 127 8" preserveAspectRatio="none" style="position: absolute; left: 704px; top: 520px; width: 127px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-6" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 123 4" marker-end="url(#dc-arrow-head-filled-6)"></path></svg>
+<svg role="img" aria-label="From Remote MCP to Person router, with the verified token" width="127" height="8" viewBox="0 0 127 8" preserveAspectRatio="none" style="position: absolute; left: 704px; top: 704px; width: 127px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-7" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 123 4" marker-end="url(#dc-arrow-head-filled-7)"></path></svg>
+<svg role="img" aria-label="From OAuth issuer to Grants" width="127" height="8" viewBox="0 0 127 8" preserveAspectRatio="none" style="position: absolute; left: 704px; top: 888px; width: 127px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-8" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 123 4" marker-end="url(#dc-arrow-head-filled-8)"></path></svg>
+<svg role="img" aria-label="From Person router to that Person object, by RPC" width="127" height="8" viewBox="0 0 127 8" preserveAspectRatio="none" style="position: absolute; left: 1056px; top: 612px; width: 127px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-9" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 123 4" marker-end="url(#dc-arrow-head-filled-9)"></path></svg>
+<svg role="img" aria-label="From Person object to Model provider, for suggestions and research" width="175" height="8" viewBox="0 0 175 8" preserveAspectRatio="none" style="position: absolute; left: 1440px; top: 336px; width: 175px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-10" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 171 4" marker-end="url(#dc-arrow-head-filled-10)"></path></svg>
+<svg role="img" aria-label="From Person object to Web search API, approved queries only" width="175" height="8" viewBox="0 0 175 8" preserveAspectRatio="none" style="position: absolute; left: 1440px; top: 520px; width: 175px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-11" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 171 4" marker-end="url(#dc-arrow-head-filled-11)"></path></svg>
+<svg role="img" aria-label="From Person object to Files, with upload links" width="175" height="8" viewBox="0 0 175 8" preserveAspectRatio="none" style="position: absolute; left: 1440px; top: 704px; width: 175px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-12" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 171 4" marker-end="url(#dc-arrow-head-filled-12)"></path></svg>
+<svg role="img" aria-label="From Person object to Push services, for reminders" width="175" height="8" viewBox="0 0 175 8" preserveAspectRatio="none" style="position: absolute; left: 1440px; top: 888px; width: 175px; height: 8px; overflow: visible; fill: none; stroke: #5f626b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-13" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5f626b" stroke="none" style="stroke: none; fill: #5f626b; fill: context-stroke"/></marker></defs><path d="M 0 4 L 171 4" marker-end="url(#dc-arrow-head-filled-13)"></path></svg>
+<div class="dg own " data-id="web" style="position: absolute; left: 64px; top: 272px; width: 208px; height: 320px; box-sizing: border-box;"><span><b>Web app</b><br><span class="d">Svelte 5 pages in Cinder, on desktop and phone. Each open tab keeps one live WebSocket.</span><br><span class="t">velveteen<br>backchannel-svelte</span></span></div>
+<div class="dg ext " data-id="mcpc" style="position: absolute; left: 64px; top: 640px; width: 208px; height: 320px; box-sizing: border-box;"><span><b>MCP clients</b><br><span class="d">Claude Code and Codex, and the Claude and ChatGPT connectors. Each one connects with OAuth.</span><br><span class="t">outside</span></span></div>
+<div class="dg own " data-id="signin" style="position: absolute; left: 464px; top: 272px; width: 240px; height: 136px; box-sizing: border-box;"><span><b>Sign-in</b><br><span class="d">Passkeys, invite codes and sessions.</span><br><span class="t">Barnegat</span></span></div>
+<div class="dg pkg " data-id="api" style="position: absolute; left: 464px; top: 456px; width: 240px; height: 136px; box-sizing: border-box;"><span><b>Pages and API</b><br><span class="d">Routes, actions and the operation catalog over JSON-RPC, SSE and WebSocket.</span><br><span class="t">velveteen, backchannel</span></span></div>
+<div class="dg pkg " data-id="mcp" style="position: absolute; left: 464px; top: 640px; width: 240px; height: 136px; box-sizing: border-box;"><span><b>Remote MCP at /mcp</b><br><span class="d">Each catalog operation is a tool, checked against its grant.</span><br><span class="t">backchannel-mcp</span></span></div>
+<div class="dg pkg " data-id="oauth" style="position: absolute; left: 464px; top: 824px; width: 240px; height: 136px; box-sizing: border-box;"><span><b>OAuth issuer at /oauth</b><br><span class="d">Consent, tokens, device codes and connected clients.</span><br><span class="t">@lostgradient/mcp</span></span></div>
+<div class="dg cf " data-id="dir" style="position: absolute; left: 832px; top: 272px; width: 224px; height: 136px; box-sizing: border-box;"><span><b>Directory</b><br><span class="d">People, passkeys and invite codes.</span><br><span class="t">D1</span></span></div>
+<div class="dg own " data-id="router" style="position: absolute; left: 832px; top: 456px; width: 224px; height: 320px; box-sizing: border-box;"><span><b>Person router</b><br><span class="d">Checks the session or the token, then picks that person’s object. Nothing else picks one.</span><br><span class="t">Barnegat middleware</span></span></div>
+<div class="dg cf " data-id="grants" style="position: absolute; left: 832px; top: 824px; width: 224px; height: 136px; box-sizing: border-box;"><span><b>Grants</b><br><span class="d">OAuth clients, grants, tokens and device codes.</span><br><span class="t">D1, storage-d1</span></span></div>
+<div class="dg own top" data-id="person" style="position: absolute; left: 1184px; top: 272px; width: 256px; height: 688px; box-sizing: border-box;"><span><b>Person object</b><br><span class="d">One Durable Object with SQLite for each person. It holds:</span><br><span class="d">· Inbox, actions, projects, people<br>· Settings, How I work, time zone<br>· Sessions and passkey names<br>· The change feed: one row a write<br>· Live WebSockets, hibernating<br>· One alarm for reminders and runs<br>· Research runs, on Weft</span><br><span class="t">Durable Object<br>storage-cloudflare, weft</span></span></div>
+<div class="dg ext " data-id="model" style="position: absolute; left: 1616px; top: 272px; width: 224px; height: 136px; box-sizing: border-box;"><span><b>Model provider</b><br><span class="d">Anthropic, through AI Gateway for logs, caching and spend.</span><br><span class="t">operative-anthropic</span></span></div>
+<div class="dg ext " data-id="search" style="position: absolute; left: 1616px; top: 456px; width: 224px; height: 136px; box-sizing: border-box;"><span><b>Web search API</b><br><span class="d">Research runs only. It gets the approved queries.</span><br><span class="t">armorer tool</span></span></div>
+<div class="dg cf " data-id="files" style="position: absolute; left: 1616px; top: 640px; width: 224px; height: 136px; box-sizing: border-box;"><span><b>Files</b><br><span class="d">Attachments up to 4 MB and exports. Browsers upload directly.</span><br><span class="t">R2, hoard</span></span></div>
+<div class="dg ext " data-id="push" style="position: absolute; left: 1616px; top: 824px; width: 224px; height: 136px; box-sizing: border-box;"><span><b>Push services</b><br><span class="d">Web Push to the devices that allow it.</span><br><span class="t">outside</span></span></div>
+<div class="dg cf " data-id="chip0" style="position: absolute; left: 64px; top: 1056px; width: 232px; height: 72px; box-sizing: border-box;"><span><b>Static Assets</b><br><span class="d">Svelte bundles and fonts</span></span></div>
+<div class="dg cf " data-id="chip1" style="position: absolute; left: 320px; top: 1056px; width: 232px; height: 72px; box-sizing: border-box;"><span><b>Queues</b><br><span class="d">Checks each upload’s size</span></span></div>
+<div class="dg cf " data-id="chip2" style="position: absolute; left: 576px; top: 1056px; width: 232px; height: 72px; box-sizing: border-box;"><span><b>Cron Triggers</b><br><span class="d">The daily retention sweep</span></span></div>
+<div class="dg cf " data-id="chip3" style="position: absolute; left: 832px; top: 1056px; width: 232px; height: 72px; box-sizing: border-box;"><span><b>Rate Limiting</b><br><span class="d">Sign-in, device codes, MCP</span></span></div>
+<div class="dg cf " data-id="chip4" style="position: absolute; left: 1088px; top: 1056px; width: 232px; height: 72px; box-sizing: border-box;"><span><b>Workers Logs</b><br><span class="d">Logs with request ids</span></span></div>
+<div class="dg cf " data-id="chip5" style="position: absolute; left: 1344px; top: 1056px; width: 232px; height: 72px; box-sizing: border-box;"><span><b>Analytics Engine</b><br><span class="d">Usage and model spend</span></span></div>
+<div class="dg cf " data-id="chip6" style="position: absolute; left: 1600px; top: 1056px; width: 232px; height: 72px; box-sizing: border-box;"><span><b>Workers Previews</b><br><span class="d">A Worker per branch</span></span></div>
+<div class="ar-title" style="left: 64px; top: 64px; width: 1200px;">Barnegat on Cloudflare</div>
+<div class="ar-sub" style="left: 64px; top: 108px; width: 1240px;">One Worker serves the pages, the API and remote MCP. Each person’s records live in their own Durable Object, which also tells every open tab what changed.</div>
+<div class="ar-legend" style="left: 64px; top: 172px; width: 900px;"><span><i class="own"></i>Barnegat code</span><span><i class="pkg"></i>A @lostgradient package</span><span><i class="cf"></i>A Cloudflare product</span><span><i class="ext"></i>Outside Cloudflare</span></div>
+<div class="ar-col" style="left: 64px; top: 236px; width: 208px;">Clients</div>
+<div class="ar-col" style="left: 464px; top: 236px; width: 240px;">Worker routes</div>
+<div class="ar-col" style="left: 832px; top: 236px; width: 224px;">Who is asking</div>
+<div class="ar-col" style="left: 1184px; top: 236px; width: 256px;">Each person’s data</div>
+<div class="ar-col" style="left: 1616px; top: 236px; width: 224px;">Beyond the object</div>
+<div class="ar-lab" style="left: 336px; top: 312px; width: 64px;">passkey</div>
+<div class="ar-lab" style="left: 284px; top: 496px; width: 168px;">pages, calls, live feed</div>
+<div class="ar-lab" style="left: 328px; top: 680px; width: 80px;">tool calls</div>
+<div class="ar-lab" style="left: 308px; top: 864px; width: 120px;">connect, tokens</div>
+<div class="ar-lab" style="left: 716px; top: 312px; width: 104px;">passkey lookup</div>
+<div class="ar-lab" style="left: 736px; top: 496px; width: 64px;">session</div>
+<div class="ar-lab" style="left: 744px; top: 680px; width: 48px;">token</div>
+<div class="ar-lab" style="left: 740px; top: 864px; width: 56px;">grants</div>
+<div class="ar-lab" style="left: 1100px; top: 588px; width: 40px;">RPC</div>
+<div class="ar-lab" style="left: 1448px; top: 312px; width: 160px;">suggestions, research</div>
+<div class="ar-lab" style="left: 1464px; top: 496px; width: 128px;">approved queries</div>
+<div class="ar-lab" style="left: 1480px; top: 680px; width: 96px;">upload links</div>
+<div class="ar-lab" style="left: 1488px; top: 864px; width: 80px;">reminders</div>
+<div class="ar-col" style="left: 64px; top: 1024px; width: 600px;">Also on Cloudflare</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1904,"height":1192}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

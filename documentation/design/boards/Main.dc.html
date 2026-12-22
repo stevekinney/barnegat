@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home and Focus</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>.fbar{display:flex;align-items:center;gap:8px}.fbar > .ffrow{flex:1 1 auto;min-width:0;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 20px),transparent)}.fbar > .fseg{flex:none}.sgrp-h .playbtn{inline-size:36px;block-size:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none}@container app (max-width: 760px){.sgrp-h .playbtn{inline-size:44px;block-size:44px}}body{margin:0}
+.ffrow{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px;margin:-2px}
+.ffrow::-webkit-scrollbar{display:none}
+.ffrow::-webkit-scrollbar{display:none}
+.ffrow .seg{flex:none}
+.ffsep{flex:none;width:1px;height:20px;margin:0 4px;background:var(--cinder-border)}
+.fhd{flex-wrap:nowrap}
+.fhd .seg{flex:none}
+@container app (max-width: 560px){.fhd{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center !important}.fhd > .col{display:contents}.fhd > .col > h2{grid-column:1;grid-row:1}.fhd > .seg{grid-column:2;grid-row:1}.fhd > .col > .sub{grid-column:1 / -1;grid-row:2}}
+.hidcount{display:flex;flex-direction:column;gap:0;padding:6px 8px;margin:-6px -8px;border-radius:8px;color:inherit;text-decoration:none;min-width:0}
+.hidcount:hover{background:var(--cinder-surface-hover);color:inherit}
+.hidcount strong{font-size:16px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+.hidcount span{font-size:13px;color:var(--cinder-text-muted)}
+.shead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--cinder-border-muted)}
+.srow.timed{grid-template-columns:64px minmax(0,1fr)}
+.sbody{display:flex;flex-direction:column;gap:2px;min-width:0}
+.stitle{font-weight:500;color:inherit;text-decoration:none}
+a.stitle:hover{text-decoration:underline}
+.ssub{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--cinder-text-muted)}
+.stime{font-size:13px;font-weight:500;color:var(--cinder-text-muted);font-variant-numeric:tabular-nums;line-height:1.6}
+/* On a phone the time sits above its item, not in a column that pushes the item right. */
+@container app (max-width: 560px){.srow.timed{grid-template-columns:minmax(0,1fr);row-gap:0}.srow.timed .stime{font-size:12px;line-height:1.4}}
+.sact{font-size:13px;font-weight:500;color:var(--cinder-accent-text);text-decoration:none;line-height:1.6}
+.sact:hover{text-decoration:underline}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--cinder-text-subtle);flex:none}
+.sdot.warn{background:var(--cinder-status-warning-solid)}.sdot.dan{background:var(--cinder-status-danger-solid)}
+/* Sessions: available work grouped by where and how you’d do it together. Grouping, not ranking. */
+.hidden{display:none}
+.notshown a{color:inherit;text-decoration:underline;text-decoration-color:var(--cinder-border-strong);text-underline-offset:2px}
+.notshown a:hover{color:var(--cinder-accent-text)}
+.sess{display:flex;flex-direction:column;gap:14px}
+.sgrp-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0 6px}
+.sgrp-h h3{font-size:16px}
+.agentgrp .li{gap:12px;flex-wrap:nowrap}
+.k-agent{--tint:var(--cinder-accent-solid);--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8V4H8'/%3E%3Crect width='16' height='12' x='4' y='8' rx='2'/%3E%3Cpath d='M2 14h2'/%3E%3Cpath d='M20 14h2'/%3E%3Cpath d='M15 13v2'/%3E%3Cpath d='M9 13v2'/%3E%3C/svg%3E")}
+/* Touch targets: 44 px on coarse pointers and at phone width (PLT-06). */
+@media (pointer:coarse){.ffrow .fchip,.seg button,.sgrp-h .btn,.sact{min-height:44px}.li input[type=checkbox]{width:24px;height:24px;margin:10px}.li{min-height:44px}}
+@container app (max-width: 560px){.ffrow .fchip,.seg button,.sgrp-h .btn,.sact{min-height:44px;display:inline-flex;align-items:center}.li input[type=checkbox]{width:24px;height:24px;margin:10px}.li{min-height:44px}}
+
+.ferr{margin:0;color:var(--cinder-status-danger-text,var(--cinder-status-danger-solid));font-size:0.8333rem;font-weight:500}
+.gnote{display:flex;flex-direction:column;gap:4px;padding:12px 16px;border:1px solid var(--cinder-border);border-radius:var(--cinder-radius-lg,12px);background:var(--cinder-surface-muted,transparent)}
+.gnote.ok{border-color:var(--cinder-status-success-border,var(--cinder-border));background:var(--cinder-status-success-background,transparent)}
+.gnote.info{border-color:var(--cinder-status-info-border,var(--cinder-border));background:var(--cinder-status-info-background,transparent)}
+.gnote.warn{border-color:var(--cinder-status-warning-border,var(--cinder-border));background:var(--cinder-status-warning-background,transparent)}
+.gnote.dan{border-color:var(--cinder-status-danger-border,var(--cinder-border));background:var(--cinder-status-danger-background,transparent)}
+.gnote.line{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.emptypanel{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:40px 20px}
+.emptypanel h2,.emptypanel p{margin:0}
+.eicon{display:inline-flex;color:var(--cinder-text-muted)}
+.skel{display:block;height:14px;border-radius:6px;background:var(--cinder-surface-hover,rgba(128,128,128,.18))}
+.skelrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--cinder-border-muted)}
+.helper{margin:0;font-size:0.8333rem;color:var(--cinder-text-muted);font-weight:400}
+</style></helmet>
+<div data-theme="{{theme}}" class="shell">
+  
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7.5 12 5l3 2.5"></path><path d="M9.5 7.5h5v3h-5z"></path><path d="M10 10.5 9 20h6l-1-9.5"></path><path d="M7 20h10"></path><path d="M3.5 7 7 8"></path><path d="M20.5 7 17 8"></path></svg><span>Barnegat</span></a>
+    <a class="nl on" href="Main.dc.html" aria-current="page"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"></path></svg><span class="nlt">Home</span></span></a>
+    <a class="nl" href="Inbox.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg><span class="nlt">Inbox</span></span></a>
+    <a class="nl" href="Actions.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg><span class="nlt">Actions</span></span></a>
+    <a class="nl" href="Projects.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg><span class="nlt">Projects</span></span></a>
+    <a class="nl" href="People.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span class="nlt">People</span></span></a>
+    <a class="nl" href="Calendar.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path></svg><span class="nlt">Calendar</span></span></a>
+    <a class="nl" href="Library.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg><span class="nlt">Library</span></span></a>
+    <a class="nl" href="Review.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg><span class="nlt">Review</span></span></a>
+    <div style="flex: 1; min-height: 16px;"></div>
+    <a class="nl" href="Settings.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9"></path><path d="M14 17H5"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle></svg><span class="nlt">Settings</span></span></a>
+    <a class="nl nl-more" href="PhoneMore.dc.html"><span class="nli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg><span class="nlt">More</span></span></a>
+  </nav>
+  <header class="topbar">
+    <nav class="crumbs" aria-label="Breadcrumb"><span aria-current="page">Home</span></nav>
+    <a class="cmdk" href="Search.dc.html" role="button" aria-haspopup="dialog" aria-keyshortcuts="Meta+K C /"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg><span class="cmdk-text">Search or capture</span><span class="kbds" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span></a>
+    <a class="topcap" href="Capture.dc.html" aria-label="Capture"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></a>
+    <button class="acct" type="button" aria-haspopup="dialog" aria-label="Account menu for Jordan"><span class="acct-av" aria-hidden="true">J</span><span class="acct-name">Jordan</span><svg class="acct-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+  </header>
+
+  <main class="main">
+    <div class="hd">
+      <div class="col" style="gap: 2px;">
+        <span class="sub">Monday, November 9</span>
+        <h1 class="display">What can I do now?</h1>
+      </div>
+      <div class="row">
+        <a class="btn" href="Inbox.dc.html">{{capLabel}}</a>
+        <a class="btn" href="Review.dc.html">{{reviewLabel}}</a>
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="a">
+        <section class="card col" style="gap: 12px;" aria-labelledby="focus-h">
+          <div class="hd fhd" style="align-items: center;"><div class="col" style="gap: 0; flex: 1 1 auto; min-width: 0;"><h2 id="focus-h">Focus</h2><span class="sub notshown">{{shownCount}} available. Not shown: <a href="Actions.dc.html">1 blocked</a>, <a href="Actions.dc.html">1 from Nov 16</a>, <a href="Library.dc.html">4 in Someday projects</a>.</span></div>
+            
+          </div>
+          <div class="fbar"><div class="ffrow" role="group" aria-label="Filters">
+            <label class="fchip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg><select aria-label="Where I am" value="{{ctx}}" onChange="{{pickCtx}}"><option value="Any">Anywhere</option><option value="Home">Home</option><option value="Calls">Calls</option><option value="Computer">Computer</option><option value="Errands">Errands</option></select><svg class="fchev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></label>
+            <label class="fchip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg><select aria-label="Time available" value="{{time}}" onChange="{{pickTime}}"><option value="Any">Any time</option><option value="15 minutes">15 minutes or less</option><option value="1 hour">An hour or less</option><option value="2 hours+">Two hours or more</option></select><svg class="fchev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></label>
+            <label class="fchip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"></path></svg><select aria-label="Energy" value="{{energy}}" onChange="{{pickEnergy}}"><option value="Any">Any energy</option><option value="Low">Low energy</option><option value="High">High energy</option></select><svg class="fchev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></label></div>
+          <div class="seg fseg" role="tablist" aria-label="Show as"><sc-for list="{{views}}" as="v" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{v.sel}}" class="{{v.cls}}" onClick="{{v.pick}}">{{v.label}}</button></sc-for></div></div>
+<sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}"><div role="status" aria-label="Loading Focus"><span class="vh">Loading Focus</span><div aria-hidden="true"><div class="skelrow"><span class="skel" style="width:20px;height:20px;border-radius:4px;flex:none;"></span><div class="col" style="gap:6px;flex:1;min-width:0;"><span class="skel" style="width:62%;"></span><span class="skel" style="width:34%;height:10px;"></span></div></div><div class="skelrow"><span class="skel" style="width:20px;height:20px;border-radius:4px;flex:none;"></span><div class="col" style="gap:6px;flex:1;min-width:0;"><span class="skel" style="width:62%;"></span><span class="skel" style="width:34%;height:10px;"></span></div></div><div class="skelrow"><span class="skel" style="width:20px;height:20px;border-radius:4px;flex:none;"></span><div class="col" style="gap:6px;flex:1;min-width:0;"><span class="skel" style="width:62%;"></span><span class="skel" style="width:34%;height:10px;"></span></div></div><div class="skelrow"><span class="skel" style="width:20px;height:20px;border-radius:4px;flex:none;"></span><div class="col" style="gap:6px;flex:1;min-width:0;"><span class="skel" style="width:62%;"></span><span class="skel" style="width:34%;height:10px;"></span></div></div></div></div></sc-if>
+          <sc-if value="{{isError}}" hint-placeholder-val="{{false}}"><div class="gnote dan" role="alert"><strong>Focus didn’t load</strong><span>Check your connection, then try again.</span><div class="row"><button class="btn sm" type="button">Try again</button></div></div></sc-if>
+          <sc-if value="{{showUndo}}" hint-placeholder-val="{{false}}"><div class="gnote ok line" role="status"><span>Completed “Pick up dry cleaning”.</span><button class="btn sm" type="button">Undo</button></div></sc-if>
+          <sc-if value="{{showCompleteError}}" hint-placeholder-val="{{false}}"><div class="gnote dan" role="alert"><strong>Couldn’t complete “Pick up dry cleaning”</strong><span>It’s back in the list. Check your connection, then try again.</span></div></sc-if>
+          <sc-if value="{{isSessions}}" hint-placeholder-val="{{false}}">
+            <div class="sess">
+              <sc-for list="{{sessions}}" as="g" hint-placeholder-count="3">
+                <section class="sgrp" aria-label="{{g.name}}">
+                  <div class="sgrp-h"><div class="col" style="gap: 0;"><h3>{{g.name}}</h3><span class="sub">{{g.note}}</span></div><button class="btn sm playbtn" type="button" aria-label="Start: {{g.name}}" title="Start"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"></path></svg></button></div>
+                  <sc-for list="{{g.items}}" as="a" hint-placeholder-count="2">
+                    <div class="li"><input type="checkbox" aria-label="Complete: {{a.title}}"><div class="col" style="gap: 2px; flex: 1; min-width: 0;"><a href="ActionDetail.dc.html" style="color: inherit; text-decoration: none; font-weight: 500;">{{a.title}}</a><span class="sub">{{a.meta}}</span></div></div>
+                  </sc-for>
+                </section>
+              </sc-for>
+              <sc-if value="{{showAgents}}" hint-placeholder-val="{{true}}"><section class="sgrp agentgrp" aria-label="Working for you">
+                <div class="sgrp-h"><div class="col" style="gap: 0;"><h3>Working for you</h3></div></div>
+                <a class="li" href="AgentRun.dc.html" style="color: inherit; text-decoration: none;"><span class="lic k-agent" aria-hidden="true"></span><div class="col" style="gap: 2px; flex: 1; min-width: 0;"><span style="font-weight: 500;">Research standing desks under $600</span><span class="sub">Running, about 3 minutes left</span></div></a>
+              </section></sc-if>
+            </div>
+          </sc-if>
+          <div class="{{listCls}}">
+            <sc-for list="{{shown}}" as="a" hint-placeholder-count="4">
+              <div class="li">
+                <input type="checkbox" aria-label="Complete: {{a.title}}">
+                <div class="col" style="gap: 2px; flex: 1; min-width: 0;">
+                  <a href="ActionDetail.dc.html" style="color: inherit; text-decoration: none; font-weight: 500;">{{a.title}}</a>
+                  <span class="sub">{{a.meta}}</span>
+                </div>
+              </div>
+            </sc-for>
+            <sc-if value="{{noneShown}}" hint-placeholder-val="{{false}}">
+              <div class="col" style="gap: 8px;"><strong>Nothing available fits these filters.</strong>
+                <sc-if value="{{whyShown}}" hint-placeholder-val="{{false}}"><div class="col" style="gap: 0;"><span class="lbl" style="padding-bottom: 4px;">Why each {{ctx}} action is hidden</span><sc-for list="{{why}}" as="w" hint-placeholder-count="4"><div class="li" style="padding: 8px 0;"><span style="flex: 1 1 220px;">{{w.t}}</span><span class="{{w.cls}}">{{w.r}}</span></div></sc-for></div></sc-if>
+                <div class="row"><button class="btn sm" type="button" onClick="{{clearFilters}}">Clear filters</button></div></div>
+            </sc-if>
+          </div>
+          <a href="Actions.dc.html" class="sact" style="align-self: flex-start;">All 12 actions</a>
+        </section>
+      </div>
+
+      <div class="b">
+        <sc-if value="{{calm}}" hint-placeholder-val="{{false}}"><section class="card" aria-label="Needs attention and Came back"><p class="mut" style="margin: 0;">Nothing needs you right now, and nothing has come back.</p></section></sc-if>
+        <sc-if value="{{notCalm}}" hint-placeholder-val="{{true}}"><section class="card" aria-labelledby="back-h">
+          <div class="shead"><h2 id="back-h">Came back</h2><span class="sub">2</span></div>
+          <div class="srow"><div class="sbody"><a href="Resurface.dc.html" class="stitle">Garage woodshop</a><span class="ssub">Someday project, reconsider date reached</span></div><a class="sact" href="Resurface.dc.html">Decide</a></div>
+          <div class="srow"><div class="sbody"><a href="CommitmentDetail.dc.html" class="stitle">Alex Rivera’s estimate</a><span class="ssub">Follow-up date reached, expected Nov 6</span></div><a class="sact" href="CommitmentDetail.dc.html">Decide</a></div>
+        </section>
+
+        <section class="card" aria-labelledby="att-h">
+          <div class="shead"><h2 id="att-h">Needs attention</h2><span class="sub">3</span></div>
+          <div class="srow"><div class="sbody"><a href="ProjectDetail.dc.html" class="stitle">Q1 planning offsite booked</a><span class="ssub"><span class="sdot warn" aria-hidden="true"></span>No next action</span></div><a class="sact" href="ProjectDetail.dc.html">Review</a></div>
+          <div class="srow"><div class="sbody"><a href="ActionDetail.dc.html" class="stitle">Submit the renovation application</a><span class="ssub"><span class="sdot dan" aria-hidden="true"></span>Due tomorrow, still blocked</span></div><a class="sact" href="ActionDetail.dc.html">Review</a></div>
+          <div class="srow"><div class="sbody"><a href="WaitingFor.dc.html" class="stitle">Dana Moss’s written approval</a><span class="ssub"><span class="sdot" aria-hidden="true"></span>Waiting 9 days</span></div><a class="sact" href="CommitmentDetail.dc.html">Review</a></div>
+        </section></sc-if>
+
+        <section class="card" aria-labelledby="today-h">
+          <div class="shead"><h2 id="today-h">Today</h2><a href="Calendar.dc.html" class="sact">Calendar</a></div>
+          <div class="srow timed"><span class="stime">2:00 pm</span><div class="sbody"><span class="stitle">Dentist, Dr. Osei</span><span class="ssub">Appointment, 1 hour</span></div></div>
+          <div class="srow timed"><span class="stime">All day</span><div class="sbody"><span class="stitle">Recycling pickup</span><span class="ssub">Day item</span></div></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { ctx: props.ctx ?? 'Any', time: props.time ?? 'Any', energy: 'Any', view: props.view ?? 'Sessions' }; }
+  renderVals() {
+    const s = this.state;
+    const st = this.props.state ?? 'ready';
+    const blocked = st === 'loading' || st === 'error';
+    const all = [
+      { title: 'Measure the available desk space', ctx: 'Home', min: 15, energy: 'Low', project: 'Home office' },
+      { title: 'Ask Alex Rivera for the revised office estimate', ctx: 'Calls', min: 5, energy: 'Low', project: 'Home office' },
+      { title: 'Book a dentist cleaning for January', ctx: 'Calls', min: 5, energy: null, project: null },
+      { title: 'Draft the 2026 tax document checklist', ctx: 'Computer', min: 60, energy: 'High', project: 'Taxes filed for 2026' },
+      { title: 'Order a monitor arm', ctx: 'Computer', min: null, energy: null, project: 'Home office' },
+      { title: 'Pick up dry cleaning', ctx: 'Errands', min: 20, energy: 'Low', project: null },
+      { title: 'Pay rent', ctx: 'Computer', min: 5, energy: 'Low', project: null, repeat: 'Repeats monthly, due Dec 1' }
+    ];
+    const tmax = { 'Any': 1e9, '15 minutes': 15, '1 hour': 60, '2 hours+': 1e9 }[s.time];
+    const base = st === 'completed' ? all.filter((a) => a.title !== 'Pick up dry cleaning') : all;
+    const fits = (st === 'nothing_fits' ? [] : base).filter((a) => (s.ctx === 'Any' || a.ctx === s.ctx) && (a.min == null || a.min <= tmax) && (s.energy === 'Any' || a.energy == null || a.energy === s.energy || (s.energy === 'High')));
+    const shown = fits.map((a) => ({ title: a.title, ctx: a.ctx, min: a.min, meta: [a.ctx, a.min ? a.min + (a.min === 1 ? ' minute' : ' minutes') : 'no estimate', a.energy ? a.energy.toLowerCase() + ' energy' : null, a.repeat || a.project].filter(Boolean).join(', ') }));
+    const names = { Calls: 'Calls', Computer: 'At the computer', Errands: 'Errands, one trip', Home: 'Around the house' };
+    const sessions = Object.keys(names).map((c) => {
+      const items = shown.filter((a) => a.ctx === c).map((a) => ({ title: a.title, meta: (a.min ? a.min + (a.min === 1 ? ' minute' : ' minutes') : 'no estimate') }));
+      const total = shown.filter((a) => a.ctx === c).reduce((t, a) => t + (a.min || 0), 0);
+      const u = (n, w) => n + ' ' + w + (n === 1 ? '' : 's'); const time = 'about ' + [Math.floor(total / 60) ? u(Math.floor(total / 60), 'hour') : '', total % 60 ? u(total % 60, 'minute') : ''].filter(Boolean).join(' ');
+      return { name: names[c], items, note: items.length + (items.length === 1 ? ' thing, ' : ' things, ') + time + (items.some((i) => i.meta === 'no estimate') ? ' plus unestimated' : '') };
+    }).filter((g) => g.items.length);
+    const v = s.view;
+    const seg = (opts, key) => opts.map((o) => ({ label: o, cls: s[key] === o ? 'on' : '', pressed: s[key] === o ? 'true' : 'false', pick: () => this.setState({ [key]: o }) }));
+    return { theme: this.props.theme ?? 'light', 
+      contexts: seg(['Any', 'Home', 'Calls', 'Computer', 'Errands'], 'ctx').map((c) => c.label === 'Any' ? { ...c, label: 'Anywhere' } : c),
+      pickCtx: (e) => this.setState({ ctx: e.target.value }), pickTime: (e) => this.setState({ time: e.target.value }), pickEnergy: (e) => this.setState({ energy: e.target.value }),
+      times: seg(['Any', '15 minutes', '1 hour', '2 hours+'], 'time'),
+      energies: seg(['Any', 'Low', 'High'], 'energy'),
+      shown, shownCount: shown.length, noneShown: shown.length === 0 && !blocked,
+      isLoading: st === 'loading', isError: st === 'error', showAgents: st !== 'no_agents', calm: st === 'calm', notCalm: st !== 'calm', showUndo: st === 'completed', showCompleteError: st === 'complete_error',
+      capLabel: st === 'calm' ? 'Inbox is clear' : '7 captures to clarify', reviewLabel: st === 'calm' ? 'Weekly review: not done yet' : 'Weekly review: last done Oct 30',
+      ctx: s.ctx, time: s.time, energy: s.energy,
+      clearFilters: () => this.setState({ ctx: 'Any', time: 'Any', energy: 'Any' }),
+      whyShown: shown.length === 0 && !blocked && s.ctx !== 'Any',
+      why: ({
+        Errands: [{ t: 'Pick up dry cleaning', r: 'Takes 20 minutes', cls: 'bd' }, { t: 'Buy wall anchors for the whiteboard', r: 'Available from Nov 16', cls: 'bd info' }, { t: 'Return the library books', r: 'Blocked: “find the second book”', cls: 'bd warn' }, { t: 'Look at bandsaws at the hardware store', r: 'In a Someday project', cls: 'bd' }],
+        Home: [{ t: 'Measure the available desk space', r: 'Takes 15 minutes', cls: 'bd' }, { t: 'Replace the furnace filter', r: 'Available from Jan 30', cls: 'bd info' }, { t: 'Sketch a pegboard layout', r: 'In a Someday project', cls: 'bd' }],
+        Calls: [{ t: 'Ask Alex Rivera for the revised office estimate', r: 'Takes 5 minutes', cls: 'bd' }, { t: 'Book a dentist cleaning for January', r: 'Takes 5 minutes', cls: 'bd' }, { t: 'Submit the renovation application', r: 'Blocked: Dana Moss sends written approval', cls: 'bd warn' }],
+        Computer: [{ t: 'Draft the 2026 tax document checklist', r: 'Takes 1 hour', cls: 'bd' }, { t: 'Draft the offsite agenda', r: 'Available from Nov 16', cls: 'bd info' }, { t: 'Order a monitor arm', r: 'No estimate', cls: 'bd' }]
+      })[s.ctx] || [],
+      views: ['Sessions', 'List'].map((l) => ({ label: l, sel: v === l ? 'true' : 'false', cls: v === l ? 'on' : '', pick: () => this.setState({ view: l }) })),
+      sessions, isSessions: v === 'Sessions' && shown.length > 0 && !blocked, listCls: blocked ? 'hidden' : (v === 'List' || shown.length === 0 ? '' : 'hidden'),
+      hiddenSummary: '1 blocked, 1 available from Nov 16, 4 in Someday projects'
+    };
+  }
+}
+</script>
+</body>
+</html>

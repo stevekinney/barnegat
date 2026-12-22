@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What we use, and what we write</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.ar{position:relative;overflow:hidden;background:var(--cinder-surface-canvas);color:var(--cinder-text-default);font-family:var(--cinder-font-sans)}
+.ar-title{position:absolute;font-size:28px;line-height:36px;font-weight:600;letter-spacing:-0.02em}
+.ar-sub{position:absolute;font-size:16px;line-height:24px;color:var(--cinder-text-muted)}
+.ar-col{position:absolute;font-size:13px;line-height:16px;font-weight:600;color:var(--cinder-text-muted)}
+.ar-lab{position:absolute;font-size:13px;line-height:16px;color:var(--cinder-text-muted);text-align:center}
+.ar-band{position:absolute;box-sizing:border-box;border-radius:var(--cinder-radius-lg);background:var(--cinder-surface-inset)}
+.ar-band.line{background:none;border:1px solid var(--cinder-border-strong)}
+.dg{display:flex;align-items:center;gap:8px;padding:12px 16px;border:1px solid var(--cinder-border-control);border-radius:var(--cinder-radius-md);background:var(--cinder-surface-raised);font-size:15px;line-height:22px;color:var(--cinder-text-default);text-align:left;overflow:hidden}
+.dg.top{align-items:flex-start}
+.dg > span{font-size:13px;line-height:18px}
+.dg > span > b{font-size:15px;line-height:22px}
+.dg.mid{justify-content:center;text-align:center}
+.dg .d{font-size:13px;line-height:18px;color:var(--cinder-text-muted)}
+.dg .t{font-family:var(--cinder-font-mono);font-size:12px;line-height:18px;color:var(--cinder-text-subtle)}
+.dg.own{background:var(--cinder-accent-background);border-color:var(--cinder-accent-border)}
+.dg.own .t{color:var(--cinder-accent-text)}
+.dg.cf{background:var(--cinder-surface-inset)}
+.dg.ext{border-style:dashed}
+.dg.note{background:var(--cinder-surface-raised);border-color:var(--cinder-border-strong)}
+.dg.step{border-radius:var(--cinder-radius-full);justify-content:center;text-align:center;padding:4px;font-size:13px;font-weight:600;background:var(--cinder-surface-inverse);color:var(--cinder-text-inverse);border:0}
+.ar-legend{position:absolute;display:flex;flex-wrap:wrap;gap:8px 24px;font-size:13px;line-height:16px;color:var(--cinder-text-muted)}
+.ar-legend span{display:inline-flex;align-items:center;gap:8px}
+.ar-legend i{display:inline-block;width:24px;height:16px;box-sizing:border-box;border:1px solid var(--cinder-border-control);border-radius:4px;background:var(--cinder-surface-raised)}
+.ar-legend i.own{background:var(--cinder-accent-background);border-color:var(--cinder-accent-border)}
+.ar-legend i.cf{background:var(--cinder-surface-inset)}
+.ar-legend i.ext{border-style:dashed}
+.ar-text{position:absolute;font-size:14px;line-height:21px;color:var(--cinder-text-default)}
+.ar-text b{font-weight:600}
+.ar-text .m{color:var(--cinder-text-muted)}
+code,.mono{font-family:var(--cinder-font-mono);font-size:0.92em}
+
+.pg{box-sizing:border-box;padding:64px;display:flex;flex-direction:column;gap:32px;background:var(--cinder-surface-canvas);color:var(--cinder-text-default);font-family:var(--cinder-font-sans);overflow:hidden}
+.pg h1{font-size:28px;line-height:36px;font-weight:600;letter-spacing:-0.02em;margin:0}
+.pg h2{font-size:18px;line-height:24px;font-weight:600;margin:0}
+.pg .lede{font-size:16px;line-height:24px;color:var(--cinder-text-muted);max-width:none;margin:8px 0 0}
+.pg section{display:flex;flex-direction:column;gap:12px}
+.pt{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;line-height:21px;border:1px solid var(--cinder-border-strong);border-radius:var(--cinder-radius-md)}
+.pt th,.pt td{text-align:left;vertical-align:top;padding:12px 16px;border-bottom:1px solid var(--cinder-border-muted)}
+.pt thead th{font-size:13px;line-height:16px;font-weight:600;color:var(--cinder-text-muted);background:var(--cinder-surface-inset);border-bottom:1px solid var(--cinder-border-strong)}
+.pt tbody th{font-weight:600}
+.pt tbody tr:last-child th,.pt tbody tr:last-child td{border-bottom:0}
+.pt code{font-family:var(--cinder-font-mono);font-size:13px;color:var(--cinder-text-default);background:var(--cinder-surface-inset);border-radius:4px;padding:1px 4px}
+.pt .m{color:var(--cinder-text-muted)}
+.pt p{margin:0}
+.pt p+p{margin-top:6px}
+</style></helmet>
+<div data-theme="light" class="pg" style="width: 1440px; height: 1816px;">
+<header><h1>What we use, and what we write</h1><p class="lede">Every package below is from corvidae, plus environmentalist. Barnegat writes the parts that are about getting things done.</p></header><section aria-labelledby="pk-u"><h2 id="pk-u">Used</h2><table class="pt"><thead><tr><th scope="col" style="width: 16%;">Part</th><th scope="col" style="width: 38%;">@lostgradient packages</th><th scope="col" style="width: 18%;">Cloudflare</th><th scope="col" style="width: 28%;">Barnegat writes</th></tr></thead><tbody>
+<tr><th scope="row">Pages and screens</th><td><p><code>velveteen</code>: routes, actions and the Workers build.</p><p><code>markdown</code>: captures, notes and reports.</p><p><code>editor</code>: the capture sheet’s Markdown field.</p><p>Cinder: every control and the shell.</p></td><td>Workers, Static Assets</td><td>The screens on the Prototype page, the shell and the copy.</td></tr>
+<tr><th scope="row">Operations and live data</th><td><p><code>backchannel</code>: one catalog served as REST, JSON-RPC, SSE and WebSocket, with the replay-and-live feed and its OpenAPI and OpenRPC documents.</p><p><code>backchannel-svelte</code>: typed bindings and a TanStack Query cache for each person.</p></td><td>Durable Objects, with WebSocket hibernation</td><td>Each operation’s schemas, access policy and faults. The change feed.</td></tr>
+<tr><th scope="row">Remote MCP</th><td><p><code>backchannel-mcp</code>: <code>mountCatalog</code> serves <code>/mcp</code>, discovery and the MCP App pages from the same catalog.</p><p><code>mcp</code>: the hosted OAuth issuer, the device grant and revocation.</p><p><code>connected-apps</code>: the Connected clients operations and page.</p></td><td>Rate Limiting</td><td>The scopes and their wording, the consent page and the MCP App pages.</td></tr>
+<tr><th scope="row">Sign-in</th><td><p><code>cryptography</code>: hashing and signing.</p></td><td>Rate Limiting</td><td>Passkey sign-in behind a provider seam, invite codes, sessions and the second passkey.</td></tr>
+<tr><th scope="row">Storage</th><td><p><code>storage</code> with <code>storage-cloudflare</code> for the person object and <code>storage-d1</code> for the directory and grants.</p><p><code>hoard</code>: R2 conditional writes and presigned uploads.</p></td><td>Durable Objects (SQLite), D1, R2, Queues</td><td>The tables, additive migrations and the person router.</td></tr>
+<tr><th scope="row">Assistant and research</th><td><p><code>operative</code> with <code>operative-anthropic</code>: model calls and the agent loop.</p><p><code>armorer</code>: the search and page-reading tools.</p><p><code>weft</code>: durable runs inside the person object.</p><p><code>lifecycle</code>: typed run events.</p></td><td>AI Gateway</td><td>The prompts, the research brief, budgets and the report.</td></tr>
+<tr><th scope="row">Configuration</th><td><p><code>environmentalist</code>: one schema per workspace, with secrets marked and redacted.</p></td><td>Secrets, environments</td><td><code>environment-configuration.ts</code> in each workspace.</td></tr>
+<tr><th scope="row">Tests</th><td><p><code>workerd-testing</code>: Miniflare from <code>bun test</code>.</p><p><code>testing</code>: shared helpers.</p></td><td>Miniflare</td><td>A test for each operation, and isolation tests that fail when isolation breaks.</td></tr>
+</tbody></table></section><div style="display: flex; gap: 32px; align-items: flex-start;"><section aria-labelledby="pk-n" style="flex: 1 1 0; min-width: 0;"><h2 id="pk-n">Not used, for now</h2><table class="pt"><thead><tr><th scope="col" style="width: 40%;">Package</th><th scope="col" style="width: 60%;">Why not now</th></tr></thead><tbody>
+<tr><th scope="row"><code>credentials</code></th><td>Its API keys and OIDC sign-in aren’t needed: clients connect with OAuth, and people sign in with passkeys.</td></tr>
+<tr><th scope="row"><code>api-key-settings</code></th><td>There are no API keys to manage.</td></tr>
+<tr><th scope="row"><code>bureau</code></th><td>One agent per research run doesn’t need a fleet. Revisit if runs start handing work between agents.</td></tr>
+<tr><th scope="row"><code>memory</code></th><td>Revisit if How I work needs governed recall rather than a document.</td></tr>
+<tr><th scope="row"><code>chat</code>, <code>conversationalist</code></th><td>Worth a spike for Talk it through before writing our own.</td></tr>
+<tr><th scope="row"><code>storage-indexeddb</code></th><td>Offline work comes later.</td></tr>
+<tr><th scope="row"><code>bungalow</code>, <code>node-host</code>, <code>process-lease</code></th><td>They run on Bun and Node hosts, not Workers.</td></tr>
+<tr><th scope="row"><code>storage-postgres</code>, <code>storage-neon</code>, <code>storage-turso</code></th><td>There is no database outside Cloudflare.</td></tr>
+</tbody></table></section><section aria-labelledby="pk-w" style="flex: 1 1 0; min-width: 0;"><h2 id="pk-w">Workspace</h2><table class="pt"><thead><tr><th scope="col" style="width: 36%;">Folder</th><th scope="col" style="width: 64%;">Holds</th></tr></thead><tbody>
+<tr><th scope="row"><code>applications/barnegat/</code></th><td>The one Worker: Velveteen pages, the person router, the Worker entry and its Cloudflare configuration.</td></tr>
+<tr><th scope="row"><code>packages/protocol/</code></th><td>The operation catalog: every operation’s schemas, scopes and faults. Pages, MCP and tests import it.</td></tr>
+<tr><th scope="row"><code>packages/domain/</code></th><td>Pure GTD rules and types, with no Cloudflare APIs.</td></tr>
+<tr><th scope="row"><code>packages/person-object/</code></th><td>The Durable Object class, its operations, migrations and Weft runs.</td></tr>
+</tbody></table></section></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1816}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

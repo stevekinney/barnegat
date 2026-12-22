@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weekly review complete</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.ferr{margin:0;color:var(--cinder-status-danger-text,var(--cinder-status-danger-solid));font-size:0.8333rem;font-weight:500}
+.gnote{display:flex;flex-direction:column;gap:4px;padding:12px 16px;border:1px solid var(--cinder-border);border-radius:var(--cinder-radius-lg,12px);background:var(--cinder-surface-muted,transparent)}
+.gnote.ok{border-color:var(--cinder-status-success-border,var(--cinder-border));background:var(--cinder-status-success-background,transparent)}
+.gnote.info{border-color:var(--cinder-status-info-border,var(--cinder-border));background:var(--cinder-status-info-background,transparent)}
+.gnote.warn{border-color:var(--cinder-status-warning-border,var(--cinder-border));background:var(--cinder-status-warning-background,transparent)}
+.gnote.dan{border-color:var(--cinder-status-danger-border,var(--cinder-border));background:var(--cinder-status-danger-background,transparent)}
+.gnote.line{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.emptypanel{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:40px 20px}
+.emptypanel h2,.emptypanel p{margin:0}
+.eicon{display:inline-flex;color:var(--cinder-text-muted)}
+.skel{display:block;height:14px;border-radius:6px;background:var(--cinder-surface-hover,rgba(128,128,128,.18))}
+.skelrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--cinder-border-muted)}
+.helper{margin:0;font-size:0.8333rem;color:var(--cinder-text-muted);font-weight:400}
+.mdf .mdf-body{min-height:56px}
+</style></helmet>
+<div data-theme="{{theme}}" style="min-height: 900px; display: flex; flex-direction: column;">
+  <header class="topbar flowbar">
+    <div class="row" style="gap: 12px;"><a href="Main.dc.html">Home</a><span class="sub" aria-hidden="true">›</span><strong>Weekly review</strong><span class="sub">started today, 4:02 pm, last completed Oct 30</span></div>
+    <div class="row"><span class="sub">Saved</span><a class="btn sm" href="Main.dc.html">Pause</a></div>
+  </header>
+  <div style="display: flex; flex-wrap: wrap; flex: 1;">
+    <nav style="flex: 1 1 240px; box-sizing: border-box; padding: 24px 20px; border-right: 1px solid var(--cinder-border); background: var(--cinder-surface);" aria-label="Review steps">
+      <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column;">
+        <li style="display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; padding-bottom: 16px;"><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 50%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; margin-top: 1px;background: var(--cinder-status-success-solid); color: var(--cinder-status-success-contrast);">✓</span><span style="display: flex; flex-direction: column; gap: 1px; min-width: 0;"><span style="color: var(--cinder-text-muted);">Get clear</span><span class="sub">Done</span></span></li>
+        <li style="display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; padding-bottom: 16px;"><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 50%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; margin-top: 1px;background: var(--cinder-status-success-solid); color: var(--cinder-status-success-contrast);">✓</span><span style="display: flex; flex-direction: column; gap: 1px; min-width: 0;"><span style="color: var(--cinder-text-muted);">Calendar</span><span class="sub">Done</span></span></li>
+        <li style="display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; padding-bottom: 16px;"><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 50%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; margin-top: 1px;background: var(--cinder-status-success-solid); color: var(--cinder-status-success-contrast);">✓</span><span style="display: flex; flex-direction: column; gap: 1px; min-width: 0;"><span style="color: var(--cinder-text-muted);">Projects</span><span class="sub">Done</span></span></li>
+        <li style="display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; padding-bottom: 16px;"><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 50%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; margin-top: 1px;background: var(--cinder-status-success-solid); color: var(--cinder-status-success-contrast);">✓</span><span style="display: flex; flex-direction: column; gap: 1px; min-width: 0;"><span style="color: var(--cinder-text-muted);">Actions</span><span class="sub">Done</span></span></li>
+        <li style="display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; padding-bottom: 16px;"><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 50%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; margin-top: 1px;background: var(--cinder-status-success-solid); color: var(--cinder-status-success-contrast);">✓</span><span style="display: flex; flex-direction: column; gap: 1px; min-width: 0;"><span style="color: var(--cinder-text-muted);">Waiting For</span><span class="sub">Done</span></span></li>
+        <li style="display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; padding-bottom: 16px;"><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 50%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; margin-top: 1px;background: var(--cinder-status-success-solid); color: var(--cinder-status-success-contrast);">✓</span><span style="display: flex; flex-direction: column; gap: 1px; min-width: 0;"><span style="color: var(--cinder-text-muted);">Areas</span><span class="sub">Done</span></span></li>
+        <li style="display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; padding-bottom: 16px;"><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 50%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; margin-top: 1px;background: var(--cinder-status-success-solid); color: var(--cinder-status-success-contrast);">✓</span><span style="display: flex; flex-direction: column; gap: 1px; min-width: 0;"><span style="color: var(--cinder-text-muted);">Someday/Maybe</span><span class="sub">Done</span></span></li>
+        <li aria-current="step" style="display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; padding-bottom: 16px;"><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 50%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; margin-top: 1px;background: var(--cinder-accent-solid); color: var(--cinder-accent-contrast);">8</span><span style="display: flex; flex-direction: column; gap: 1px; min-width: 0;"><span style="font-weight: 600; color: var(--cinder-text-default);">Finish</span><span class="sub">Record what you decided</span></span></li>
+      </ol>
+    </nav>
+  <main style="flex: 999 1 520px; min-width: 0; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+    <div class="col" style="gap: 4px;"><span class="lbl">Step 8 of 8</span><h1>Record this review</h1><p class="mut">Fri Nov 13, 4:02–4:51 pm, paused once, resumed on phone</p></div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px;">
+      <div class="card col" style="gap: 2px;"><span class="sub">Looked at</span><strong style="font-size: 24px;">31</strong></div>
+      <div class="card col" style="gap: 2px;"><span class="sub">Resolved</span><strong style="font-size: 24px;">9</strong></div>
+      <div class="card col" style="gap: 2px;"><span class="sub">Deferred</span><strong style="font-size: 24px;">3</strong></div>
+      <div class="card col" style="gap: 2px;"><span class="sub">Still open</span><strong style="font-size: 24px;">4</strong></div>
+    </div>
+    <section class="card" aria-labelledby="op-h">
+      <h2 id="op-h" style="margin-bottom: 4px;">Still open after this review</h2>
+      <sc-if value="{{nothingOpen}}" hint-placeholder-val="{{false}}"><p class="mut" style="margin: 0;">Nothing is still open.</p></sc-if>
+      <sc-if value="{{hasOpen}}" hint-placeholder-val="{{true}}">
+      <div class="li"><span class="bd warn">Unprocessed</span><a href="Inbox.dc.html" style="flex: 1 1 200px;">3 captures left in the Inbox</a></div>
+      <div class="li"><span class="bd warn">Only blocked work</span><a href="ProjectDetail.dc.html" style="flex: 1 1 200px;">Renovation approved and scheduled</a></div>
+      <div class="li"><span class="bd warn">You owe</span><a href="People.dc.html" style="flex: 1 1 200px;">Feedback on the offsite budget to Alex Chen, no action</a></div>
+      <div class="li"><span class="bd">Not reviewed</span><a href="Projects.dc.html" style="flex: 1 1 200px;">Taxes filed for 2026 (skipped)</a></div>
+      <p class="sub" style="padding-top: 8px;">These stay on Home under Needs attention.</p>
+      </sc-if>
+    </section>
+    <section class="card" aria-labelledby="ch-h">
+      <h2 id="ch-h" style="margin-bottom: 4px;">Changed during this review</h2>
+      <sc-if value="{{nothingOpen}}" hint-placeholder-val="{{false}}"><p class="mut" style="margin: 0;">Nothing changed during this review.</p></sc-if>
+      <sc-if value="{{hasOpen}}" hint-placeholder-val="{{true}}"><div class="li"><span style="flex: 1 1 200px;">2 projects moved to Someday, 1 completed</span></div>
+      <div class="li"><span style="flex: 1 1 200px;">4 new captures added (they’re in the Inbox)</span></div>
+      <div class="li"><span style="flex: 1 1 200px;">“Q1 planning offsite booked” deferred: waiting on Alex Chen</span></div></sc-if>
+    </section>
+    <div class="fld"><span>Note to future you<span class="optional">Optional</span></span><div class="mdf"><div class="mdf-bar" role="toolbar" aria-label="Formatting" hidden="{{note.barHidden}}"><button class="ib" type="button" aria-label="Bold" title="Bold"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"></path></svg></button><button class="ib" type="button" aria-label="Italic" title="Italic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" x2="10" y1="4" y2="4"></line><line x1="14" x2="5" y1="20" y2="20"></line><line x1="15" x2="9" y1="4" y2="20"></line></svg></button><button class="ib" type="button" aria-label="Link" title="Link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></button><button class="ib" type="button" aria-label="Bulleted list" title="Bulleted list"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"></line><line x1="8" x2="21" y1="12" y2="12"></line><line x1="8" x2="21" y1="18" y2="18"></line><line x1="3" x2="3.01" y1="6" y2="6"></line><line x1="3" x2="3.01" y1="12" y2="12"></line><line x1="3" x2="3.01" y1="18" y2="18"></line></svg></button><button class="ib mdf-toggle" type="button" aria-pressed="true" aria-label="Hide formatting" title="Hide formatting" onClick="{{note.toggleBar}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg></button></div><button class="mdf-corner" type="button" aria-pressed="false" aria-label="Show formatting" title="Show formatting" hidden="{{note.barShown}}" onClick="{{note.toggleBar}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg></button><div class="mdf-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note to future you" data-placeholder="Anything worth remembering about this week"></div></div></div>
+    <sc-if value="{{failed}}" hint-placeholder-val="{{false}}"><div class="gnote dan" role="alert"><strong>The review didn’t save</strong><span>It isn’t recorded yet, and your note is kept. Check your connection, then try again.</span></div></sc-if>
+    <div class="row" style="justify-content: flex-end;"><a class="btn" href="Review.dc.html">Back</a><sc-if value="{{failed}}" hint-placeholder-val="{{false}}"><button class="btn pri" type="button">Try again</button></sc-if><sc-if value="{{notFailed}}" hint-placeholder-val="{{true}}"><a class="btn pri" href="Main.dc.html">Complete review</a></sc-if></div>
+  </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  // Each editor's formatting toolbar can be hidden; it starts shown.
+  bar(k) {
+    const hide = !!this.state['hide-' + k];
+    return { barHidden: hide, barShown: !hide, toggleBar: () => this.setState({ ['hide-' + k]: !hide }) };
+  }
+  renderVals() { const st = this.props.state ?? 'ready'; return { note: this.bar('note'), theme: this.props.theme ?? 'light', nothingOpen: st === 'nothing_open', hasOpen: st !== 'nothing_open', failed: st === 'complete_failed', notFailed: st !== 'complete_failed' }; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Something came back</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.ferr{margin:0;color:var(--cinder-status-danger-text,var(--cinder-status-danger-solid));font-size:0.8333rem;font-weight:500}
+.gnote{display:flex;flex-direction:column;gap:4px;padding:12px 16px;border:1px solid var(--cinder-border);border-radius:var(--cinder-radius-lg,12px);background:var(--cinder-surface-muted,transparent)}
+.gnote.ok{border-color:var(--cinder-status-success-border,var(--cinder-border));background:var(--cinder-status-success-background,transparent)}
+.gnote.info{border-color:var(--cinder-status-info-border,var(--cinder-border));background:var(--cinder-status-info-background,transparent)}
+.gnote.warn{border-color:var(--cinder-status-warning-border,var(--cinder-border));background:var(--cinder-status-warning-background,transparent)}
+.gnote.dan{border-color:var(--cinder-status-danger-border,var(--cinder-border));background:var(--cinder-status-danger-background,transparent)}
+.gnote.line{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.emptypanel{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:40px 20px}
+.emptypanel h2,.emptypanel p{margin:0}
+.eicon{display:inline-flex;color:var(--cinder-text-muted)}
+.skel{display:block;height:14px;border-radius:6px;background:var(--cinder-surface-hover,rgba(128,128,128,.18))}
+.skelrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--cinder-border-muted)}
+.helper{margin:0;font-size:0.8333rem;color:var(--cinder-text-muted);font-weight:400}
+</style></helmet>
+<div data-theme="{{theme}}" class="overlay">
+  <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="rs-h">
+    <h1 id="rs-h">What should happen to “{{title}}”?</h1>
+    <span class="sub">{{came}}</span>
+    <p class="mut">{{lead}}</p>
+    <div class="col" role="radiogroup" aria-labelledby="rs-h">
+      <sc-for list="{{opts}}" as="o" hint-placeholder-count="4">
+        <button type="button" role="radio" aria-checked="{{o.checked}}" class="{{o.cls}}" onClick="{{o.pick}}"><span class="col" style="gap: 2px;"><strong>{{o.label}}</strong><span class="helper">{{o.desc}}</span></span></button>
+      </sc-for>
+    </div>
+    <sc-if value="{{isStart}}" hint-placeholder-val="{{false}}">
+      <div class="col" style="gap: 6px;">
+        <label class="fld">First next action<input placeholder="e.g. Measure the garage floor" aria-invalid="{{startBad}}" aria-describedby="rs-err"></label>
+        <sc-if value="{{startBad}}" hint-placeholder-val="{{false}}"><p class="ferr" id="rs-err" role="alert">Add a first next action to start it.</p></sc-if>
+        <label class="row" style="gap: 6px;"><input type="checkbox"> <span>Also activate “Sketch a pegboard layout”</span></label>
+      </div>
+    </sc-if>
+    <sc-if value="{{isKeep}}" hint-placeholder-val="{{true}}">
+      <div class="row" style="gap: 8px;"><span class="lbl">Bring it back</span><select aria-label="When to bring it back" value="{{when}}" onChange="{{pickWhen}}"><option>At each weekly review</option><option>On a date…</option><option>In 3 months</option></select><sc-if value="{{showDate}}" hint-placeholder-val="{{false}}"><label class="row" style="gap: 6px;"><span class="lbl">Date</span><input type="text" defaultValue="Jan 15, 2027" aria-label="Bring it back on" style="width: 140px;"></label></sc-if></div>
+    </sc-if>
+    <sc-if value="{{confirmGo}}" hint-placeholder-val="{{false}}"><div class="gnote warn" role="alertdialog" aria-label="Confirm letting it go"><strong>Let go of “{{title}}”?</strong><span>{{goDetail}}</span><div class="row"><button class="btn sm dan" type="button">Yes, let it go</button><button class="btn sm" type="button">Keep it</button></div></div></sc-if>
+    <sc-if value="{{goFailed}}" hint-placeholder-val="{{false}}"><div class="gnote dan" role="alert"><strong>That didn’t save</strong><span>Nothing was cancelled. Check your connection, then try again.</span><div class="row"><button class="btn sm" type="button">Try again</button></div></div></sc-if>
+    <div class="well">{{result}}</div>
+    <div class="row" style="justify-content: flex-end;"><a class="btn" href="Main.dc.html">Ask me again on Home</a><sc-if value="{{primaryOk}}" hint-placeholder-val="{{true}}"><a class="btn pri" href="Main.dc.html">{{primary}}</a></sc-if><sc-if value="{{primaryOff}}" hint-placeholder-val="{{false}}"><button class="btn pri" type="button" disabled aria-describedby="rs-err">{{primary}}</button></sc-if></div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); const k = props.kind ?? 'project'; const s = props.state ?? 'ready'; this.state = { o: s === 'start_missing' ? 0 : (s === 'let_go_confirm' || s === 'let_go_failed') ? (k === 'tickler' ? 2 : 3) : (k === 'tickler' ? 0 : 1), when: s === 'on_date' ? 'On a date…' : 'At each weekly review' }; }
+  renderVals() {
+    const kind = this.props.kind ?? 'project';
+    const st = this.props.state ?? 'ready';
+    const KIND = {
+      project: { title: 'Garage is a working woodshop', came: 'Came back today, as you asked on Nov 9.', lead: 'Someday project since Nov 5, 2 someday actions, 1 reference', go: 'The project and its 2 someday actions are cancelled. They stay in history.' },
+      idea: { title: 'Something about a garden', came: 'Came back today, as you asked when you saved it on Oct 28.', lead: 'Loose idea, captured on your phone Oct 28', go: 'The idea is discarded. It stays in history.' },
+      reference: { title: 'Desk dimensions and installation guide', came: 'Came back today, as you asked on Nov 2.', lead: 'Reference, link and note, in Home office', go: 'The reference is removed from the Library. It stays in history.' },
+      tickler: { title: 'Check flu-shot clinic dates', came: 'Came back today, on the date you set.', lead: 'Tickler note, set Oct 20', go: 'The reminder is removed. It stays in history.' }
+    }[kind];
+    const IDEA = [
+      { label: 'Start it now', desc: 'Turn it into an action or a project. You write the first step.', result: 'Result: a new action or project, with the first step you write.', primary: 'Start it' },
+      { label: 'Keep it in Someday', desc: 'Nothing changes except when it comes back.', result: 'Result: stays in Someday/Maybe, shown in each weekly review.', primary: 'Keep it in Someday' },
+      { label: 'Keep it as reference', desc: 'Moves to the Library as a note you can find with Search.', result: 'Result: kept as 1 reference. It stops coming back.', primary: 'Keep it as reference' },
+      { label: 'Let it go', desc: 'Discard the idea. It stays in history.', result: 'Result: idea discarded.', primary: 'Let it go' }
+    ];
+    const REF = [
+      { label: 'Start something from it', desc: 'Turn it into an action or a project. The reference stays linked.', result: 'Result: a new action or project linked to this reference.', primary: 'Start something' },
+      { label: 'Bring it back later', desc: 'Keep it and pick when it should come back again.', result: 'Result: stays in the Library, back at each weekly review.', primary: 'Bring it back later' },
+      { label: 'Keep it as reference', desc: 'Nothing changes. It stops coming back.', result: 'Result: stays in the Library and stops coming back.', primary: 'Keep it as reference' },
+      { label: 'Let it go', desc: 'Remove it from the Library. It stays in history.', result: 'Result: reference removed.', primary: 'Let it go' }
+    ];
+    const TICK = [
+      { label: 'Remind me again', desc: 'Pick another date. Coming back never starts anything.', result: 'Result: comes back again on the date you pick.', primary: 'Remind me again' },
+      { label: 'Keep it as reference', desc: 'Moves to the Library and stops coming back.', result: 'Result: kept as 1 reference. It stops coming back.', primary: 'Keep it as reference' },
+      { label: 'Let it go', desc: 'Remove the reminder. It stays in history.', result: 'Result: reminder removed.', primary: 'Let it go' }
+    ];
+    const O0 = [
+      { label: 'Start it now', desc: 'Becomes an active project. You pick its first next action.', result: 'Result: active project with 1 next action.', primary: 'Start it' },
+      { label: 'Keep it in Someday', desc: 'Nothing changes except when it comes back.', result: 'Result: stays in Someday/Maybe, shown in each weekly review.', primary: 'Keep it in Someday' },
+      { label: 'Keep it only as reference', desc: 'Project closes; its notes and links move to the Library.', result: 'Result: project cancelled, 1 reference kept, 2 someday actions cancelled.', primary: 'Keep it as reference' },
+      { label: 'Let it go', desc: 'Cancel the project and its someday actions. Kept in history.', result: 'Result: project and 2 actions cancelled.', primary: 'Let it go' }
+    ];
+    const O = kind === 'idea' ? IDEA : kind === 'reference' ? REF : kind === 'tickler' ? TICK : O0;
+    const o = this.state.o;
+    const when = this.state.when;
+    const isGo = O[o].label === 'Let it go';
+    const isStartOpt = kind !== 'tickler' && o === 0;
+    const startBad = st === 'start_missing' && isStartOpt;
+    return { theme: this.props.theme ?? 'light', title: KIND.title, came: KIND.came, lead: KIND.lead, goDetail: KIND.go, startBad, when, pickWhen: (e) => this.setState({ when: e.target.value }), showDate: when === 'On a date…',
+      confirmGo: st === 'let_go_confirm' && isGo, goFailed: st === 'let_go_failed' && isGo, primaryOk: !startBad, primaryOff: startBad,
+      opts: O.map((x, i) => ({ label: x.label, desc: x.desc, checked: i === o ? 'true' : 'false', cls: i === o ? 'opt on' : 'opt', pick: () => this.setState({ o: i }) })), result: O[o].result, primary: O[o].primary, isStart: isStartOpt, isKeep: kind === 'tickler' ? o === 0 : (kind === 'project' ? o === 1 : o === 1) };
+  }
+}
+</script>
+</body>
+</html>

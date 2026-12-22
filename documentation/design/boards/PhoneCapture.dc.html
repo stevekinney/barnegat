@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Capture on a phone, offline</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.ferr{margin:0;color:var(--cinder-status-danger-text,var(--cinder-status-danger-solid));font-size:0.8333rem;font-weight:500}
+.phone .mdf .mdf-body{font-size:16px}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px}
+.thumb{position:relative;width:76px;height:76px;border-radius:var(--cinder-radius-md);border:1px solid var(--cinder-border);background:var(--cinder-surface-inset);color:var(--cinder-text-muted);display:flex;align-items:center;justify-content:center}
+.thumb .rm{position:absolute;top:-10px;right:-10px;width:44px;height:44px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:inherit}
+.thumb .rm span{width:24px;height:24px;border-radius:50%;background:var(--cinder-surface-raised);border:1px solid var(--cinder-border-control);display:flex;align-items:center;justify-content:center;color:var(--cinder-text-default)}
+.thumb .sz{position:absolute;left:4px;bottom:3px;font-size:var(--cinder-text-xs);color:var(--cinder-text-subtle)}
+</style></helmet>
+<div data-theme="{{theme}}" class="phone">
+  <header class="appbar"><a href="NarrowMain.dc.html" class="appbar-btn" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></a><h1 class="appbar-title">Capture</h1><span class="appbar-btn" aria-hidden="true"></span></header>
+  <main style="flex: 1; min-height: 0; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px;">
+    <sc-if value="{{showDiscard}}" hint-placeholder-val="{{false}}"><div class="co warn" role="alertdialog" aria-labelledby="disc-h"><div class="col" style="gap: 6px; flex: 1 1 240px;"><strong id="disc-h">Discard this capture?</strong><span>What you typed isn’t saved yet.</span><div class="row"><button class="btn" type="button">Keep editing</button><button class="btn gh dan" type="button">Discard</button></div></div></div></sc-if>
+    <sc-if value="{{showOffline}}" hint-placeholder-val="{{true}}"><div class="co warn"><div class="col" style="gap: 2px;"><strong>You’re offline</strong><span>Captures are saved on this phone and sync when you’re back online.</span></div></div></sc-if>
+    <sc-if value="{{showStorage}}" hint-placeholder-val="{{false}}"><div class="co dan" role="alert"><div class="col" style="gap: 2px;"><strong>Can’t save on this phone</strong><span>This phone’s storage isn’t available, so nothing was queued. Your text is still here.</span></div></div></sc-if>
+    <div class="mdf"><div class="mdf-bar" role="toolbar" aria-label="Formatting" hidden="{{captureEd.barHidden}}"><button class="ib" type="button" aria-label="Bold" title="Bold"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"></path></svg></button><button class="ib" type="button" aria-label="Italic" title="Italic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" x2="10" y1="4" y2="4"></line><line x1="14" x2="5" y1="20" y2="20"></line><line x1="15" x2="9" y1="4" y2="20"></line></svg></button><button class="ib" type="button" aria-label="Link" title="Link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></button><button class="ib" type="button" aria-label="Bulleted list" title="Bulleted list"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"></line><line x1="8" x2="21" y1="12" y2="12"></line><line x1="8" x2="21" y1="18" y2="18"></line><line x1="3" x2="3.01" y1="6" y2="6"></line><line x1="3" x2="3.01" y1="12" y2="12"></line><line x1="3" x2="3.01" y1="18" y2="18"></line></svg></button><button class="ib mdf-toggle" type="button" aria-pressed="true" aria-label="Hide formatting" title="Hide formatting" onClick="{{captureEd.toggleBar}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg></button></div><button class="mdf-corner" type="button" aria-pressed="false" aria-label="Show formatting" title="Show formatting" hidden="{{captureEd.barShown}}" onClick="{{captureEd.toggleBar}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg></button><div class="mdf-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="What has your attention?" data-placeholder="What has your attention?" key="{{captureEd.key}}" onInput="{{captureEd.type}}">{{captureEd.seed}}</div></div>
+    <div class="col" style="gap: 4px;"><div class="fld"><span>Note<span class="optional">Optional</span></span></div><div class="mdf"><div class="mdf-bar" role="toolbar" aria-label="Formatting" hidden="{{noteEd.barHidden}}"><button class="ib" type="button" aria-label="Bold" title="Bold"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"></path></svg></button><button class="ib" type="button" aria-label="Italic" title="Italic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" x2="10" y1="4" y2="4"></line><line x1="14" x2="5" y1="20" y2="20"></line><line x1="15" x2="9" y1="4" y2="20"></line></svg></button><button class="ib" type="button" aria-label="Link" title="Link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></button><button class="ib" type="button" aria-label="Bulleted list" title="Bulleted list"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"></line><line x1="8" x2="21" y1="12" y2="12"></line><line x1="8" x2="21" y1="18" y2="18"></line><line x1="3" x2="3.01" y1="6" y2="6"></line><line x1="3" x2="3.01" y1="12" y2="12"></line><line x1="3" x2="3.01" y1="18" y2="18"></line></svg></button><button class="ib mdf-toggle" type="button" aria-pressed="true" aria-label="Hide formatting" title="Hide formatting" onClick="{{noteEd.toggleBar}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg></button></div><button class="mdf-corner" type="button" aria-pressed="false" aria-label="Show formatting" title="Show formatting" hidden="{{noteEd.barShown}}" onClick="{{noteEd.toggleBar}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg></button><div class="mdf-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note"></div></div></div>
+    <section class="col" style="gap: 8px;" aria-labelledby="ph-h">
+      <div class="row" style="justify-content: space-between;"><span id="ph-h" class="lbl">Photos</span><span class="sub" id="ph-count" role="status">{{count_label}}</span></div>
+      <sc-if value="{{hasPhotos}}" hint-placeholder-val="{{false}}">
+        <div class="thumbs" role="list" aria-label="Attached photos"><sc-for list="{{photos}}" as="ph" hint-placeholder-count="2"><div class="thumb" role="listitem"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg><span class="sz">{{ph.size}}</span><button class="rm" type="button" aria-label="Remove photo {{ph.n}}" onClick="{{ph.remove}}"><span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></span></button></div></sc-for></div>
+      </sc-if>
+      <div class="row" style="gap: 10px; align-items: center; flex-wrap: nowrap;">
+        <button class="btn" type="button" disabled="{{attachOff}}" aria-label="Attach a photo" title="Attach a photo" aria-describedby="ph-help" onClick="{{attach}}" style="width: 44px; min-height: 44px; height: 44px; padding: 0; flex: none;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg></button>
+        <span class="sub" id="ph-help" style="flex: 1; text-align: right;">{{photoHelp}}</span>
+      </div>
+      <sc-if value="{{tooBig}}" hint-placeholder-val="{{false}}"><p class="ferr" role="alert">That photo is over 4 MB, so it wasn’t attached. Choose a smaller one.</p></sc-if>
+    </section>
+    <div class="col" style="gap: 6px;">
+      <sc-if value="{{canAdd}}" hint-placeholder-val="{{true}}"><button class="btn pri" type="button" style="width: 100%;" onClick="{{add}}">Add to Inbox</button></sc-if>
+      <sc-if value="{{cannotAdd}}" hint-placeholder-val="{{false}}"><button class="btn pri" type="button" style="width: 100%;" disabled aria-describedby="add-why">Add to Inbox</button><span class="sub" id="add-why">Storage on this phone isn’t available, so a capture can’t be queued.</span></sc-if>
+      <sc-if value="{{showOnlineNote}}" hint-placeholder-val="{{false}}"><span class="sub">You’re online, so this goes straight to your Inbox.</span></sc-if>
+    </div>
+    <sc-if value="{{showQueue}}" hint-placeholder-val="{{true}}"><section class="col" style="gap: 0;" aria-labelledby="ws-h">
+      <span id="ws-h" class="lbl" style="padding-bottom: 4px;">Waiting to sync ({{count}})</span>
+      <sc-for list="{{pending}}" as="p" hint-placeholder-count="2">
+        <div class="li" style="min-height: 44px;"><span class="col" style="flex: 1; gap: 0;"><span>{{p.text}}</span><span class="sub">{{p.when}}</span></span><span class="bd info">Will sync</span></div>
+      </sc-for>
+    </section></sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["ready","online","storage","discard","photos","photosLimit","photoTooBig"],"default":"ready"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  // Each editor's formatting toolbar can be hidden; it starts shown.
+  bar(k) {
+    const hide = !!this.state['hide-' + k];
+    return { barHidden: hide, barShown: !hide, toggleBar: () => this.setState({ ['hide-' + k]: !hide }) };
+  }
+  constructor(props) {
+    super(props);
+    const st = props.state ?? 'ready';
+    const n = st === 'photos' ? 2 : st === 'photosLimit' ? 4 : 0;
+    this.state = { draftV: 'Gate latch is sticking again', draftSeed: 'Gate latch is sticking again', draftRev: 0, photos: ['1.8 MB', '2.4 MB', '0.9 MB', '3.1 MB'].slice(0, n), pending: st === 'online' ? [] : [{ text: 'something about a garden someday', when: '9:31 am' }, { text: 'Ask Priya about the designer intro', when: '9:34 am' }] };
+  }
+  renderVals() {
+    const s = this.state; const st = this.props.state ?? 'ready';
+    const n = s.photos.length; const full = n >= 4;
+    return { theme: this.props.theme ?? 'light',
+      captureEd: { ...this.bar('draft'), seed: s.draftSeed, key: 'draft-' + s.draftRev, type: (e) => this.setState({ draftV: e.target.innerText }) }, noteEd: this.bar('note'), count: s.pending.length, pending: s.pending,
+      showOffline: st !== 'online' && st !== 'storage', showStorage: st === 'storage', showDiscard: st === 'discard', showOnlineNote: st === 'online',
+      showQueue: s.pending.length > 0, canAdd: st !== 'storage', cannotAdd: st === 'storage',
+      count_label: n + ' of 4 photos', hasPhotos: n > 0,
+      photos: s.photos.map((size, i) => ({ size, n: i + 1, remove: () => this.setState({ photos: s.photos.filter((x, j) => j !== i) }) })),
+      attachOff: full, attach: () => { if (!full) this.setState({ photos: s.photos.concat(['1.5 MB']) }); },
+      photoHelp: full ? 'Limit reached: 4 photos per capture. Remove one to attach another.' : 'Up to 4 photos, 4 MB each.',
+      tooBig: st === 'photoTooBig',
+      add: () => { if (!s.draftV.trim()) return; this.setState({ pending: st === 'online' ? [] : s.pending.concat([{ text: s.draftV, when: 'just now' }]), draftV: '', draftSeed: '', draftRev: s.draftRev + 1 }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

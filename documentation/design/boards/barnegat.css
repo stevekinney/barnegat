@@ -1,0 +1,484 @@
+/* Barnegat prototype: the shared sheet every numbered board links after ds/cinder/tokens.css.
+   Everything here is drawn from Cinder (corvidae/components/cinder) as Interborough and Sempiternal use it:
+   Cinder's own tokens, unchanged in both themes; a full-height Sidebar with the product name at its top and
+   vertical NavigationItems; a 52px top bar in the page column with the page's trail and a search field;
+   pill Buttons; Card, Badge, Callout, SegmentedControl, Kbd and the control frame as Cinder draws them.
+   No token is overridden here. */
+
+/* ---- aliases the boards' own styles read ---- */
+:root,[data-theme]{
+  --font-sans:var(--cinder-font-sans);--font-mono:var(--cinder-font-mono);
+  --radius:var(--cinder-radius-md);--radius-md:var(--cinder-radius-md);--radius-lg:var(--cinder-radius-lg);--radius-xl:var(--cinder-radius-lg);
+  --b-sidebar-w:240px;--b-topbar-h:52px;
+}
+
+/* ---- foundation ---- */
+body{margin:0;font-family:var(--cinder-font-sans);font-size:var(--cinder-text-base);line-height:var(--cinder-leading-normal);color:var(--cinder-text-default);background:var(--cinder-surface-canvas);-webkit-font-smoothing:antialiased}
+[data-theme]{color:var(--cinder-text-default);font-family:var(--cinder-font-sans);font-size:var(--cinder-text-base);line-height:var(--cinder-leading-normal);container:app / inline-size}
+[data-theme]:not(.overlay){background:var(--cinder-surface-canvas)}
+a{color:var(--cinder-accent-text);text-underline-offset:2px}
+a:hover{color:var(--cinder-accent-text-hover,var(--cinder-accent-text))}
+h1,h2,h3,p{margin:0}
+h1{font-size:var(--cinder-text-page-title);font-weight:var(--cinder-font-semibold);line-height:var(--cinder-leading-tight);letter-spacing:var(--cinder-tracking-display)}
+h2{font-size:var(--cinder-text-lg);font-weight:var(--cinder-font-semibold);line-height:var(--cinder-leading-tight)}
+h3{font-size:var(--cinder-text-base);font-weight:var(--cinder-font-semibold);line-height:var(--cinder-leading-tight)}
+.display{font-size:var(--cinder-text-4xl);line-height:1.1;font-weight:var(--cinder-font-semibold);letter-spacing:var(--cinder-tracking-display)}
+strong,b{font-weight:var(--cinder-font-semibold)}
+button,input,select,textarea{font-family:inherit}
+button{font-size:inherit}
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+main p,.dialog p{max-width:72ch}
+.mut{color:var(--cinder-text-muted)}
+.sub{color:var(--cinder-text-subtle);font-size:var(--cinder-text-sm)}
+.lbl{font-size:var(--cinder-text-sm);font-weight:var(--cinder-font-medium);color:var(--cinder-text-muted)}
+.optional{font-weight:var(--cinder-font-normal);color:var(--cinder-text-subtle);margin-left:6px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- layout helpers ---- */
+.row{display:flex;gap:var(--cinder-space-2);align-items:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:var(--cinder-space-2)}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--cinder-space-3);flex-wrap:wrap}
+.split{display:flex;gap:var(--cinder-space-6);flex-wrap:wrap;align-items:flex-start}
+.split>.a{flex:3 1 420px;min-width:0;display:flex;flex-direction:column;gap:var(--cinder-space-4)}
+.split>.b{flex:2 1 300px;min-width:0;display:flex;flex-direction:column;gap:var(--cinder-space-4)}
+
+/* ==== The shell: Cinder Sidebar on the left, full height; top bar and page in the column beside it ==== */
+/* The shell is the size container, so a container query can only move its children: the first column is as
+   wide as the sidebar in it, and collapses to nothing when the sidebar becomes the bottom bar. */
+.shell{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;align-items:stretch;min-height:var(--board-h,900px)}
+.shell > .nav{grid-column:1;grid-row:1 / -1;width:var(--b-sidebar-w)}
+/* The sidebar stays in view while the page scrolls, Settings pinned to its foot. */
+@container app (min-width: 760.01px){.shell > .nav{position:sticky;top:0;align-self:start;height:var(--board-h,900px);overflow-y:auto}}
+.shell > .topbar{grid-column:2;grid-row:1}
+.shell > .main{grid-column:2;grid-row:2}
+
+/* Sidebar: Cinder's surface with the page hairline on its inside edge. */
+.nav{box-sizing:border-box;width:auto;display:flex;flex-direction:column;gap:2px;padding:0 var(--cinder-space-2) var(--cinder-space-3);background:var(--cinder-surface);border-right:1px solid var(--cinder-border)}
+/* Product name at the top of the sidebar: Sempiternal's mark and wordmark, set at Interborough's size. */
+.brand{display:flex;align-items:center;gap:var(--cinder-space-2);min-height:var(--b-topbar-h);box-sizing:border-box;padding:0 var(--cinder-space-2);margin-bottom:var(--cinder-space-1);color:var(--cinder-text-default);text-decoration:none;font-size:var(--cinder-text-lg);font-weight:var(--cinder-font-semibold);letter-spacing:-0.01em;line-height:1;flex:none}
+.brand:hover{color:var(--cinder-text-default)}
+.brand svg{flex:none;width:20px;height:20px;color:var(--cinder-accent-text)}
+.brand:focus-visible{outline:2px solid var(--cinder-ring-color);outline-offset:-2px;border-radius:var(--cinder-radius-sm)}
+/* NavigationItem, vertical variant. */
+.nl{display:flex;justify-content:space-between;align-items:center;gap:var(--cinder-space-2);min-height:2rem;padding:0 var(--cinder-space-2);border-radius:var(--cinder-radius-sm);color:var(--cinder-text-muted);text-decoration:none;font-size:var(--cinder-text-sm);font-weight:var(--cinder-font-medium);line-height:1.25rem}
+@media (hover:hover){.nl:not(.on):hover{background:var(--cinder-surface-hover);color:var(--cinder-text-default)}}
+.nl.on{background:var(--cinder-selected-background);color:var(--cinder-text-default);font-weight:var(--cinder-font-semibold)}
+.nl:focus-visible{outline:none;box-shadow:inset 0 0 0 var(--cinder-ring-width) var(--cinder-ring-color)}
+.nli{display:inline-flex;align-items:center;gap:var(--cinder-space-2);min-width:0}
+.nli svg{flex:none;width:16px;height:16px;color:var(--cinder-text-subtle)}
+.nl:hover .nli svg{color:currentColor}
+.nl.on .nli svg{color:var(--cinder-accent-text)}
+.nl .sub{font-size:var(--cinder-text-sm);font-variant-numeric:tabular-nums}
+.nl-more{display:none}
+.navcap{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:2rem;padding:0 var(--cinder-space-3);margin:0 0 var(--cinder-space-2);border:1px solid var(--cinder-border-control);border-radius:var(--cinder-radius-full);background:var(--cinder-surface-raised);color:var(--cinder-text-default);text-decoration:none;font-size:var(--cinder-text-sm);font-weight:var(--cinder-font-medium)}
+.navcap:hover{background:var(--cinder-surface-raised-hover);color:var(--cinder-text-default)}
+.navcap .plus{color:var(--cinder-accent-text);font-weight:600;margin-right:4px}
+
+/* Top bar (Interborough's): the page's trail, then the search field, on the page column's surface. */
+.topbar{display:flex;align-items:center;gap:var(--cinder-space-2);min-height:var(--b-topbar-h);box-sizing:border-box;padding:0 var(--cinder-space-4) 0 var(--cinder-space-6);background:var(--cinder-surface);border-bottom:1px solid var(--cinder-border);position:relative}
+.topbar > .brand{display:none}
+.topbar > span[aria-hidden]{display:none}
+.crumbs{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:var(--cinder-space-1-5);font-size:var(--cinder-text-sm);line-height:1.25rem;white-space:nowrap;overflow:hidden;color:var(--cinder-text-muted)}
+.crumbs a{color:var(--cinder-text-muted);text-decoration:none}
+.crumbs a:hover{color:var(--cinder-text-default);text-decoration:underline}
+.crumbs .sep{color:var(--cinder-text-subtle)}
+.crumbs [aria-current]{color:var(--cinder-text-default);font-weight:var(--cinder-font-semibold);overflow:hidden;text-overflow:ellipsis}
+/* The search trigger is a ghost Button that keeps a field's resting fill and rule. */
+.cmdk{margin-inline-start:auto;flex:0 1 auto;inline-size:max(300px,13rem);min-width:0;box-sizing:border-box;display:flex;align-items:center;gap:var(--cinder-space-1-5);height:var(--cinder-control-height-md);padding:0 var(--cinder-space-1) 0 var(--cinder-space-3);border:1px solid var(--cinder-border-muted);border-radius:var(--cinder-radius-full);background:color-mix(in oklch,var(--cinder-surface),var(--cinder-text-default) 4%);color:var(--cinder-text-muted);text-decoration:none;font-size:var(--cinder-text-sm);font-weight:var(--cinder-font-medium);white-space:nowrap}
+.cmdk svg{flex:none}
+@media (hover:hover){.cmdk:hover{background:var(--cinder-surface-hover);border-color:var(--cinder-border);color:var(--cinder-text-default)}}
+.cmdk:focus-visible{outline:2px solid var(--cinder-ring-color);outline-offset:2px}
+.cmdk-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cmdk .kbd,.cmdk .kbds{margin-inline-start:auto}
+.kbds{display:inline-flex;gap:2px;flex:none}
+
+/* The page column (Interborough's outlet): one gutter, one block step. */
+.main{min-width:0;box-sizing:border-box;padding:var(--cinder-space-5) var(--cinder-space-6) var(--cinder-space-8);display:flex;flex-direction:column;gap:var(--cinder-space-5)}
+
+@container app (max-width: 1100px){.shell > .nav{width:208px}.main{padding-inline:var(--cinder-space-5)}}
+
+/* Phone width: the top bar holds the trail and a search button; the sidebar becomes Cinder's bottom NavigationBar. */
+@container app (max-width: 760px){
+.shell > .topbar{grid-column:1 / -1;grid-row:1;position:sticky;top:0;z-index:2;padding:0 var(--cinder-space-2) 0 var(--cinder-space-4)}
+.shell > .main{grid-column:1 / -1;grid-row:2;padding:var(--cinder-space-4) var(--cinder-space-4) var(--cinder-space-6);gap:var(--cinder-space-4);--tabbar-h:72px}
+.shell > .nav{grid-column:1 / -1;grid-row:3;width:auto;position:sticky;bottom:0;z-index:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:4px 4px 20px;border-right:0;border-top:1px solid var(--cinder-border);background:var(--cinder-surface)}
+.shell > .nav > .brand,.shell > .nav > div{display:none}
+.shell > .nav .nl:not(.nl-more):is([href^="Projects"],[href^="People"],[href^="Calendar"],[href^="Library"],[href^="Settings"]),.shell > .nav .nl.sec{display:none}
+.shell > .nav .nl,.shell > .nav .nl-more{display:flex;justify-content:center;min-height:48px;padding:0;border-radius:var(--cinder-radius-md);background:transparent;font-size:var(--cinder-text-xs);font-weight:var(--cinder-font-medium);color:var(--cinder-text-muted)}
+.shell > .nav .nl.on{background:transparent;color:var(--cinder-accent-text);font-weight:var(--cinder-font-semibold)}
+.shell > .nav .nl .sub{display:none}
+.shell > .nav .nli{flex-direction:column;gap:3px}
+.shell > .nav .nli svg{width:22px;height:22px;color:inherit}
+.shell > .nav:has(.nl.on:not(.nl-more):is([href^="Projects"],[href^="People"],[href^="Calendar"],[href^="Library"],[href^="Settings"],.sec)) .nl-more{color:var(--cinder-accent-text);font-weight:var(--cinder-font-semibold)}
+.crumbs{font-size:var(--cinder-text-base)}
+.cmdk{position:relative;inline-size:44px;height:44px;flex:none;padding:0;justify-content:center;border-color:transparent;background:transparent;color:var(--cinder-text-default)}
+.cmdk-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cmdk .kbd,.cmdk .kbds{display:none}
+h1{font-size:var(--cinder-text-2xl)}
+.display{font-size:var(--cinder-text-3xl)}
+}
+
+/* ==== Components ==== */
+
+/* Card: raised surface, hairline edge, surface radius. */
+.card{background:var(--cinder-surface-raised);border:1px solid var(--cinder-border);border-radius:var(--cinder-radius-lg);padding:var(--cinder-space-4);box-sizing:border-box;min-width:0}
+.card .hd .btn{min-height:var(--cinder-control-height-xs);height:var(--cinder-control-height-xs);margin-block:-2px;padding:0 var(--cinder-space-2-5);font-size:var(--cinder-text-xs)}
+
+/* Button: Cinder's pill. Secondary by default; .pri primary; .gh ghost; .dan ghost-danger. */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--cinder-space-1-5);min-height:var(--cinder-control-height-md);padding:0 var(--cinder-space-4);border:1px solid var(--cinder-border-control);border-radius:var(--cinder-radius-full);background:var(--cinder-surface-raised);font:inherit;font-size:var(--cinder-text-sm);font-weight:var(--cinder-font-medium);line-height:1;color:var(--cinder-text-default);text-decoration:none;box-sizing:border-box;cursor:pointer;white-space:nowrap}
+@media (hover:hover){.btn:hover{background:var(--cinder-surface-raised-hover);color:var(--cinder-text-default)}}
+.btn.pri{background:var(--cinder-accent-solid);border-color:transparent;color:var(--cinder-accent-contrast)}
+@media (hover:hover){.btn.pri:hover{background:var(--cinder-accent-solid-hover);color:var(--cinder-accent-contrast)}}
+.btn.gh{background:transparent;border-color:transparent;color:var(--cinder-text-muted)}
+@media (hover:hover){.btn.gh:hover{background:var(--cinder-surface-hover);color:var(--cinder-text-default)}}
+.btn.dan{background:transparent;border-color:var(--cinder-status-danger-border);color:var(--cinder-status-danger-text)}
+@media (hover:hover){.btn.dan:hover{background:var(--cinder-status-danger-background);color:var(--cinder-status-danger-text)}}
+.btn.gh.dan{border-color:transparent}
+.btn.sm{min-height:var(--cinder-control-height-sm);padding:0 var(--cinder-space-3)}
+.btn.lg{min-height:var(--cinder-control-height-lg);padding:0 var(--cinder-space-4);font-size:var(--cinder-text-md)}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 var(--cinder-ring-offset) var(--cinder-ring-offset-color),0 0 0 calc(var(--cinder-ring-offset) + var(--cinder-ring-width)) var(--cinder-ring-color)}
+.btn:active{transform:translateY(1px)}
+button:disabled,.btn[aria-disabled=true],input:disabled,select:disabled,textarea:disabled{opacity:.5;cursor:not-allowed}
+button:disabled:active{transform:none}
+
+/* Kbd. Inside a control the shortcut is a quiet glyph instead (Button's shortcut slot). */
+.kbd,kbd{display:inline-flex;align-items:center;justify-content:center;min-width:1.25rem;height:1.25rem;box-sizing:border-box;padding:0 var(--cinder-space-1-5);font-family:var(--cinder-font-sans);font-size:var(--cinder-text-2xs);font-weight:var(--cinder-font-medium);line-height:1;color:var(--cinder-text-default);background:var(--cinder-surface-raised);border:1px solid var(--cinder-border);border-radius:var(--cinder-radius-sm);box-shadow:inset 0 -1px 0 var(--cinder-border-muted)}
+.btn .kbd,.navcap .kbd,.nl .kbd,.pal-row .kbd,.pal-foot .kbd{min-width:0;height:auto;border:0;background:transparent;box-shadow:none;padding:0;font-size:var(--cinder-text-xs);opacity:.72;color:inherit}
+.btn.pri .kbd{color:inherit}
+@container app (max-width: 760px){.btn .kbd,.navcap .kbd,.nl .kbd{display:none}}
+
+/* Badge. */
+.bd{display:inline-flex;align-items:center;gap:var(--cinder-space-1);padding:var(--cinder-space-0-5) var(--cinder-space-2);font-size:var(--cinder-text-xs);font-weight:var(--cinder-font-medium);line-height:1.25;border-radius:var(--cinder-radius-sm);border:1px solid var(--cinder-border);background:var(--cinder-surface-inset);color:var(--cinder-text-default);white-space:nowrap}
+.bd.info{border-color:var(--cinder-status-info-border);background:var(--cinder-status-info-background);color:var(--cinder-status-info-text)}
+.bd.warn{border-color:var(--cinder-status-warning-border);background:var(--cinder-status-warning-background);color:var(--cinder-status-warning-text)}
+.bd.ok{border-color:var(--cinder-status-success-border);background:var(--cinder-status-success-background);color:var(--cinder-status-success-text)}
+.bd.dan{border-color:var(--cinder-status-danger-border);background:var(--cinder-status-danger-background);color:var(--cinder-status-danger-text)}
+.bd.sug{border:1px solid var(--cinder-accent-border,var(--cinder-status-info-border));background:var(--cinder-accent-background);color:var(--cinder-accent-text)}
+
+/* Callout: tinted, borderless, medium radius, small text. */
+.co{border-radius:var(--cinder-radius-md);padding:var(--cinder-space-3);display:flex;gap:var(--cinder-space-3);align-items:flex-start;flex-wrap:wrap;background:var(--cinder-status-info-background);color:var(--cinder-text-default);font-size:var(--cinder-text-sm);line-height:var(--cinder-leading-normal)}
+.co.warn{background:var(--cinder-status-warning-background)}
+.co.dan{background:var(--cinder-status-danger-background)}
+.co.ok{background:var(--cinder-status-success-background)}
+.co strong{font-size:var(--cinder-text-sm)}
+
+/* Rows and lists: flat rows separated by a muted rule. */
+.li{display:flex;align-items:center;gap:var(--cinder-space-3);padding:var(--cinder-space-2-5) 0;border-top:1px solid var(--cinder-border-muted);flex-wrap:wrap}
+.card > .li:first-child,.card > sc-for > .li:first-child{border-top:0}
+.well{background:transparent;border-radius:0;padding:var(--cinder-space-2-5) 0;border-top:1px solid var(--cinder-border-muted)}
+/* A divider separates two things: the first block in a column draws none. */
+.well:first-child,.rec:first-child,.sugbox:first-child{border-top:0;padding-top:0}
+.rec{display:flex;flex-direction:column;gap:6px;background:transparent;border:0;border-top:1px solid var(--cinder-border-muted);border-radius:0;padding:var(--cinder-space-3) 0}
+.rec.dash,.rec.flag{background:transparent;border:0;border-top:1px solid var(--cinder-border-muted);border-radius:0;padding:var(--cinder-space-3) 0}
+.rec input,.rec textarea,.rec.dash input{border-color:transparent;background:transparent;font-weight:600;padding:4px 6px;margin:-4px -6px;width:calc(100% + 12px);box-sizing:border-box}
+.rec input:hover,.rec textarea:hover{background:var(--cinder-surface-hover)}
+.rec input:focus,.rec textarea:focus{outline:2px solid var(--cinder-ring-color);outline-offset:0;background:var(--cinder-control-background)}
+.rec > .bd,.rec > .row > .bd{align-self:flex-start;background:none;border:0;padding:0;font-size:var(--cinder-text-xs);font-weight:var(--cinder-font-semibold);color:var(--cinder-text-subtle)}
+.rec > .row > .bd.warn{color:var(--cinder-status-warning-text)}
+.rec > .row > .bd.dan{color:var(--cinder-status-danger-text)}
+.sugbox{background:transparent;border:0;border-top:1px solid var(--cinder-border-muted);border-radius:0;padding:var(--cinder-space-3) 0}
+.sugbox input{background:var(--cinder-control-background)}
+.dash{border-style:dashed;border-color:var(--cinder-accent-text)}
+.flag{border-color:var(--cinder-status-warning-border);background:var(--cinder-status-warning-background)}
+.plain{list-style:none;margin:0;padding:0}
+
+/* Control frame: Input, Select, Textarea. */
+.fld{display:flex;flex-direction:column;gap:var(--cinder-space-1-5);font-size:var(--cinder-text-sm);font-weight:var(--cinder-font-medium)}
+input,select,textarea{font:inherit;font-size:var(--cinder-text-base);font-weight:var(--cinder-font-normal);min-height:var(--cinder-control-height-md);padding:0 var(--cinder-space-2-5);border:1px solid var(--cinder-control-border);border-radius:var(--cinder-control-radius);background:var(--cinder-control-background);color:var(--cinder-text-default);box-sizing:border-box}
+textarea{padding:var(--cinder-space-2) var(--cinder-space-2-5);line-height:var(--cinder-leading-normal)}
+@media (hover:hover){input:not([type=checkbox]):not([type=radio]):hover,select:hover,textarea:hover{border-color:var(--cinder-control-border-hover)}}
+input:not([type=checkbox]):not([type=radio]):focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--cinder-ring-color);outline-offset:-1px;border-color:transparent}
+input[aria-invalid=true],textarea[aria-invalid=true]{border-color:var(--cinder-control-border-invalid)}
+@media (max-width:640px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}}
+
+/* Checkbox and Radio, drawn as Cinder's. */
+input[type=checkbox],input[type=radio]{appearance:none;-webkit-appearance:none;min-height:0;width:1.125rem;height:1.125rem;padding:0;margin:0;border:1px solid var(--cinder-control-border);background:var(--cinder-control-background);display:inline-grid;place-content:center;flex-shrink:0;cursor:pointer;transition:border-color 120ms,background 120ms;box-sizing:border-box}
+input[type=checkbox]{border-radius:var(--cinder-radius-sm)}
+input[type=radio]{border-radius:50%}
+@media (hover:hover){input[type=checkbox]:hover,input[type=radio]:hover{border-color:var(--cinder-control-border-hover)}}
+input[type=checkbox]:checked{background:var(--cinder-accent-solid);border-color:var(--cinder-accent-solid)}
+input[type=checkbox]::after{content:"";width:.875rem;height:.875rem;background:var(--cinder-accent-contrast);opacity:0;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M12.7 4.3L6.5 10.6 3.3 7.4 2 8.7l4.5 4.5 7.6-7.6z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M12.7 4.3L6.5 10.6 3.3 7.4 2 8.7l4.5 4.5 7.6-7.6z'/%3E%3C/svg%3E") center/contain no-repeat}
+input[type=checkbox]:checked::after{opacity:1}
+input[type=radio]:checked{border-color:var(--cinder-accent-solid);box-shadow:inset 0 0 0 4px var(--cinder-accent-solid)}
+input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:none;box-shadow:0 0 0 2px var(--cinder-surface-raised),0 0 0 4px var(--cinder-ring-color)}
+.phone input[type=checkbox]{width:1.375rem;height:1.375rem}
+.li:has(> input[type=checkbox]),.li:has(> input[type=radio]),label.row:has(> input[type=checkbox]),label.row:has(> input[type=radio]){align-items:baseline;flex-wrap:nowrap}
+.li > input[type=checkbox],.li > input[type=radio],label.row > input[type=checkbox],label.row > input[type=radio]{transform:translateY(3px)}
+
+/* Switch: Cinder Toggle. */
+input[type=checkbox].switch{appearance:none;-webkit-appearance:none;flex:none;box-sizing:border-box;width:36px;height:20px;margin:0;border:0;border-radius:999px;background:var(--cinder-border-control);display:inline-block;position:relative;cursor:pointer;transition:background-color .15s}
+input[type=checkbox].switch::after{content:"";opacity:1;-webkit-mask:none;mask:none;position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:var(--cinder-shadow-sm);transition:transform .15s}
+input[type=checkbox].switch:checked{background:var(--cinder-accent-solid)}
+input[type=checkbox].switch:checked::after{transform:translateX(16px)}
+input[type=checkbox].switch:focus-visible{outline:2px solid var(--cinder-ring-color);outline-offset:2px;box-shadow:none}
+
+/* Tabs: NavigationItem, horizontal. */
+.tabs{display:flex;gap:var(--cinder-space-1);border-bottom:1px solid var(--cinder-border);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
+.tabs::-webkit-scrollbar{display:none}
+.tabs > *{flex:none;white-space:nowrap;scroll-snap-align:start}
+.tab{display:inline-flex;align-items:center;gap:var(--cinder-space-1-5);min-height:2.25rem;padding:0 var(--cinder-space-3);color:var(--cinder-text-muted);text-decoration:none;font:inherit;font-size:var(--cinder-text-sm);font-weight:var(--cinder-font-medium);border:0;border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:var(--cinder-radius-sm) var(--cinder-radius-sm) 0 0;background:transparent;cursor:pointer}
+@media (hover:hover){.tab:hover{color:var(--cinder-text-default);background:var(--cinder-surface-hover)}}
+.tab.on{color:var(--cinder-text-default);border-bottom-color:var(--cinder-accent-solid);font-weight:var(--cinder-font-semibold)}
+.tabs .bd{background:none;border:0;padding:0;font-size:var(--cinder-text-sm);font-weight:var(--cinder-font-normal);color:var(--cinder-text-subtle);font-variant-numeric:tabular-nums}
+.tab.on .bd{color:var(--cinder-text-muted)}
+@media (max-width:900px){.tabs{mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}}
+
+/* SegmentedControl. */
+.seg{display:inline-flex;padding:2px;gap:2px;background:var(--cinder-surface-inset);border-radius:var(--cinder-radius-md);flex-wrap:nowrap;align-self:flex-start;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none;box-sizing:border-box}
+.seg > *{flex:none;white-space:nowrap}
+.seg button,.seg a{min-height:calc(var(--cinder-control-height-md) - 4px);padding:0 var(--cinder-space-3);border:0;border-radius:calc(var(--cinder-radius-md) - 2px);background:transparent;font:inherit;font-size:var(--cinder-text-sm);font-weight:var(--cinder-font-medium);color:var(--cinder-text-muted);text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+@media (hover:hover){.seg button:not(.on):hover,.seg a:not(.on):hover{color:var(--cinder-text-default)}}
+.seg .on{background:var(--cinder-surface-raised);color:var(--cinder-text-default);box-shadow:var(--cinder-shadow-sm)}
+@media (max-width:640px){.seg.many{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));width:100%;overflow:visible}.seg.many > *{justify-content:center;white-space:normal;text-align:center}}
+/* Prototype example-state switchers are marked as canvas-only so nobody reads them as product controls. */
+.seg[aria-label^="Example"]{background:transparent;flex-wrap:wrap;overflow:visible}
+.seg[aria-label^="Example"]::before{content:"Example";align-self:center;padding:0 6px 0 8px;font-size:var(--cinder-text-xs);font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--cinder-text-subtle)}
+
+/* Choice rows: a radio mark and its words, flat. */
+.opt{display:flex;gap:var(--cinder-space-2-5);align-items:flex-start;padding:var(--cinder-space-3);border:1px solid var(--cinder-border);border-radius:var(--cinder-radius-md);background:var(--cinder-surface-raised);cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%;box-sizing:border-box;text-decoration:none}
+.opt:hover{background:var(--cinder-surface-raised-hover);color:inherit}
+.opt.on{border-color:var(--cinder-accent-solid);box-shadow:0 0 0 1px var(--cinder-accent-solid)}
+.opt[role=radio]{border:0;background:transparent;box-shadow:none;padding:var(--cinder-space-2-5) var(--cinder-space-3);border-radius:var(--cinder-radius-md)}
+.opt[role=radio]::before{content:"";flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;box-sizing:border-box;border:1px solid var(--cinder-control-border);background:var(--cinder-control-background)}
+.opt[role=radio]:hover{background:var(--cinder-surface-hover)}
+.opt[role=radio].on{background:var(--cinder-selected-background);box-shadow:none}
+.opt[role=radio].on::before{border-color:var(--cinder-accent-solid);box-shadow:inset 0 0 0 4px var(--cinder-control-background);background:var(--cinder-accent-solid)}
+
+.stepper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:var(--cinder-text-sm);color:var(--cinder-text-subtle)}
+.stepper .now{color:var(--cinder-text-default);font-weight:600}.stepper .done{color:var(--cinder-text-muted)}
+
+/* Dialog over a scrim (Modal). */
+.overlay{position:relative;min-height:var(--board-h,900px);background:linear-gradient(var(--cinder-overlay-backdrop),var(--cinder-overlay-backdrop)),var(--cinder-surface-canvas);display:flex;align-items:flex-start;justify-content:center;padding:96px 16px;box-sizing:border-box}
+.dialog{width:100%;max-width:640px;background:var(--cinder-surface-raised);border:1px solid var(--cinder-border);border-radius:var(--cinder-overlay-radius);box-shadow:var(--cinder-shadow-overlay);padding:var(--cinder-space-6);box-sizing:border-box;display:flex;flex-direction:column;gap:var(--cinder-space-4)}
+.dialog h1{font-size:var(--cinder-text-xl)}
+@container app (max-width: 760px){
+.dialog{position:absolute;left:0;right:0;bottom:0;width:auto;max-width:none !important;max-height:calc(100% - 48px);overflow-y:auto;border-radius:var(--cinder-radius-lg) var(--cinder-radius-lg) 0 0;padding:12px 16px 32px;border-bottom:0}
+.dialog::before{content:"";display:block;width:36px;height:4px;border-radius:2px;background:var(--cinder-border-strong);margin:0 auto 4px}
+.cl-list{display:none !important}
+.week{grid-template-columns:1fr !important;min-width:0 !important}
+.week>section{min-height:0 !important}
+.filters{flex-direction:column;align-items:stretch !important;gap:12px !important}.filters > .col{min-width:0}
+}
+
+/* Command palette (CommandPalette). */
+.palette{max-width:640px;width:100%;padding:0;gap:0;overflow:hidden}
+.pal-in{display:flex;align-items:center;gap:10px;padding:0 8px 0 16px;min-height:52px;border-bottom:1px solid var(--cinder-border-muted);color:var(--cinder-text-subtle)}
+.pal-in input{flex:1;min-width:0;border:0;background:transparent;font-size:var(--cinder-text-lg);padding:0;min-height:0;color:var(--cinder-text-default)}
+.pal-in input:focus,.pal-in input:focus-visible{outline:none}
+.pal-in:focus-within{box-shadow:inset 0 -2px 0 var(--cinder-ring-color)}
+.pal-list{display:flex;flex-direction:column;padding:6px;max-height:520px;overflow-y:auto}
+.pal-grp{font-size:var(--cinder-text-xs);font-weight:600;color:var(--cinder-text-subtle);padding:10px 10px 4px}
+.pal-row{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:36px;padding:0 10px;border-radius:var(--cinder-radius-sm);color:var(--cinder-text-default);text-decoration:none;font-size:var(--cinder-text-sm)}
+.pal-row:hover,.pal-row[aria-selected="true"]{background:var(--cinder-surface-hover)}
+.pal-row .ic{color:var(--cinder-text-subtle);display:inline-flex}
+.pal-row[aria-selected="true"] .ic{color:var(--cinder-accent-text)}
+.pal-row .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pal-row .m{font-size:var(--cinder-text-sm);color:var(--cinder-text-subtle);white-space:nowrap}
+.pal-foot{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;padding:8px 16px;border-top:1px solid var(--cinder-border-muted);font-size:var(--cinder-text-xs);color:var(--cinder-text-subtle)}
+@container app (max-width: 760px){.pal-row{min-height:44px}.pal-row .kbd{display:none}.pal-foot{display:none}}
+
+/* Phone frames. */
+.phone{width:100%;max-width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:var(--cinder-surface-canvas);overflow:hidden}
+.phone .btn{min-height:44px}.phone .btn.sm{min-height:36px}
+.tabbar,.tb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;border-top:1px solid var(--cinder-border);background:var(--cinder-surface);padding:6px 8px 24px;flex:none}
+.tabbar a,.tb a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;font-size:var(--cinder-text-xs);font-weight:var(--cinder-font-medium);color:var(--cinder-text-muted);text-decoration:none}
+.tabbar a.on,.tb a.on{color:var(--cinder-accent-text);font-weight:var(--cinder-font-semibold)}
+.tb a svg{width:22px;height:22px}
+/* AppBar. */
+.appbar{position:relative;z-index:2;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;padding:4px 8px;background:var(--cinder-surface);border-bottom:1px solid var(--cinder-border)}
+.appbar-title{margin:0;font-size:var(--cinder-text-lg);font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0}
+.appbar-title .sub{font-weight:400;margin-left:4px}
+.appbar-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;color:var(--cinder-accent-text);text-decoration:none;justify-self:start}
+.appbar > :last-child{justify-self:end}
+.appbar-btn:hover{background:var(--cinder-surface-hover)}
+/* InspectorRow groups. */
+.prop-group{display:flex;flex-direction:column;background:var(--cinder-surface-raised);border:1px solid var(--cinder-border);border-radius:var(--cinder-radius-lg);padding-left:14px}
+.prop-row{display:grid;grid-template-columns:84px minmax(0,1fr) 16px;align-items:center;gap:12px;min-height:44px;padding-right:12px;color:inherit;text-decoration:none}
+.prop-row + .prop-row{border-top:1px solid var(--cinder-border-muted)}
+.prop-row > :nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Grouped lists: GroupedList with a quiet header, StatusDot and words for status. */
+.lgrp{display:flex;flex-direction:column}
+.lgrp + .lgrp{margin-top:var(--cinder-space-2)}
+.lgrp-h{font-size:var(--cinder-text-sm) !important;font-weight:var(--cinder-font-semibold);color:var(--cinder-text-muted);padding:8px 0 4px;margin:0}
+.lgrp-h .sub{font-weight:400}
+.lgrp .li{padding:10px 0;border-top:1px solid var(--cinder-border-muted)}
+.lgrp .li .bd,.lgrp .lrow .bd{background:none;border:0;padding:0;font-size:var(--cinder-text-sm);font-weight:var(--cinder-font-medium);color:var(--cinder-text-muted);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.lgrp .li .bd::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--cinder-text-subtle);flex:none}
+.lgrp .li .bd.warn::before{background:var(--cinder-status-warning-solid)}
+.lgrp .li .bd.dan::before{background:var(--cinder-status-danger-solid)}
+.lgrp .li .bd.info::before{background:var(--cinder-status-info-solid)}
+.lgrp .li .bd.ok::before{background:var(--cinder-status-success-solid)}
+.lgrp .li a{color:inherit;text-decoration:none}
+.lgrp .li a:hover{text-decoration:underline}
+.lrow{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;margin:0;border-top:1px solid var(--cinder-border-muted);border-radius:var(--cinder-radius-sm);color:inherit;text-decoration:none}
+.lrow:hover{background:var(--cinder-surface-hover)}
+.lbody{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ltitle{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lmeta{font-size:var(--cinder-text-sm);color:var(--cinder-text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lwhen{font-size:var(--cinder-text-sm);color:var(--cinder-text-muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.lwhen.now{color:var(--cinder-status-warning-text);font-weight:600}
+.lic{width:32px;height:32px;border-radius:var(--cinder-radius-md);background:color-mix(in oklch,var(--tint) 14%,transparent);position:relative;--tint:var(--cinder-text-muted)}
+.lic::after{content:"";position:absolute;inset:8px;background:var(--tint);-webkit-mask:var(--ic) center / contain no-repeat;mask:var(--ic) center / contain no-repeat}
+.k-project{--tint:var(--cinder-accent-solid);--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'/%3E%3C/svg%3E")}
+.k-action{--tint:var(--cinder-text-muted);--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E")}
+.k-idea{--tint:var(--cinder-text-muted);--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5'/%3E%3Cpath d='M9 18h6'/%3E%3Cpath d='M10 22h4'/%3E%3C/svg%3E")}
+.k-ref{--tint:var(--cinder-text-muted);--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M16 13H8'/%3E%3Cpath d='M16 17H8'/%3E%3C/svg%3E")}
+.k-area{--tint:var(--cinder-text-muted);--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 2 9 5-9 5-9-5 9-5Z'/%3E%3Cpath d='m3 12 9 5 9-5'/%3E%3Cpath d='m3 17 9 5 9-5'/%3E%3C/svg%3E")}
+.k-tickler{--tint:var(--cinder-accent-solid);--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l2 2'/%3E%3Cpath d='M5 3 2 6'/%3E%3Cpath d='m22 6-3-3'/%3E%3C/svg%3E")}
+.k-checklist{--tint:var(--cinder-text-muted);--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 17 2 2 4-4'/%3E%3Cpath d='m3 7 2 2 4-4'/%3E%3Cpath d='M13 6h8'/%3E%3Cpath d='M13 12h8'/%3E%3Cpath d='M13 18h8'/%3E%3C/svg%3E")}
+@container app (max-width: 760px){.lrow{grid-template-columns:28px minmax(0,1fr) auto}.lic{width:28px;height:28px}.lic::after{inset:6px}}
+
+/* Markdown field: Textarea with Write and Preview, and a few formatting buttons. */
+.mdf{position:relative;display:flex;flex-direction:column;border:1px solid var(--cinder-control-border);border-radius:var(--cinder-control-radius);background:var(--cinder-control-background);min-width:0}
+.mdf:focus-within{outline:2px solid var(--cinder-ring-color);outline-offset:-1px;border-color:transparent}
+.mdf-bar{display:flex;align-items:center;gap:2px;padding:4px 6px;border-bottom:1px solid var(--cinder-border-muted);flex-wrap:wrap}
+.mdf-bar[hidden]{display:none}
+.mdf-bar .ib,.mdf-corner{width:28px;min-height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--cinder-radius-sm);background:transparent;color:var(--cinder-text-muted);cursor:pointer}
+.mdf-bar .ib:hover,.mdf-corner:hover{background:var(--cinder-surface-hover);color:var(--cinder-text-default)}
+.mdf-bar .mdf-toggle{margin-left:auto}
+.mdf-corner{position:absolute;top:4px;right:6px}
+.mdf-corner[hidden]{display:none}
+.mdf-body{display:block;box-sizing:border-box;min-height:96px;padding:10px 14px;line-height:1.6;color:inherit;overflow-wrap:anywhere;border-radius:0 0 var(--cinder-control-radius) var(--cinder-control-radius)}
+.mdf:has(> .mdf-corner:not([hidden])) .mdf-body{padding-right:44px}
+.mdf-body:focus,.mdf-body:focus-visible{outline:none}
+.mdf-body:empty::before{content:attr(data-placeholder);color:var(--cinder-text-subtle);pointer-events:none}
+.mdf-body[aria-disabled="true"]{cursor:not-allowed;color:var(--cinder-text-subtle)}
+.mdf-body h3{font-size:var(--cinder-text-lg);margin:12px 0 4px}.mdf-body h3:first-child{margin-top:0}
+.mdf-body ul{margin:0 0 6px;padding-left:20px}.mdf-body p{margin:0 0 6px}
+.mdf-body a{color:var(--cinder-accent-text);text-decoration:underline}
+@container app (max-width: 560px){.mdf-bar .ib,.mdf-corner{width:36px;min-height:36px}.mdf:has(> .mdf-corner:not([hidden])) .mdf-body{padding-right:52px}}
+
+/* Filter chip: Chip with a borderless select. */
+.fchip{position:relative;flex:none;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:var(--cinder-control-height-md);padding:0 10px;border-radius:999px;border:0;background:transparent;font-size:var(--cinder-text-sm);font-weight:500;color:var(--cinder-text-muted);white-space:nowrap}
+.fchip select{appearance:none;-webkit-appearance:none;border:0;background:none;box-shadow:none;margin:0;padding:0 18px 0 0;min-height:0;height:auto;width:auto;min-width:0;max-width:none;flex:none;field-sizing:content;font:inherit;color:var(--cinder-text-default);cursor:pointer}
+.fchip select:focus,.fchip select:focus-visible{outline:none}
+.fchip:focus-within{outline:2px solid var(--cinder-ring-color);outline-offset:1px}
+.fchip:hover{background:var(--cinder-surface-hover)}
+.fchev{position:absolute;right:10px;pointer-events:none}
+.fchips{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+@media (max-width:640px){.fchip select{font-size:16px}}
+
+/* DescriptionList. */
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;align-items:baseline;margin:0}
+.facts dt{font-size:var(--cinder-text-sm);font-weight:500;color:var(--cinder-text-muted);white-space:nowrap}
+.facts dd{margin:0;min-width:0;display:flex;flex-direction:column;gap:2px}
+.facts dd a,.facts dd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.facts dd .wrap{white-space:normal;overflow:visible}
+
+/* State feedback shared by every control. */
+.addrow:focus-within{outline:2px solid var(--cinder-ring-color);outline-offset:2px;border-radius:8px}
+.tab:active,.seg button:active,.seg a:active,.opt:active{transform:translateY(1px)}
+.tab:focus-visible,.seg button:focus-visible,.seg a:focus-visible,.opt:focus-visible{outline:2px solid var(--cinder-ring-color);outline-offset:2px}
+
+/* Board height reaches the page frame through an inherited variable. */
+.overlay,.shell{min-height:var(--board-h,900px)}
+
+/* A focused flow (Clarify, Review, Plan) keeps the same top bar, holding its trail and the flow's own actions. */
+.flowbar{justify-content:space-between;flex-wrap:wrap;gap:var(--cinder-space-3);padding:var(--cinder-space-2) var(--cinder-space-4) var(--cinder-space-2) var(--cinder-space-6)}
+.flowbar > .row:first-child{font-size:var(--cinder-text-sm);gap:var(--cinder-space-1-5)}
+.flowbar > .row:first-child > a{color:var(--cinder-text-muted);text-decoration:none}
+.flowbar > .row:first-child > a:hover{color:var(--cinder-text-default);text-decoration:underline}
+.flowbar > .row:first-child > strong{font-weight:var(--cinder-font-semibold)}
+@container app (max-width: 760px){.flowbar{padding:var(--cinder-space-2) var(--cinder-space-4)}}
+
+/* Account menu: a ghost Button with an Avatar, at the end of the top bar. */
+.acct{display:inline-flex;align-items:center;gap:var(--cinder-space-2);height:var(--cinder-control-height-md);padding:0 var(--cinder-space-2) 0 2px;margin-inline-start:var(--cinder-space-1);border:0;border-radius:var(--cinder-radius-full);background:transparent;color:var(--cinder-text-default);font:inherit;font-size:var(--cinder-text-sm);font-weight:var(--cinder-font-medium);cursor:pointer;flex:none}
+@media (hover:hover){.acct:hover{background:var(--cinder-surface-hover)}}
+.acct:focus-visible{outline:2px solid var(--cinder-ring-color);outline-offset:2px}
+.acct-av{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--cinder-accent-background);color:var(--cinder-accent-text);font-size:var(--cinder-text-xs);font-weight:var(--cinder-font-semibold)}
+.acct-name{max-width:10rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-chev{color:var(--cinder-text-subtle)}
+/* Capture: on a phone the search field becomes an icon, so capture gets its own visible button beside it. */
+.topcap{display:none}
+@container app (max-width: 760px){
+.acct-name,.acct-chev{display:none}.acct{width:44px;height:44px;justify-content:center;padding:0;margin:0}
+.topcap{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;position:relative;border-radius:50%;color:var(--cinder-accent-contrast)}
+.topcap::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--cinder-accent-solid)}
+.topcap svg{position:relative}
+.topcap:focus-visible{outline:2px solid var(--cinder-ring-color);outline-offset:2px}
+.cmdk{margin-inline-start:auto}
+}
+
+/* A row's title opens the item: it reads as the row's title, and underlines on hover. Links in running text keep the link style. */
+.li > a:not(.btn):not(.sub){color:inherit;text-decoration:none}
+.li > a:not(.btn):not(.sub):hover{color:var(--cinder-accent-text);text-decoration:underline}
+/* On a phone the trail keeps the parent and the current page, and shortens the parent before the page. */
+@container app (max-width: 760px){
+.crumbs > :not(:nth-last-child(-n+3)){display:none}
+.crumbs a,.crumbs [aria-current]{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crumbs [aria-current]{flex-shrink:0;max-width:65%}
+}
+/* Motion follows the person's setting, including the durations written directly on controls. */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{transition-duration:0s !important;animation-duration:0s !important;animation-iteration-count:1 !important}}
+input[type=checkbox],input[type=radio]{transition-duration:var(--cinder-duration-fast)}
+@media (max-width:640px){.fchip{font-size:16px}}
+
+/* The Clarify queue: the captures still to clarify, beside every Clarify step. Hidden below 1100 px, where the Inbox is the list. */
+.mlist{flex:0 0 280px;min-width:0;box-sizing:border-box;border-right:1px solid var(--cinder-border);background:var(--cinder-surface);display:flex;flex-direction:column;overflow-y:auto}
+.mhead{display:flex;justify-content:space-between;padding:10px 14px 6px;font-size:12px;font-weight:600;color:var(--cinder-text-muted)}
+.mrow{display:flex;flex-direction:column;gap:1px;width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px solid var(--cinder-border-muted);padding:7px 14px;cursor:pointer;box-sizing:border-box}
+.mrow:hover{background:var(--cinder-surface-hover)}
+.mrow.on{background:var(--cinder-selected-background);color:var(--cinder-text-default)}
+.mrow.on .mtitle{font-weight:600}
+.mtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-width:0}
+.mtitle{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mwhen{font-size:12px;color:var(--cinder-text-subtle);flex:none;font-variant-numeric:tabular-nums}
+.msub{font-size:12px;color:var(--cinder-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mmore{padding:8px 14px;font-size:12px;text-decoration:none}
+@container app (max-width: 1100px){.cl-list{display:none !important}}
+a.mrow{text-decoration:none}
+
+/* ==== Access group additions (shell states, sign-in recovery, confirmations). Additive only. ==== */
+/* Field error text, shared by every screen that shows one. */
+.ferr{margin:0;color:var(--cinder-status-danger-text,var(--cinder-status-danger-solid));font-size:var(--cinder-text-sm);font-weight:var(--cinder-font-medium)}
+/* Skip link: first in tab order, hidden until focused. .show draws the focused look on a board. */
+.skip{position:absolute;left:-9999px;top:8px;z-index:10;display:inline-flex;align-items:center;min-height:var(--cinder-control-height-md);padding:0 var(--cinder-space-4);border-radius:var(--cinder-radius-full);background:var(--cinder-accent-solid);color:var(--cinder-accent-contrast);font-size:var(--cinder-text-sm);font-weight:var(--cinder-font-semibold);text-decoration:none}
+.skip:focus,.skip.show{left:12px;outline:none;box-shadow:0 0 0 var(--cinder-ring-offset) var(--cinder-ring-offset-color),0 0 0 calc(var(--cinder-ring-offset) + var(--cinder-ring-width)) var(--cinder-ring-color)}
+.shell.rel{position:relative}
+/* Shell-level banner above the top bar: offline, signed out, back online. */
+.sbanner{display:flex;align-items:center;gap:var(--cinder-space-3);flex-wrap:wrap;padding:var(--cinder-space-2) var(--cinder-space-4);font-size:var(--cinder-text-sm);line-height:var(--cinder-leading-normal);border-bottom:1px solid var(--cinder-border);background:var(--cinder-status-info-background);color:var(--cinder-text-default)}
+.sbanner.warn{background:var(--cinder-status-warning-background);border-color:var(--cinder-status-warning-border)}
+.sbanner.ok{background:var(--cinder-status-success-background);border-color:var(--cinder-status-success-border)}
+.sbanner .grow{flex:1 1 280px;min-width:0}
+/* Account menu, open under the account button. */
+.acct-menu{position:absolute;top:calc(100% - 4px);right:var(--cinder-space-4);z-index:6;min-width:240px;box-sizing:border-box;padding:var(--cinder-space-1);display:flex;flex-direction:column;gap:2px;background:var(--cinder-surface-raised);border:1px solid var(--cinder-border);border-radius:var(--cinder-radius-lg);box-shadow:var(--cinder-shadow-overlay)}
+.acct-menu-hd{display:flex;align-items:center;gap:var(--cinder-space-2);padding:var(--cinder-space-2);border-bottom:1px solid var(--cinder-border-muted);margin-bottom:2px}
+.acct-item{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:var(--cinder-space-2);min-height:36px;padding:0 var(--cinder-space-2);border-radius:var(--cinder-radius-sm);font-size:var(--cinder-text-sm);font-weight:var(--cinder-font-medium);color:var(--cinder-text-default);cursor:pointer}
+.acct-item:hover{background:var(--cinder-surface-hover)}
+.acct-item:focus-visible,.acct-item.focus{outline:2px solid var(--cinder-ring-color);outline-offset:-2px}
+/* Confirmation scrim over a whole screen, holding one .dialog. */
+.scrim{position:absolute;inset:0;z-index:8;display:flex;align-items:flex-start;justify-content:center;padding:96px 16px;box-sizing:border-box;background:var(--cinder-overlay-backdrop)}
+/* A one-time code, shown once. */
+.rcode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;padding:16px;border:1px solid var(--cinder-border);border-radius:var(--cinder-radius-lg);background:var(--cinder-surface-inset);font-family:var(--cinder-font-mono,ui-monospace,monospace);font-size:18px;letter-spacing:0.08em;text-transform:uppercase;user-select:all}
+/* The keyboard hint hides on touch devices at any width (PLT-03). */
+@media (pointer:coarse){.cmdk .kbds{display:none}}
+
+/* Repeats: the mode, its setting, then the history as a quiet grouped list. */
+.rpt{display:flex;flex-direction:column;gap:var(--cinder-space-3)}
+.rpt > h2{margin:0}
+.rpt-hist{margin-top:var(--cinder-space-1)}
+.hist,.chg{list-style:none;margin:0;padding:0}
+.hist li{display:flex;align-items:baseline;justify-content:space-between;gap:var(--cinder-space-3);padding:var(--cinder-space-2) 0;border-top:1px solid var(--cinder-border-muted)}
+.hist time{font-size:var(--cinder-text-sm);color:var(--cinder-text-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Changes to save: a summary in grouped lists, each change one row with its context under it. */
+.chgs{display:flex;flex-direction:column;gap:var(--cinder-space-4)}
+.chg li{display:flex;flex-direction:column;gap:2px;padding:var(--cinder-space-2) 0;border-top:1px solid var(--cinder-border-muted)}
+.chg li.kept{color:var(--cinder-text-muted)}
+.chgs p{margin:0}
+.lgrp-h .n{font-weight:400;color:var(--cinder-text-subtle);margin-left:6px;font-variant-numeric:tabular-nums}
+/* Dates: each date that is set is a row saying what it does; the ones that aren't wait in a quiet add row. */
+.dts{list-style:none;margin:0;padding:0}
+.dts li{display:grid;grid-template-columns:16px minmax(0,1fr) auto;column-gap:var(--cinder-space-3);align-items:start;padding:var(--cinder-space-2-5) 0;border-top:1px solid var(--cinder-border-muted)}
+.dts li > svg{margin-top:1px;color:var(--cinder-text-muted)}
+.dts-m{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.dts-k{font-size:var(--cinder-text-xs);font-weight:var(--cinder-font-semibold);color:var(--cinder-text-muted)}
+.dts-v{padding:0;border:0;background:none;font:inherit;font-weight:var(--cinder-font-medium);color:var(--cinder-text-default);cursor:pointer;text-decoration:underline dotted var(--cinder-border-strong);text-underline-offset:3px}
+.dts-v:hover{text-decoration-style:solid}
+.dts-x{width:28px;height:28px;margin-top:-4px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--cinder-radius-sm);background:transparent;color:var(--cinder-text-muted);cursor:pointer}
+.dts-x:hover{background:var(--cinder-surface-hover);color:var(--cinder-text-default)}
+.dts-add{display:flex;flex-wrap:wrap;gap:var(--cinder-space-2);padding-top:var(--cinder-space-2-5);border-top:1px solid var(--cinder-border-muted)}
+.dts-add:empty{display:none}
+.dts-add .btn{gap:6px}
+.dts-saved{margin:0 0 var(--cinder-space-1)}

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Configuration, secrets and environments</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.ar{position:relative;overflow:hidden;background:var(--cinder-surface-canvas);color:var(--cinder-text-default);font-family:var(--cinder-font-sans)}
+.ar-title{position:absolute;font-size:28px;line-height:36px;font-weight:600;letter-spacing:-0.02em}
+.ar-sub{position:absolute;font-size:16px;line-height:24px;color:var(--cinder-text-muted)}
+.ar-col{position:absolute;font-size:13px;line-height:16px;font-weight:600;color:var(--cinder-text-muted)}
+.ar-lab{position:absolute;font-size:13px;line-height:16px;color:var(--cinder-text-muted);text-align:center}
+.ar-band{position:absolute;box-sizing:border-box;border-radius:var(--cinder-radius-lg);background:var(--cinder-surface-inset)}
+.ar-band.line{background:none;border:1px solid var(--cinder-border-strong)}
+.dg{display:flex;align-items:center;gap:8px;padding:12px 16px;border:1px solid var(--cinder-border-control);border-radius:var(--cinder-radius-md);background:var(--cinder-surface-raised);font-size:15px;line-height:22px;color:var(--cinder-text-default);text-align:left;overflow:hidden}
+.dg.top{align-items:flex-start}
+.dg > span{font-size:13px;line-height:18px}
+.dg > span > b{font-size:15px;line-height:22px}
+.dg.mid{justify-content:center;text-align:center}
+.dg .d{font-size:13px;line-height:18px;color:var(--cinder-text-muted)}
+.dg .t{font-family:var(--cinder-font-mono);font-size:12px;line-height:18px;color:var(--cinder-text-subtle)}
+.dg.own{background:var(--cinder-accent-background);border-color:var(--cinder-accent-border)}
+.dg.own .t{color:var(--cinder-accent-text)}
+.dg.cf{background:var(--cinder-surface-inset)}
+.dg.ext{border-style:dashed}
+.dg.note{background:var(--cinder-surface-raised);border-color:var(--cinder-border-strong)}
+.dg.step{border-radius:var(--cinder-radius-full);justify-content:center;text-align:center;padding:4px;font-size:13px;font-weight:600;background:var(--cinder-surface-inverse);color:var(--cinder-text-inverse);border:0}
+.ar-legend{position:absolute;display:flex;flex-wrap:wrap;gap:8px 24px;font-size:13px;line-height:16px;color:var(--cinder-text-muted)}
+.ar-legend span{display:inline-flex;align-items:center;gap:8px}
+.ar-legend i{display:inline-block;width:24px;height:16px;box-sizing:border-box;border:1px solid var(--cinder-border-control);border-radius:4px;background:var(--cinder-surface-raised)}
+.ar-legend i.own{background:var(--cinder-accent-background);border-color:var(--cinder-accent-border)}
+.ar-legend i.cf{background:var(--cinder-surface-inset)}
+.ar-legend i.ext{border-style:dashed}
+.ar-text{position:absolute;font-size:14px;line-height:21px;color:var(--cinder-text-default)}
+.ar-text b{font-weight:600}
+.ar-text .m{color:var(--cinder-text-muted)}
+code,.mono{font-family:var(--cinder-font-mono);font-size:0.92em}
+
+.pg{box-sizing:border-box;padding:64px;display:flex;flex-direction:column;gap:32px;background:var(--cinder-surface-canvas);color:var(--cinder-text-default);font-family:var(--cinder-font-sans);overflow:hidden}
+.pg h1{font-size:28px;line-height:36px;font-weight:600;letter-spacing:-0.02em;margin:0}
+.pg h2{font-size:18px;line-height:24px;font-weight:600;margin:0}
+.pg .lede{font-size:16px;line-height:24px;color:var(--cinder-text-muted);max-width:none;margin:8px 0 0}
+.pg section{display:flex;flex-direction:column;gap:12px}
+.pt{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;line-height:21px;border:1px solid var(--cinder-border-strong);border-radius:var(--cinder-radius-md)}
+.pt th,.pt td{text-align:left;vertical-align:top;padding:12px 16px;border-bottom:1px solid var(--cinder-border-muted)}
+.pt thead th{font-size:13px;line-height:16px;font-weight:600;color:var(--cinder-text-muted);background:var(--cinder-surface-inset);border-bottom:1px solid var(--cinder-border-strong)}
+.pt tbody th{font-weight:600}
+.pt tbody tr:last-child th,.pt tbody tr:last-child td{border-bottom:0}
+.pt code{font-family:var(--cinder-font-mono);font-size:13px;color:var(--cinder-text-default);background:var(--cinder-surface-inset);border-radius:4px;padding:1px 4px}
+.pt .m{color:var(--cinder-text-muted)}
+.pt p{margin:0}
+.pt p+p{margin-top:6px}
+
+.steps{display:flex;align-items:stretch;gap:12px}
+.stp{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px;padding:12px 16px;border:1px solid var(--cinder-border-control);border-radius:var(--cinder-radius-md);background:var(--cinder-surface-raised);font-size:13px;line-height:18px;color:var(--cinder-text-muted)}
+.stp b{font-size:15px;line-height:22px;color:var(--cinder-text-default)}
+.stp code{font-family:var(--cinder-font-mono);font-size:12px;color:var(--cinder-text-default);overflow-wrap:anywhere}
+.chev{align-self:center;font-size:20px;color:var(--cinder-text-subtle)}
+.tag{display:inline-block;font-size:12px;line-height:18px;font-weight:500;padding:0 6px;border-radius:var(--cinder-radius-sm);background:var(--cinder-status-neutral-background);color:var(--cinder-status-neutral-text);white-space:nowrap}
+.tag.you{background:var(--cinder-accent-background);color:var(--cinder-accent-text)}
+</style></helmet>
+<div data-theme="light" class="pg" style="width: 1440px; height: 1552px;">
+<header><h1>Configuration, secrets and environments</h1><p class="lede">environmentalist reads one schema per workspace from the Worker’s bindings. Secrets are marked in the schema, so they never reach a log or a page.</p></header><section aria-labelledby="cf-f"><h2 id="cf-f">How a setting reaches the code</h2><div class="steps"><div class="stp"><b>Cloudflare configuration</b><span>Bindings and plain settings, per environment, plus secrets set by command.</span></div><span class="chev" aria-hidden="true">›</span><div class="stp"><b>The Worker’s env</b><span>What the runtime hands the Worker on every request.</span></div><span class="chev" aria-hidden="true">›</span><div class="stp"><b>A record source</b><span><code>createEnvironmentRecordSource</code> reads that record, with no file system and no process.</span></div><span class="chev" aria-hidden="true">›</span><div class="stp"><b>The schema</b><span><code>environment-configuration.ts</code>: one Zod schema per workspace, secrets marked with secret().</span></div><span class="chev" aria-hidden="true">›</span><div class="stp"><b>Typed configuration</b><span>camelCase keys. Secrets redacted in logs; toPublic() for pages.</span></div></div></section><section aria-labelledby="cf-b"><h2 id="cf-b">Bindings</h2><table class="pt"><thead><tr><th scope="col" style="width: 26%;">Binding</th><th scope="col" style="width: 20%;">Cloudflare</th><th scope="col" style="width: 28%;">Used for</th><th scope="col" style="width: 26%;">In a preview</th></tr></thead><tbody>
+<tr><th scope="row"><code>PEOPLE</code></th><td>Durable Object, SQLite</td><td>The Person class: one object per person</td><td>Its own namespace, made automatically</td></tr>
+<tr><th scope="row"><code>DIRECTORY</code></th><td>D1</td><td>People, passkeys, invite codes</td><td>A separate preview database</td></tr>
+<tr><th scope="row"><code>GRANTS</code></th><td>D1</td><td>The OAuth issuer’s storage</td><td>A separate preview database</td></tr>
+<tr><th scope="row"><code>FILES</code></th><td>R2</td><td>Attachments and exports</td><td>A separate preview bucket</td></tr>
+<tr><th scope="row"><code>UPLOAD_CHECKS</code></th><td>Queues</td><td>R2 upload events</td><td>Not consumed</td></tr>
+<tr><th scope="row"><code>ASSETS</code></th><td>Static Assets</td><td>Svelte bundles and fonts</td><td>Built for each preview</td></tr>
+<tr><th scope="row"><code>SIGN_IN_LIMIT</code><br><code>DEVICE_CODE_LIMIT</code><br><code>MCP_LIMIT</code></th><td>Rate Limiting</td><td>Sign-in, device codes and /mcp</td><td>The same limits</td></tr>
+<tr><th scope="row"><code>USAGE</code></th><td>Analytics Engine</td><td>Usage and model spend</td><td>Tagged with the environment</td></tr>
+<tr><th scope="row">Daily trigger</th><td>Cron Triggers</td><td>The retention sweep</td><td>Production only</td></tr>
+</tbody></table></section><div style="display: flex; gap: 32px; align-items: flex-start;"><section aria-labelledby="cf-k" style="flex: 1 1 0; min-width: 0;"><h2 id="cf-k">Settings and secrets</h2><table class="pt"><thead><tr><th scope="col" style="width: 34%;">Variable</th><th scope="col" style="width: 14%;">Kind</th><th scope="col" style="width: 52%;">Used for</th></tr></thead><tbody>
+<tr><th scope="row"><code>PUBLIC_ORIGIN</code></th><td>setting</td><td>The canonical HTTPS address: OAuth discovery, the passkey relying party, links</td></tr>
+<tr><th scope="row"><code>AI_GATEWAY_ID</code></th><td>setting</td><td>The AI Gateway every model call goes through</td></tr>
+<tr><th scope="row"><code>ANTHROPIC_API_KEY</code></th><td>secret</td><td>The model provider</td></tr>
+<tr><th scope="row"><code>SEARCH_API_KEY</code></th><td>secret</td><td>The research search provider</td></tr>
+<tr><th scope="row"><code>VAPID_PUBLIC_KEY</code></th><td>setting</td><td>Web Push; pages may see it</td></tr>
+<tr><th scope="row"><code>VAPID_PRIVATE_KEY</code></th><td>secret</td><td>Signs Web Push messages</td></tr>
+<tr><th scope="row"><code>R2_ACCESS_KEY_ID</code><br><code>R2_SECRET_ACCESS_KEY</code></th><td>secret</td><td>Signs presigned upload and download links</td></tr>
+</tbody></table></section><section aria-labelledby="cf-e" style="flex: 1.2 1 0; min-width: 0;"><h2 id="cf-e">Environments</h2><table class="pt"><thead><tr><th scope="col" style="width: 16%;"></th><th scope="col" style="width: 28%;">Local</th><th scope="col" style="width: 28%;">Preview</th><th scope="col" style="width: 28%;">Production</th></tr></thead><tbody>
+<tr><th scope="row">Runs</th><td>Miniflare under velveteen dev, at a named local address</td><td>A Workers Preview for each pull request</td><td>barnegat.lostgradient.workers.dev until a domain is registered</td></tr>
+<tr><th scope="row">Data</th><td>Local SQLite for objects, D1 and R2</td><td>Its own objects, databases and bucket</td><td>Production data</td></tr>
+<tr><th scope="row">Passkeys</th><td>Made for the local address</td><td>Made for the preview address; they don’t work in production</td><td>Made for the production address</td></tr>
+<tr><th scope="row">Sign-in</th><td>A development sign-in, left out of production builds</td><td>Invite codes</td><td>Invite codes</td></tr>
+<tr><th scope="row">Deploys</th><td>None</td><td>Each push to the branch</td><td>Each merge to main, by the owner</td></tr>
+</tbody></table></section></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1552}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

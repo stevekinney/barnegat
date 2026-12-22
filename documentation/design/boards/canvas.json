@@ -1,0 +1,3220 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-09T22:00:00Z"
+  },
+  "title": "Barnegat",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [
+    {
+      "id": "prototype",
+      "name": "Prototype"
+    },
+    {
+      "id": "architecture",
+      "name": "Architecture"
+    },
+    {
+      "id": "states",
+      "name": "States"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "1. Home and Focus: sessions or list",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Inbox.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 980,
+      "title": "2. Inbox",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Capture.dc.html": {
+      "x": 2720,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "3. Capture sheet: Markdown field, optional note",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Clarify.dc.html": {
+      "x": 4080,
+      "y": 0,
+      "w": 1280,
+      "h": 1000,
+      "title": "4. Clarify: five walkthroughs (try it in Play)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ClarifySaved.dc.html": {
+      "x": 5440,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "5. Saved: receipt and undo",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ClarifyBranch.dc.html": {
+      "x": 0,
+      "y": 1350,
+      "w": 1280,
+      "h": 900,
+      "title": "6. Going back changes the branch",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ClarifyAmbiguous.dc.html": {
+      "x": 1360,
+      "y": 1350,
+      "w": 1280,
+      "h": 900,
+      "title": "7. Which Alex? and a late suggestion",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ClarifyManual.dc.html": {
+      "x": 2720,
+      "y": 1350,
+      "w": 1280,
+      "h": 900,
+      "title": "8. Suggestions unavailable",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "SaveProblems.dc.html": {
+      "x": 4080,
+      "y": 1350,
+      "w": 1280,
+      "h": 900,
+      "title": "9. Save conflict and save failure",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Reopen.dc.html": {
+      "x": 5440,
+      "y": 1350,
+      "w": 1280,
+      "h": 900,
+      "title": "10. Reopen after records changed",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Actions.dc.html": {
+      "x": 0,
+      "y": 2700,
+      "w": 1280,
+      "h": 900,
+      "title": "11. Actions: next, later, blocked",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "WaitingFor.dc.html": {
+      "x": 1360,
+      "y": 2700,
+      "w": 1280,
+      "h": 900,
+      "title": "12. Waiting For and my promises",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ActionDetail.dc.html": {
+      "x": 2720,
+      "y": 2700,
+      "w": 1280,
+      "h": 900,
+      "title": "13. Action detail: blocked + recurring",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "BlockerReady.dc.html": {
+      "x": 4080,
+      "y": 2700,
+      "w": 1280,
+      "h": 900,
+      "title": "14. Commitment fulfilled: ready now?",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "CommitmentDetail.dc.html": {
+      "x": 5440,
+      "y": 2700,
+      "w": 1280,
+      "h": 900,
+      "title": "15. Commitment detail",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Projects.dc.html": {
+      "x": 0,
+      "y": 4050,
+      "w": 1280,
+      "h": 960,
+      "title": "16. Projects: needs you, waiting, moving",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ProjectDetail.dc.html": {
+      "x": 1360,
+      "y": 4050,
+      "w": 1280,
+      "h": 900,
+      "title": "17. Project detail: no next action",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ProjectClose.dc.html": {
+      "x": 2720,
+      "y": 4050,
+      "w": 1280,
+      "h": 900,
+      "title": "18. Complete a project with open actions",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ProjectPlan.dc.html": {
+      "x": 4080,
+      "y": 4050,
+      "w": 1280,
+      "h": 900,
+      "title": "19. Plan a project",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "People.dc.html": {
+      "x": 5440,
+      "y": 4050,
+      "w": 1280,
+      "h": 980,
+      "title": "20. Person: agenda and promises",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Calendar.dc.html": {
+      "x": 0,
+      "y": 5400,
+      "w": 1280,
+      "h": 900,
+      "title": "21. Calendar: appointments and day items",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Library.dc.html": {
+      "x": 1360,
+      "y": 5400,
+      "w": 1280,
+      "h": 900,
+      "title": "22. Library: Someday/Maybe",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Resurface.dc.html": {
+      "x": 2720,
+      "y": 5400,
+      "w": 1280,
+      "h": 900,
+      "title": "23. Something came back",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Search.dc.html": {
+      "x": 4080,
+      "y": 5400,
+      "w": 1280,
+      "h": 900,
+      "title": "24. Capture or search (command palette, ⌘K from the top bar)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Settings.dc.html": {
+      "x": 5440,
+      "y": 5400,
+      "w": 1280,
+      "h": 900,
+      "title": "25. Settings, in sections by milestone",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Review.dc.html": {
+      "x": 0,
+      "y": 6750,
+      "w": 1280,
+      "h": 900,
+      "title": "26. Weekly review in progress",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ReviewComplete.dc.html": {
+      "x": 1360,
+      "y": 6750,
+      "w": 1280,
+      "h": 1000,
+      "title": "27. Weekly review complete",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PhoneCapture.dc.html": {
+      "x": 0,
+      "y": 8200,
+      "w": 390,
+      "h": 844,
+      "title": "29. Phone: capture offline (hosted, M5)",
+      "is_interactive": true
+    },
+    "SuggestedOptions.dc.html": {
+      "x": 470,
+      "y": 8200,
+      "w": 1280,
+      "h": 844,
+      "title": "31b. Suggested wording: read first, edit on demand",
+      "is_interactive": true
+    },
+    "InboxEmpty.dc.html": {
+      "x": 0,
+      "y": 9500,
+      "w": 1280,
+      "h": 720,
+      "title": "32. Inbox: all clear",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ActionsEmpty.dc.html": {
+      "x": 1360,
+      "y": 9500,
+      "w": 1280,
+      "h": 720,
+      "title": "33. Focus: nothing fits these filters",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "DarkMain.dc.html": {
+      "x": 0,
+      "y": 10600,
+      "w": 1280,
+      "h": 900,
+      "title": "34. Dark: Home and Focus",
+      "is_interactive": true
+    },
+    "DarkClarify.dc.html": {
+      "x": 1360,
+      "y": 10600,
+      "w": 1280,
+      "h": 1000,
+      "title": "35. Dark: Clarify",
+      "is_interactive": true
+    },
+    "DarkCalendar.dc.html": {
+      "x": 2720,
+      "y": 10600,
+      "w": 1280,
+      "h": 900,
+      "title": "36. Dark: Calendar",
+      "is_interactive": true
+    },
+    "DarkCapture.dc.html": {
+      "x": 4080,
+      "y": 10600,
+      "w": 1280,
+      "h": 900,
+      "title": "37. Dark: Quick capture",
+      "is_interactive": true
+    },
+    "DarkPhoneHome.dc.html": {
+      "x": 5440,
+      "y": 10600,
+      "w": 390,
+      "h": 844,
+      "title": "38. Dark: phone Home",
+      "is_interactive": true
+    },
+    "DarkPhoneClarify.dc.html": {
+      "x": 5910,
+      "y": 10600,
+      "w": 390,
+      "h": 844,
+      "title": "39. Dark: phone Clarify",
+      "is_interactive": true
+    },
+    "TabletMain.dc.html": {
+      "x": 0,
+      "y": 12050,
+      "w": 834,
+      "h": 1194,
+      "title": "40. Tablet: Home and Focus",
+      "is_interactive": true
+    },
+    "TabletClarify.dc.html": {
+      "x": 914,
+      "y": 12050,
+      "w": 834,
+      "h": 1194,
+      "title": "41. Tablet: Clarify",
+      "is_interactive": true
+    },
+    "NarrowMain.dc.html": {
+      "x": 1828,
+      "y": 12050,
+      "w": 390,
+      "h": 844,
+      "title": "42. Phone width: Home",
+      "is_interactive": true
+    },
+    "NarrowInbox.dc.html": {
+      "x": 2298,
+      "y": 12050,
+      "w": 390,
+      "h": 844,
+      "title": "43. Phone width: Inbox",
+      "is_interactive": true
+    },
+    "NarrowClarify.dc.html": {
+      "x": 2768,
+      "y": 12050,
+      "w": 390,
+      "h": 844,
+      "title": "44. Phone width: Clarify",
+      "is_interactive": true
+    },
+    "NarrowCalendar.dc.html": {
+      "x": 3238,
+      "y": 12050,
+      "w": 390,
+      "h": 844,
+      "title": "45. Phone width: Calendar",
+      "is_interactive": true
+    },
+    "NarrowCapture.dc.html": {
+      "x": 3708,
+      "y": 12050,
+      "w": 390,
+      "h": 844,
+      "title": "46. Phone width: Capture sheet",
+      "is_interactive": true
+    },
+    "HowIWork.dc.html": {
+      "x": 1360,
+      "y": 13650,
+      "w": 1280,
+      "h": 1000,
+      "title": "48. How I work (Settings) and rules learned from answers",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "BrainDump.dc.html": {
+      "x": 2720,
+      "y": 13650,
+      "w": 1280,
+      "h": 1100,
+      "title": "49. Brain dump: review every suggestion, save the accepted ones",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Conversation.dc.html": {
+      "x": 4080,
+      "y": 13650,
+      "w": 1280,
+      "h": 900,
+      "title": "50. Brain dump: talk it through when it's unclear",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Breakdown.dc.html": {
+      "x": 5440,
+      "y": 13650,
+      "w": 1280,
+      "h": 900,
+      "title": "51. Break an action into steps, new or existing project",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AgentRun.dc.html": {
+      "x": 0,
+      "y": 15000,
+      "w": 1280,
+      "h": 900,
+      "title": "52. Research run: public brief, running, report (M9)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "DarkBrainDump.dc.html": {
+      "x": 1360,
+      "y": 15000,
+      "w": 1280,
+      "h": 1100,
+      "title": "53. Dark: brain dump review",
+      "is_interactive": true
+    },
+    "NarrowBrainDump.dc.html": {
+      "x": 2720,
+      "y": 15000,
+      "w": 390,
+      "h": 844,
+      "title": "54. Phone width: brain dump",
+      "is_interactive": true
+    },
+    "NarrowConversation.dc.html": {
+      "x": 3190,
+      "y": 15000,
+      "w": 390,
+      "h": 844,
+      "title": "55. Phone width: talk it through",
+      "is_interactive": true
+    },
+    "NarrowAgentRun.dc.html": {
+      "x": 3660,
+      "y": 15000,
+      "w": 390,
+      "h": 844,
+      "title": "56. Phone width: agent run",
+      "is_interactive": true
+    },
+    "NarrowBreakdown.dc.html": {
+      "x": 4130,
+      "y": 15000,
+      "w": 390,
+      "h": 844,
+      "title": "57. Phone width: break into steps",
+      "is_interactive": true
+    },
+    "CinderButtonCheck.dc.html": {
+      "x": 0,
+      "y": 16220,
+      "w": 560,
+      "h": 320,
+      "title": "Cinder Button check",
+      "is_interactive": true
+    },
+    "SignIn.dc.html": {
+      "x": 0,
+      "y": 13650,
+      "w": 1280,
+      "h": 900,
+      "title": "47. Passkey sign-in, create an account and the sign-in notices (M3)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "CaptureHistory.dc.html": {
+      "x": 0,
+      "y": 17100,
+      "w": 1280,
+      "h": 900,
+      "title": "59. Capture history (M1)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "SessionChecklist.dc.html": {
+      "x": 1360,
+      "y": 17100,
+      "w": 1280,
+      "h": 900,
+      "title": "60. Focus session: checklist (M6)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "SessionDone.dc.html": {
+      "x": 2720,
+      "y": 17100,
+      "w": 1280,
+      "h": 900,
+      "title": "61. Focus session: done",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "McpConsent.dc.html": {
+      "x": 4080,
+      "y": 17100,
+      "w": 1280,
+      "h": 900,
+      "title": "62. Connect Claude Code or Codex over MCP (M4)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PhoneMore.dc.html": {
+      "x": 5440,
+      "y": 17100,
+      "w": 390,
+      "h": 844,
+      "title": "63. Phone: More menu (M1)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PhoneSession.dc.html": {
+      "x": 5910,
+      "y": 17100,
+      "w": 390,
+      "h": 844,
+      "title": "64. Phone width: Focus session",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PhoneQueue.dc.html": {
+      "x": 6380,
+      "y": 17100,
+      "w": 390,
+      "h": 844,
+      "title": "65. Phone: capture queue, offline, paused, blocked (hosted, M5)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "SettingsDevices.dc.html": {
+      "x": 0,
+      "y": 18150,
+      "w": 1280,
+      "h": 900,
+      "title": "66. Settings: sign-in and devices (M3)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "SettingsClients.dc.html": {
+      "x": 1360,
+      "y": 18150,
+      "w": 1280,
+      "h": 900,
+      "title": "67. Settings: connected clients (M4)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "SettingsAgents.dc.html": {
+      "x": 2720,
+      "y": 18150,
+      "w": 1280,
+      "h": 900,
+      "title": "68. Settings: research agents (M9)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "App.dc.html": {
+      "x": 0,
+      "y": -1350,
+      "w": 1280,
+      "h": 900,
+      "title": "Working app: every screen as one application (open in Play)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AppPhone.dc.html": {
+      "x": 1360,
+      "y": -1350,
+      "w": 390,
+      "h": 844,
+      "title": "Working app at phone width (open in Play)",
+      "is_interactive": true
+    },
+    "ArchOverview.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1904,
+      "h": 1192,
+      "title": "A1. System overview",
+      "page": "architecture"
+    },
+    "ArchPackages.dc.html": {
+      "x": 3504,
+      "y": 0,
+      "w": 1440,
+      "h": 1816,
+      "title": "A3. Packages: what we use and what we write",
+      "page": "architecture"
+    },
+    "ArchData.dc.html": {
+      "x": 0,
+      "y": 1976,
+      "w": 1712,
+      "h": 1104,
+      "title": "A4. Where data lives, and who can reach it",
+      "page": "architecture"
+    },
+    "ArchRealtime.dc.html": {
+      "x": 1792,
+      "y": 1976,
+      "w": 1760,
+      "h": 1496,
+      "title": "A5. One change, live everywhere",
+      "page": "architecture"
+    },
+    "ArchMcp.dc.html": {
+      "x": 3632,
+      "y": 1976,
+      "w": 1720,
+      "h": 1576,
+      "title": "A6. Remote MCP: connect, call, disconnect",
+      "page": "architecture"
+    },
+    "ArchAgents.dc.html": {
+      "x": 0,
+      "y": 3712,
+      "w": 1720,
+      "h": 1168,
+      "title": "A7. Assistant suggestions and research runs",
+      "page": "architecture"
+    },
+    "ArchBackground.dc.html": {
+      "x": 1800,
+      "y": 3712,
+      "w": 1720,
+      "h": 1288,
+      "title": "A8. Background work",
+      "page": "architecture"
+    },
+    "ArchConfig.dc.html": {
+      "x": 3600,
+      "y": 3712,
+      "w": 1440,
+      "h": 1552,
+      "title": "A9. Configuration, secrets and environments",
+      "page": "architecture"
+    },
+    "ArchDecisions.dc.html": {
+      "x": 1984,
+      "y": 0,
+      "w": 1440,
+      "h": 1456,
+      "title": "A2. Decisions and open questions",
+      "page": "architecture"
+    },
+    "DeviceCode.dc.html": {
+      "x": 4080,
+      "y": 18150,
+      "w": 1280,
+      "h": 900,
+      "title": "69. Approve a device code (M4)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ShellOffline.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 944,
+      "title": "0a. Shell: offline banner",
+      "page": "states"
+    },
+    "ShellSignedOut.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 944,
+      "title": "0b. Shell: signed-out banner",
+      "page": "states"
+    },
+    "ShellBackOnline.dc.html": {
+      "x": 2720,
+      "y": 0,
+      "w": 1280,
+      "h": 944,
+      "title": "0c. Shell: \"Back online\" banner",
+      "page": "states"
+    },
+    "ShellAccountMenu.dc.html": {
+      "x": 4080,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "0d. Shell: account menu open",
+      "page": "states"
+    },
+    "ShellSkipLink.dc.html": {
+      "x": 5440,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "0e. Shell: skip link shown on focus",
+      "page": "states"
+    },
+    "ShellMidWidth.dc.html": {
+      "x": 6800,
+      "y": 0,
+      "w": 900,
+      "h": 900,
+      "title": "0f. Shell: top bar at 900 px",
+      "page": "states"
+    },
+    "ShellHintControl.dc.html": {
+      "x": 7780,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "0g. Shell: search hint on Windows and Linux",
+      "page": "states"
+    },
+    "ShellHintTouch.dc.html": {
+      "x": 9140,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "0h. Shell: search hint hidden on touch",
+      "page": "states"
+    },
+    "SettingsSaving.dc.html": {
+      "x": 10500,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "25a. Settings: saved note and save error",
+      "page": "states"
+    },
+    "SettingsContextRemove.dc.html": {
+      "x": 11860,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "25b. Settings: remove a context",
+      "page": "states"
+    },
+    "SettingsAreaArchive.dc.html": {
+      "x": 13220,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "25c. Settings: archive an area",
+      "page": "states"
+    },
+    "SettingsPasskeyConfirm.dc.html": {
+      "x": 14580,
+      "y": 0,
+      "w": 1280,
+      "h": 1100,
+      "title": "25d. Settings: confirm removing a passkey and signing out other sessions",
+      "page": "states"
+    },
+    "SettingsPasskeyLast.dc.html": {
+      "x": 15940,
+      "y": 0,
+      "w": 1280,
+      "h": 1000,
+      "title": "25e. Settings: the last passkey can’t be removed",
+      "page": "states"
+    },
+    "SettingsRecoveryReplace.dc.html": {
+      "x": 17300,
+      "y": 0,
+      "w": 1280,
+      "h": 1100,
+      "title": "25f. Settings: confirm making a new recovery code",
+      "page": "states"
+    },
+    "SettingsRecoveryNew.dc.html": {
+      "x": 18660,
+      "y": 0,
+      "w": 1280,
+      "h": 1200,
+      "title": "25g. Settings: the new recovery code, shown once",
+      "page": "states"
+    },
+    "SettingsClientsEmpty.dc.html": {
+      "x": 20020,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "25h. Settings: no connected clients",
+      "page": "states"
+    },
+    "SettingsClientsDisconnect.dc.html": {
+      "x": 21380,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "25i. Settings: confirm disconnecting a client",
+      "page": "states"
+    },
+    "SettingsExportProgress.dc.html": {
+      "x": 22740,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "25j. Settings: export in progress",
+      "page": "states"
+    },
+    "SettingsExportReady.dc.html": {
+      "x": 24100,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "25k. Settings: export ready to download",
+      "page": "states"
+    },
+    "SettingsExportFailed.dc.html": {
+      "x": 25460,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "25l. Settings: export failed",
+      "page": "states"
+    },
+    "SettingsPushAsk.dc.html": {
+      "x": 26820,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "25m. Settings: push needs permission",
+      "page": "states"
+    },
+    "SettingsPushDenied.dc.html": {
+      "x": 28180,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "25n. Settings: push denied in the browser",
+      "page": "states"
+    },
+    "SettingsPushUnsupported.dc.html": {
+      "x": 29540,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "25o. Settings: push unsupported",
+      "page": "states"
+    },
+    "SettingsPushNoWorker.dc.html": {
+      "x": 30900,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "25p. Settings: push without a service worker",
+      "page": "states"
+    },
+    "SettingsDeleteCaptures.dc.html": {
+      "x": 32260,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "25q. Settings: confirm permanent deletion",
+      "page": "states"
+    },
+    "SettingsAssistantEntry.dc.html": {
+      "x": 33620,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "25r. Settings: Assistant, with the How I work entry and the Sessions switch",
+      "page": "states"
+    },
+    "MainLoading.dc.html": {
+      "x": 0,
+      "y": 1320,
+      "w": 1280,
+      "h": 900,
+      "title": "1a. Home and Focus: loading",
+      "page": "states"
+    },
+    "MainError.dc.html": {
+      "x": 1360,
+      "y": 1320,
+      "w": 1280,
+      "h": 900,
+      "title": "1b. Home and Focus: Focus didn’t load",
+      "page": "states"
+    },
+    "MainCompleted.dc.html": {
+      "x": 2720,
+      "y": 1320,
+      "w": 1280,
+      "h": 900,
+      "title": "1c. Home and Focus: completed, with Undo",
+      "page": "states"
+    },
+    "MainCompleteError.dc.html": {
+      "x": 4080,
+      "y": 1320,
+      "w": 1280,
+      "h": 900,
+      "title": "1d. Home and Focus: completion failed",
+      "page": "states"
+    },
+    "MainCalm.dc.html": {
+      "x": 5440,
+      "y": 1320,
+      "w": 1280,
+      "h": 900,
+      "title": "1e. Home: nothing needs you, Inbox clear, never reviewed",
+      "page": "states"
+    },
+    "MainNoAgents.dc.html": {
+      "x": 6800,
+      "y": 1320,
+      "w": 1280,
+      "h": 900,
+      "title": "1f. Home: Working for you hidden",
+      "page": "states"
+    },
+    "MainListView.dc.html": {
+      "x": 8160,
+      "y": 1320,
+      "w": 1280,
+      "h": 900,
+      "title": "1g. Home: Sessions switched off (List)",
+      "page": "states"
+    },
+    "MainNothingFitsContexts.dc.html": {
+      "x": 0,
+      "y": 2340,
+      "w": 1280,
+      "h": 2100,
+      "title": "1h. Focus: nothing fits, why each action is hidden (Home, Calls, Computer)",
+      "page": "states"
+    },
+    "InboxLoading.dc.html": {
+      "x": 0,
+      "y": 4560,
+      "w": 1280,
+      "h": 900,
+      "title": "2a. Inbox: loading",
+      "page": "states"
+    },
+    "InboxOffline.dc.html": {
+      "x": 1360,
+      "y": 4560,
+      "w": 1280,
+      "h": 900,
+      "title": "2b. Inbox: offline quick add",
+      "page": "states"
+    },
+    "InboxUndo.dc.html": {
+      "x": 2720,
+      "y": 4560,
+      "w": 1280,
+      "h": 900,
+      "title": "2c. Inbox: ticked off, with Undo",
+      "page": "states"
+    },
+    "InboxCaptureError.dc.html": {
+      "x": 4080,
+      "y": 4560,
+      "w": 1280,
+      "h": 900,
+      "title": "2d. Inbox: capture failed",
+      "page": "states"
+    },
+    "InboxNoDrafts.dc.html": {
+      "x": 5440,
+      "y": 4560,
+      "w": 1280,
+      "h": 900,
+      "title": "2e. Inbox: Drafts tab, none",
+      "page": "states"
+    },
+    "InboxNoSkipped.dc.html": {
+      "x": 6800,
+      "y": 4560,
+      "w": 1280,
+      "h": 900,
+      "title": "2f. Inbox: Skipped tab, none",
+      "page": "states"
+    },
+    "CaptureSplit.dc.html": {
+      "x": 0,
+      "y": 5580,
+      "w": 1280,
+      "h": 900,
+      "title": "3a. Capture sheet: several lines, offer to split",
+      "page": "states"
+    },
+    "CaptureError.dc.html": {
+      "x": 1360,
+      "y": 5580,
+      "w": 1280,
+      "h": 900,
+      "title": "3b. Capture sheet: save failed",
+      "page": "states"
+    },
+    "CaptureDiscard.dc.html": {
+      "x": 2720,
+      "y": 5580,
+      "w": 1280,
+      "h": 900,
+      "title": "3c. Capture sheet: close with unsaved text",
+      "page": "states"
+    },
+    "CaptureOffline.dc.html": {
+      "x": 4080,
+      "y": 5580,
+      "w": 1280,
+      "h": 900,
+      "title": "3d. Capture sheet: offline, will sync",
+      "page": "states"
+    },
+    "CaptureSaving.dc.html": {
+      "x": 5440,
+      "y": 5580,
+      "w": 1280,
+      "h": 900,
+      "title": "3e. Capture sheet: saving",
+      "page": "states"
+    },
+    "CaptureAdded.dc.html": {
+      "x": 9520,
+      "y": 5580,
+      "w": 1280,
+      "h": 900,
+      "title": "3h. Capture sheet: added, ready for the next",
+      "page": "states"
+    },
+    "ClarifyConfirm.dc.html": {
+      "x": 0,
+      "y": 6600,
+      "w": 1280,
+      "h": 1000,
+      "title": "4a. Clarify: the Confirm step",
+      "page": "states"
+    },
+    "ClarifySheet.dc.html": {
+      "x": 1360,
+      "y": 6600,
+      "w": 390,
+      "h": 844,
+      "title": "4b. Clarify: phone summary sheet open",
+      "page": "states"
+    },
+    "ClarifySaving.dc.html": {
+      "x": 1830,
+      "y": 6600,
+      "w": 1280,
+      "h": 1000,
+      "title": "4c. Clarify: saving",
+      "page": "states"
+    },
+    "ClarifyLoading.dc.html": {
+      "x": 3190,
+      "y": 6600,
+      "w": 1280,
+      "h": 1000,
+      "title": "4d. Clarify: loading the draft",
+      "page": "states"
+    },
+    "ClarifyEmpty.dc.html": {
+      "x": 4550,
+      "y": 6600,
+      "w": 1280,
+      "h": 720,
+      "title": "4e. Clarify: nothing left to clarify",
+      "page": "states"
+    },
+    "ClarifyOwnEmpty.dc.html": {
+      "x": 5910,
+      "y": 6600,
+      "w": 1280,
+      "h": 1000,
+      "title": "4f. Clarify: Write my own, empty title",
+      "page": "states"
+    },
+    "ClarifySavedExpired.dc.html": {
+      "x": 0,
+      "y": 7820,
+      "w": 1280,
+      "h": 900,
+      "title": "5a. Saved: Undo has become Reopen",
+      "page": "states"
+    },
+    "ClarifySavedRejected.dc.html": {
+      "x": 1360,
+      "y": 7820,
+      "w": 1280,
+      "h": 900,
+      "title": "5b. Saved: Undo rejected, a record changed",
+      "page": "states"
+    },
+    "ClarifySavedLeft.dc.html": {
+      "x": 2720,
+      "y": 7820,
+      "w": 1280,
+      "h": 900,
+      "title": "5c. Saved: a capture left in the Inbox",
+      "page": "states"
+    },
+    "ClarifySavedLast.dc.html": {
+      "x": 4080,
+      "y": 7820,
+      "w": 1280,
+      "h": 900,
+      "title": "5d. Saved: the last capture",
+      "page": "states"
+    },
+    "ClarifyBranchNote.dc.html": {
+      "x": 0,
+      "y": 8840,
+      "w": 1280,
+      "h": 900,
+      "title": "6a. Changing an answer: kept as a note",
+      "page": "states"
+    },
+    "ClarifyBranchDrop.dc.html": {
+      "x": 1360,
+      "y": 8840,
+      "w": 1280,
+      "h": 900,
+      "title": "6b. Changing an answer: dropped",
+      "page": "states"
+    },
+    "ClarifyBranchReference.dc.html": {
+      "x": 2720,
+      "y": 8840,
+      "w": 1280,
+      "h": 900,
+      "title": "6c. Changing an answer: only reference",
+      "page": "states"
+    },
+    "ClarifyAmbiguousUsed.dc.html": {
+      "x": 0,
+      "y": 9860,
+      "w": 1280,
+      "h": 900,
+      "title": "7a. Which person: suggestion used",
+      "page": "states"
+    },
+    "ClarifyAmbiguousDismissed.dc.html": {
+      "x": 1360,
+      "y": 9860,
+      "w": 1280,
+      "h": 900,
+      "title": "7b. Which person: suggestion dismissed",
+      "page": "states"
+    },
+    "ClarifyManualBlocked.dc.html": {
+      "x": 0,
+      "y": 10880,
+      "w": 1280,
+      "h": 900,
+      "title": "8a. Without suggestions: Blocked, what it waits on",
+      "page": "states"
+    },
+    "ClarifyManualSomeone.dc.html": {
+      "x": 1360,
+      "y": 10880,
+      "w": 1280,
+      "h": 900,
+      "title": "8b. Without suggestions: Someone else",
+      "page": "states"
+    },
+    "ClarifyManualNewProject.dc.html": {
+      "x": 2720,
+      "y": 10880,
+      "w": 1280,
+      "h": 900,
+      "title": "8c. Without suggestions: a new project",
+      "page": "states"
+    },
+    "ClarifyManualLate.dc.html": {
+      "x": 4080,
+      "y": 10880,
+      "w": 1280,
+      "h": 900,
+      "title": "8d. Without suggestions: a suggestion arrives while typing",
+      "page": "states"
+    },
+    "ClarifyManualEmptyAction.dc.html": {
+      "x": 5440,
+      "y": 10880,
+      "w": 1280,
+      "h": 900,
+      "title": "8e. Without suggestions: empty next action",
+      "page": "states"
+    },
+    "SaveProblemsServer.dc.html": {
+      "x": 0,
+      "y": 11900,
+      "w": 1280,
+      "h": 900,
+      "title": "9a. Save failed: a problem on our side",
+      "page": "states"
+    },
+    "SaveProblemsSession.dc.html": {
+      "x": 1360,
+      "y": 11900,
+      "w": 1280,
+      "h": 900,
+      "title": "9b. Save failed: session ended",
+      "page": "states"
+    },
+    "SaveProblemsPerson.dc.html": {
+      "x": 2720,
+      "y": 11900,
+      "w": 1280,
+      "h": 900,
+      "title": "9c. Changed elsewhere: a person",
+      "page": "states"
+    },
+    "SaveProblemsContext.dc.html": {
+      "x": 4080,
+      "y": 11900,
+      "w": 1280,
+      "h": 900,
+      "title": "9d. Changed elsewhere: a context",
+      "page": "states"
+    },
+    "SaveProblemsSaving.dc.html": {
+      "x": 5440,
+      "y": 11900,
+      "w": 1280,
+      "h": 900,
+      "title": "9e. Saving in progress",
+      "page": "states"
+    },
+    "ReopenDependents.dc.html": {
+      "x": 0,
+      "y": 12920,
+      "w": 1280,
+      "h": 900,
+      "title": "10a. Reopen: removing a project with dependents",
+      "page": "states"
+    },
+    "ReopenFailed.dc.html": {
+      "x": 1360,
+      "y": 12920,
+      "w": 1280,
+      "h": 900,
+      "title": "10b. Reopen: apply failed",
+      "page": "states"
+    },
+    "ReopenChanged.dc.html": {
+      "x": 2720,
+      "y": 12920,
+      "w": 1280,
+      "h": 900,
+      "title": "10c. Reopen: a record changed",
+      "page": "states"
+    },
+    "ActionsLoading.dc.html": {
+      "x": 0,
+      "y": 13940,
+      "w": 1280,
+      "h": 900,
+      "title": "11a. Actions: loading",
+      "page": "states"
+    },
+    "ActionsError.dc.html": {
+      "x": 1360,
+      "y": 13940,
+      "w": 1280,
+      "h": 900,
+      "title": "11b. Actions: didn’t load",
+      "page": "states"
+    },
+    "ActionsEmptyTabs.dc.html": {
+      "x": 2720,
+      "y": 13940,
+      "w": 1280,
+      "h": 900,
+      "title": "11c. Actions: empty lists (one line per tab)",
+      "page": "states"
+    },
+    "ActionsFilteredEmpty.dc.html": {
+      "x": 4080,
+      "y": 13940,
+      "w": 1280,
+      "h": 900,
+      "title": "11d. Actions: nothing matches the filters",
+      "page": "states"
+    },
+    "ActionsFiltered.dc.html": {
+      "x": 5440,
+      "y": 13940,
+      "w": 1280,
+      "h": 900,
+      "title": "11e. Actions: Calls only, counts update",
+      "page": "states"
+    },
+    "WaitingForLoading.dc.html": {
+      "x": 0,
+      "y": 14960,
+      "w": 1280,
+      "h": 900,
+      "title": "12a. Waiting For: loading",
+      "page": "states"
+    },
+    "WaitingForError.dc.html": {
+      "x": 1360,
+      "y": 14960,
+      "w": 1280,
+      "h": 900,
+      "title": "12b. Waiting For: didn’t load",
+      "page": "states"
+    },
+    "WaitingForEmpty.dc.html": {
+      "x": 2720,
+      "y": 14960,
+      "w": 1280,
+      "h": 900,
+      "title": "12c. Waiting For: empty lists",
+      "page": "states"
+    },
+    "WaitingForHistory.dc.html": {
+      "x": 4080,
+      "y": 14960,
+      "w": 1280,
+      "h": 900,
+      "title": "12d. Waiting For: history with fulfilled and cancelled markers",
+      "page": "states"
+    },
+    "WaitingForMyPromises.dc.html": {
+      "x": 5440,
+      "y": 14960,
+      "w": 1280,
+      "h": 900,
+      "title": "12e. Waiting For: my promises, one with no action yet",
+      "page": "states"
+    },
+    "ActionDetailRecurring.dc.html": {
+      "x": 0,
+      "y": 15980,
+      "w": 1280,
+      "h": 900,
+      "title": "13a. Action detail: recurring, with Dates, Linked to and Attachments",
+      "page": "states"
+    },
+    "ActionDetailSaved.dc.html": {
+      "x": 1360,
+      "y": 15980,
+      "w": 1280,
+      "h": 900,
+      "title": "13b. Action detail: saved dates, reminder and blocker",
+      "page": "states"
+    },
+    "ActionDetailReadyNow.dc.html": {
+      "x": 2720,
+      "y": 15980,
+      "w": 1280,
+      "h": 900,
+      "title": "13c. Action detail: marked ready now",
+      "page": "states"
+    },
+    "ActionDetailUploading.dc.html": {
+      "x": 4080,
+      "y": 15980,
+      "w": 1280,
+      "h": 900,
+      "title": "13d. Action detail: attachment uploading",
+      "page": "states"
+    },
+    "ActionDetailUploadFailed.dc.html": {
+      "x": 5440,
+      "y": 15980,
+      "w": 1280,
+      "h": 900,
+      "title": "13e. Action detail: attachment upload failed",
+      "page": "states"
+    },
+    "ActionDetailLoading.dc.html": {
+      "x": 6800,
+      "y": 15980,
+      "w": 1280,
+      "h": 900,
+      "title": "13f. Action detail: loading",
+      "page": "states"
+    },
+    "ActionDetailError.dc.html": {
+      "x": 8160,
+      "y": 15980,
+      "w": 1280,
+      "h": 900,
+      "title": "13g. Action detail: didn’t load",
+      "page": "states"
+    },
+    "ActionDetailGone.dc.html": {
+      "x": 9520,
+      "y": 15980,
+      "w": 1280,
+      "h": 900,
+      "title": "13h. Action detail: this action is gone",
+      "page": "states"
+    },
+    "ActionDetailContextNotSet.dc.html": {
+      "x": 10880,
+      "y": 15980,
+      "w": 1280,
+      "h": 900,
+      "title": "13i. Action detail: blocked, Context not set",
+      "page": "states"
+    },
+    "BlockerReadyOnlyBlocker.dc.html": {
+      "x": 0,
+      "y": 17000,
+      "w": 1280,
+      "h": 900,
+      "title": "14a. Is this ready now? The commitment was the only blocker",
+      "page": "states"
+    },
+    "BlockerReadyPromiseMade.dc.html": {
+      "x": 1360,
+      "y": 17000,
+      "w": 1280,
+      "h": 900,
+      "title": "14b. Mark fulfilled: a promise I made",
+      "page": "states"
+    },
+    "BlockerReadySaveFailed.dc.html": {
+      "x": 2720,
+      "y": 17000,
+      "w": 1280,
+      "h": 900,
+      "title": "14c. Is this ready now? Save failed",
+      "page": "states"
+    },
+    "CommitmentDetailPromiseMade.dc.html": {
+      "x": 0,
+      "y": 18020,
+      "w": 1280,
+      "h": 900,
+      "title": "15a. Commitment detail: a promise I made, no action yet",
+      "page": "states"
+    },
+    "CommitmentDetailCancelled.dc.html": {
+      "x": 1360,
+      "y": 18020,
+      "w": 1280,
+      "h": 900,
+      "title": "15b. Commitment detail: cancelled, with Undo",
+      "page": "states"
+    },
+    "CommitmentDetailFulfilled.dc.html": {
+      "x": 2720,
+      "y": 18020,
+      "w": 1280,
+      "h": 900,
+      "title": "15c. Commitment detail: fulfilled, no project, no expected date",
+      "page": "states"
+    },
+    "CommitmentDetailDismissed.dc.html": {
+      "x": 4080,
+      "y": 18020,
+      "w": 1280,
+      "h": 900,
+      "title": "15d. Commitment detail: follow-up dismissed",
+      "page": "states"
+    },
+    "CommitmentDetailReminded.dc.html": {
+      "x": 5440,
+      "y": 18020,
+      "w": 1280,
+      "h": 900,
+      "title": "15e. Commitment detail: reminder set for Nov 12",
+      "page": "states"
+    },
+    "CommitmentDetailLoading.dc.html": {
+      "x": 6800,
+      "y": 18020,
+      "w": 1280,
+      "h": 900,
+      "title": "15f. Commitment detail: loading",
+      "page": "states"
+    },
+    "CommitmentDetailError.dc.html": {
+      "x": 8160,
+      "y": 18020,
+      "w": 1280,
+      "h": 900,
+      "title": "15g. Commitment detail: didn’t load",
+      "page": "states"
+    },
+    "ProjectsLoading.dc.html": {
+      "x": 0,
+      "y": 19040,
+      "w": 1280,
+      "h": 960,
+      "title": "16a. Projects: loading",
+      "page": "states"
+    },
+    "ProjectsError.dc.html": {
+      "x": 1360,
+      "y": 19040,
+      "w": 1280,
+      "h": 960,
+      "title": "16b. Projects: didn’t load",
+      "page": "states"
+    },
+    "ProjectsSomedayUndo.dc.html": {
+      "x": 2720,
+      "y": 19040,
+      "w": 1280,
+      "h": 960,
+      "title": "16c. Projects: moved to Someday, with Undo",
+      "page": "states"
+    },
+    "ProjectsEmptyView.dc.html": {
+      "x": 4080,
+      "y": 19040,
+      "w": 1280,
+      "h": 960,
+      "title": "16d. Projects: nothing in this view",
+      "page": "states"
+    },
+    "ProjectsMilestoneTwo.dc.html": {
+      "x": 5440,
+      "y": 19040,
+      "w": 1280,
+      "h": 960,
+      "title": "16e. Projects: before M6, no Break it into steps or Plan it",
+      "page": "states"
+    },
+    "ProjectDetailWaiting.dc.html": {
+      "x": 0,
+      "y": 20120,
+      "w": 1280,
+      "h": 900,
+      "title": "17a. Project detail: waiting on someone, no missing-action flag",
+      "page": "states"
+    },
+    "ProjectDetailAddAction.dc.html": {
+      "x": 1360,
+      "y": 20120,
+      "w": 1280,
+      "h": 900,
+      "title": "17b. Project detail: add a next action",
+      "page": "states"
+    },
+    "ProjectDetailWithNext.dc.html": {
+      "x": 2720,
+      "y": 20120,
+      "w": 1280,
+      "h": 900,
+      "title": "17c. Project detail: with a next action",
+      "page": "states"
+    },
+    "ProjectDetailSomeday.dc.html": {
+      "x": 4080,
+      "y": 20120,
+      "w": 1280,
+      "h": 900,
+      "title": "17d. Project detail: in Someday",
+      "page": "states"
+    },
+    "ProjectDetailMovedToSomeday.dc.html": {
+      "x": 5440,
+      "y": 20120,
+      "w": 1280,
+      "h": 900,
+      "title": "17e. Project detail: moved to Someday, with Undo",
+      "page": "states"
+    },
+    "ProjectDetailDone.dc.html": {
+      "x": 6800,
+      "y": 20120,
+      "w": 1280,
+      "h": 900,
+      "title": "17f. Project detail: completed",
+      "page": "states"
+    },
+    "ProjectDetailNoActions.dc.html": {
+      "x": 8160,
+      "y": 20120,
+      "w": 1280,
+      "h": 900,
+      "title": "17g. Project detail: no actions yet",
+      "page": "states"
+    },
+    "ProjectDetailLoading.dc.html": {
+      "x": 9520,
+      "y": 20120,
+      "w": 1280,
+      "h": 900,
+      "title": "17h. Project detail: loading",
+      "page": "states"
+    },
+    "ProjectDetailError.dc.html": {
+      "x": 10880,
+      "y": 20120,
+      "w": 1280,
+      "h": 900,
+      "title": "17i. Project detail: didn’t load",
+      "page": "states"
+    },
+    "ProjectCloseMovePicker.dc.html": {
+      "x": 0,
+      "y": 21140,
+      "w": 1280,
+      "h": 900,
+      "title": "18a. Close a project: move an action to another project",
+      "page": "states"
+    },
+    "ProjectCloseNoOpenWork.dc.html": {
+      "x": 1360,
+      "y": 21140,
+      "w": 1280,
+      "h": 900,
+      "title": "18b. Close a project: no open work",
+      "page": "states"
+    },
+    "ProjectCloseSaveFailed.dc.html": {
+      "x": 2720,
+      "y": 21140,
+      "w": 1280,
+      "h": 900,
+      "title": "18c. Close a project: save failed",
+      "page": "states"
+    },
+    "ProjectPlanPurpose.dc.html": {
+      "x": 0,
+      "y": 22160,
+      "w": 1280,
+      "h": 900,
+      "title": "19a. Plan a project: Purpose step",
+      "page": "states"
+    },
+    "ProjectPlanOutcome.dc.html": {
+      "x": 1360,
+      "y": 22160,
+      "w": 1280,
+      "h": 900,
+      "title": "19b. Plan a project: Outcome step",
+      "page": "states"
+    },
+    "ProjectPlanIdeas.dc.html": {
+      "x": 2720,
+      "y": 22160,
+      "w": 1280,
+      "h": 900,
+      "title": "19c. Plan a project: Ideas step",
+      "page": "states"
+    },
+    "ProjectPlanOrganize.dc.html": {
+      "x": 4080,
+      "y": 22160,
+      "w": 1280,
+      "h": 900,
+      "title": "19d. Plan a project: Organize step",
+      "page": "states"
+    },
+    "ProjectPlanConfirm.dc.html": {
+      "x": 5440,
+      "y": 22160,
+      "w": 1280,
+      "h": 900,
+      "title": "19e. Plan a project: Confirm step",
+      "page": "states"
+    },
+    "ProjectPlanNew.dc.html": {
+      "x": 6800,
+      "y": 22160,
+      "w": 1280,
+      "h": 900,
+      "title": "19f. New project: name and outcome",
+      "page": "states"
+    },
+    "ProjectPlanLoading.dc.html": {
+      "x": 8160,
+      "y": 22160,
+      "w": 1280,
+      "h": 900,
+      "title": "19g. Plan a project: loading",
+      "page": "states"
+    },
+    "ProjectPlanError.dc.html": {
+      "x": 9520,
+      "y": 22160,
+      "w": 1280,
+      "h": 900,
+      "title": "19h. Plan a project: didn’t load",
+      "page": "states"
+    },
+    "ProjectPlanConflict.dc.html": {
+      "x": 10880,
+      "y": 22160,
+      "w": 1280,
+      "h": 900,
+      "title": "19i. Plan a project: changed somewhere else",
+      "page": "states"
+    },
+    "PeopleHistory.dc.html": {
+      "x": 0,
+      "y": 23180,
+      "w": 1280,
+      "h": 980,
+      "title": "20a. Person: discussed topics stay in history",
+      "page": "states"
+    },
+    "PeopleEmptyAgenda.dc.html": {
+      "x": 1360,
+      "y": 23180,
+      "w": 1280,
+      "h": 980,
+      "title": "20b. Person: empty agenda",
+      "page": "states"
+    },
+    "PeopleEmptyPerson.dc.html": {
+      "x": 2720,
+      "y": 23180,
+      "w": 1280,
+      "h": 980,
+      "title": "20c. Person: nothing recorded yet",
+      "page": "states"
+    },
+    "PeopleEmptySearch.dc.html": {
+      "x": 4080,
+      "y": 23180,
+      "w": 1280,
+      "h": 980,
+      "title": "20d. People: no one matches the search",
+      "page": "states"
+    },
+    "PeopleLoading.dc.html": {
+      "x": 5440,
+      "y": 23180,
+      "w": 1280,
+      "h": 980,
+      "title": "20e. Person: loading",
+      "page": "states"
+    },
+    "PeopleError.dc.html": {
+      "x": 6800,
+      "y": 23180,
+      "w": 1280,
+      "h": 980,
+      "title": "20f. Person: didn’t load",
+      "page": "states"
+    },
+    "CalendarNewAppointment.dc.html": {
+      "x": 0,
+      "y": 24280,
+      "w": 1280,
+      "h": 900,
+      "title": "21a. Calendar: new appointment",
+      "page": "states"
+    },
+    "CalendarAppointmentDetail.dc.html": {
+      "x": 1360,
+      "y": 24280,
+      "w": 1280,
+      "h": 900,
+      "title": "21b. Calendar: appointment detail",
+      "page": "states"
+    },
+    "CalendarEditAppointment.dc.html": {
+      "x": 2720,
+      "y": 24280,
+      "w": 1280,
+      "h": 900,
+      "title": "21c. Calendar: edit an appointment",
+      "page": "states"
+    },
+    "CalendarTablet.dc.html": {
+      "x": 4080,
+      "y": 24280,
+      "w": 834,
+      "h": 900,
+      "title": "21d. Calendar: tablet, three days with Previous and Next",
+      "page": "states"
+    },
+    "CalendarEmptyWeek.dc.html": {
+      "x": 4994,
+      "y": 24280,
+      "w": 1280,
+      "h": 900,
+      "title": "21e. Calendar: empty week",
+      "page": "states"
+    },
+    "CalendarLoading.dc.html": {
+      "x": 6354,
+      "y": 24280,
+      "w": 1280,
+      "h": 900,
+      "title": "21f. Calendar: loading",
+      "page": "states"
+    },
+    "CalendarError.dc.html": {
+      "x": 7714,
+      "y": 24280,
+      "w": 1280,
+      "h": 900,
+      "title": "21g. Calendar: didn’t load",
+      "page": "states"
+    },
+    "LibraryAddForm.dc.html": {
+      "x": 0,
+      "y": 25300,
+      "w": 1280,
+      "h": 900,
+      "title": "22a. Library: add a someday item",
+      "page": "states"
+    },
+    "LibraryEmpty.dc.html": {
+      "x": 1360,
+      "y": 25300,
+      "w": 1280,
+      "h": 900,
+      "title": "22b. Library: empty tab",
+      "page": "states"
+    },
+    "LibraryLoading.dc.html": {
+      "x": 2720,
+      "y": 25300,
+      "w": 1280,
+      "h": 900,
+      "title": "22c. Library: loading",
+      "page": "states"
+    },
+    "LibraryError.dc.html": {
+      "x": 4080,
+      "y": 25300,
+      "w": 1280,
+      "h": 900,
+      "title": "22d. Library: didn’t load",
+      "page": "states"
+    },
+    "LibraryReferencePaging.dc.html": {
+      "x": 5440,
+      "y": 25300,
+      "w": 1280,
+      "h": 900,
+      "title": "22e. Library: reference, 5 of 24 with Show more",
+      "page": "states"
+    },
+    "ResurfaceIdea.dc.html": {
+      "x": 0,
+      "y": 26320,
+      "w": 1280,
+      "h": 900,
+      "title": "23a. Something came back: an idea",
+      "page": "states"
+    },
+    "ResurfaceReference.dc.html": {
+      "x": 1360,
+      "y": 26320,
+      "w": 1280,
+      "h": 900,
+      "title": "23b. Something came back: a reference",
+      "page": "states"
+    },
+    "ResurfaceTickler.dc.html": {
+      "x": 2720,
+      "y": 26320,
+      "w": 1280,
+      "h": 900,
+      "title": "23c. Something came back: a tickler note",
+      "page": "states"
+    },
+    "ResurfaceStartMissing.dc.html": {
+      "x": 4080,
+      "y": 26320,
+      "w": 1280,
+      "h": 900,
+      "title": "23d. Something came back: Start it now needs a first next action",
+      "page": "states"
+    },
+    "ResurfaceOnDate.dc.html": {
+      "x": 5440,
+      "y": 26320,
+      "w": 1280,
+      "h": 900,
+      "title": "23e. Something came back: on a date",
+      "page": "states"
+    },
+    "ResurfaceLetGoConfirm.dc.html": {
+      "x": 6800,
+      "y": 26320,
+      "w": 1280,
+      "h": 900,
+      "title": "23f. Something came back: confirm letting it go",
+      "page": "states"
+    },
+    "ResurfaceLetGoFailed.dc.html": {
+      "x": 8160,
+      "y": 26320,
+      "w": 1280,
+      "h": 900,
+      "title": "23g. Something came back: letting it go failed",
+      "page": "states"
+    },
+    "SearchNoResults.dc.html": {
+      "x": 0,
+      "y": 27340,
+      "w": 1280,
+      "h": 900,
+      "title": "24a. Capture or search: nothing else matched",
+      "page": "states"
+    },
+    "SearchCommands.dc.html": {
+      "x": 1360,
+      "y": 27340,
+      "w": 1280,
+      "h": 900,
+      "title": "24b. Capture or search: commands (>)",
+      "page": "states"
+    },
+    "SearchPeople.dc.html": {
+      "x": 2720,
+      "y": 27340,
+      "w": 1280,
+      "h": 900,
+      "title": "24c. Capture or search: people (@)",
+      "page": "states"
+    },
+    "SearchOffline.dc.html": {
+      "x": 4080,
+      "y": 27340,
+      "w": 1280,
+      "h": 900,
+      "title": "24d. Capture or search: offline",
+      "page": "states"
+    },
+    "SearchAdded.dc.html": {
+      "x": 5440,
+      "y": 27340,
+      "w": 1280,
+      "h": 900,
+      "title": "24e. Capture or search: added, ready for another",
+      "page": "states"
+    },
+    "SearchEmptyQuery.dc.html": {
+      "x": 6800,
+      "y": 27340,
+      "w": 1280,
+      "h": 900,
+      "title": "24f. Capture or search: empty query",
+      "page": "states"
+    },
+    "SearchLoading.dc.html": {
+      "x": 8160,
+      "y": 27340,
+      "w": 1280,
+      "h": 900,
+      "title": "24g. Capture or search: searching",
+      "page": "states"
+    },
+    "SearchFailed.dc.html": {
+      "x": 9520,
+      "y": 27340,
+      "w": 1280,
+      "h": 900,
+      "title": "24h. Capture or search: didn’t load",
+      "page": "states"
+    },
+    "SearchManyGroups.dc.html": {
+      "x": 10880,
+      "y": 27340,
+      "w": 1280,
+      "h": 900,
+      "title": "24i. Capture or search: long titles and many groups",
+      "page": "states"
+    },
+    "ReviewGetClear.dc.html": {
+      "x": 0,
+      "y": 28360,
+      "w": 1280,
+      "h": 900,
+      "title": "26a. Weekly review: Get clear step",
+      "page": "states"
+    },
+    "ReviewCalendar.dc.html": {
+      "x": 1360,
+      "y": 28360,
+      "w": 1280,
+      "h": 900,
+      "title": "26b. Weekly review: Calendar step",
+      "page": "states"
+    },
+    "ReviewActions.dc.html": {
+      "x": 2720,
+      "y": 28360,
+      "w": 1280,
+      "h": 900,
+      "title": "26c. Weekly review: Actions step",
+      "page": "states"
+    },
+    "ReviewWaiting.dc.html": {
+      "x": 4080,
+      "y": 28360,
+      "w": 1280,
+      "h": 900,
+      "title": "26d. Weekly review: Waiting For step",
+      "page": "states"
+    },
+    "ReviewAreas.dc.html": {
+      "x": 5440,
+      "y": 28360,
+      "w": 1280,
+      "h": 900,
+      "title": "26e. Weekly review: Areas step",
+      "page": "states"
+    },
+    "ReviewSomeday.dc.html": {
+      "x": 6800,
+      "y": 28360,
+      "w": 1280,
+      "h": 900,
+      "title": "26f. Weekly review: Someday/Maybe step",
+      "page": "states"
+    },
+    "ReviewDeferReason.dc.html": {
+      "x": 8160,
+      "y": 28360,
+      "w": 1280,
+      "h": 900,
+      "title": "26g. Weekly review: Defer… with a reason",
+      "page": "states"
+    },
+    "ReviewConflict.dc.html": {
+      "x": 9520,
+      "y": 28360,
+      "w": 1280,
+      "h": 900,
+      "title": "26h. Weekly review: a revision conflict keeps your answer",
+      "page": "states"
+    },
+    "ReviewZeroItems.dc.html": {
+      "x": 10880,
+      "y": 28360,
+      "w": 1280,
+      "h": 900,
+      "title": "26i. Weekly review: a step with nothing in it",
+      "page": "states"
+    },
+    "ReviewSaveFailed.dc.html": {
+      "x": 12240,
+      "y": 28360,
+      "w": 1280,
+      "h": 900,
+      "title": "26j. Weekly review: Saved failed",
+      "page": "states"
+    },
+    "ReviewCompleteNothingOpen.dc.html": {
+      "x": 0,
+      "y": 29380,
+      "w": 1280,
+      "h": 900,
+      "title": "27a. Weekly review complete: nothing open or changed",
+      "page": "states"
+    },
+    "ReviewCompleteFailed.dc.html": {
+      "x": 1360,
+      "y": 29380,
+      "w": 1280,
+      "h": 900,
+      "title": "27b. Weekly review complete: completion failed",
+      "page": "states"
+    },
+    "PhoneCaptureOnline.dc.html": {
+      "x": 0,
+      "y": 30400,
+      "w": 390,
+      "h": 844,
+      "title": "29a. Phone: capture while online",
+      "page": "states"
+    },
+    "PhoneCaptureStorage.dc.html": {
+      "x": 470,
+      "y": 30400,
+      "w": 390,
+      "h": 844,
+      "title": "29b. Phone: device storage unavailable",
+      "page": "states"
+    },
+    "PhoneCaptureDiscard.dc.html": {
+      "x": 940,
+      "y": 30400,
+      "w": 390,
+      "h": 844,
+      "title": "29c. Phone: close with unsaved text",
+      "page": "states"
+    },
+    "PhoneCapturePhotos.dc.html": {
+      "x": 1410,
+      "y": 30400,
+      "w": 390,
+      "h": 844,
+      "title": "29d. Phone: two photos attached",
+      "page": "states"
+    },
+    "PhoneCapturePhotosLimit.dc.html": {
+      "x": 1880,
+      "y": 30400,
+      "w": 390,
+      "h": 844,
+      "title": "29e. Phone: photo limit reached",
+      "page": "states"
+    },
+    "PhoneCapturePhotoTooBig.dc.html": {
+      "x": 2350,
+      "y": 30400,
+      "w": 390,
+      "h": 844,
+      "title": "29f. Phone: photo over 4 MB refused",
+      "page": "states"
+    },
+    "SuggestedOptionsLoading.dc.html": {
+      "x": 0,
+      "y": 31364,
+      "w": 1280,
+      "h": 844,
+      "title": "31b-a. Suggested wording: loading",
+      "page": "states"
+    },
+    "SuggestedOptionsUnavailable.dc.html": {
+      "x": 1360,
+      "y": 31364,
+      "w": 1280,
+      "h": 844,
+      "title": "31b-b. Suggested wording: unavailable",
+      "page": "states"
+    },
+    "SuggestedOptionsError.dc.html": {
+      "x": 2720,
+      "y": 31364,
+      "w": 1280,
+      "h": 844,
+      "title": "31b-c. Suggested wording: error",
+      "page": "states"
+    },
+    "SuggestedOptionsEdited.dc.html": {
+      "x": 4080,
+      "y": 31364,
+      "w": 1280,
+      "h": 844,
+      "title": "31b-d. Suggested wording: edited by the person",
+      "page": "states"
+    },
+    "SignInLoading.dc.html": {
+      "x": 0,
+      "y": 32328,
+      "w": 1280,
+      "h": 900,
+      "title": "47a. Sign-in: waiting for the passkey",
+      "page": "states"
+    },
+    "SignInUnsupported.dc.html": {
+      "x": 1360,
+      "y": 32328,
+      "w": 1280,
+      "h": 900,
+      "title": "47b. Sign-in: browser without passkeys",
+      "page": "states"
+    },
+    "SignInRateLimit.dc.html": {
+      "x": 2720,
+      "y": 32328,
+      "w": 1280,
+      "h": 900,
+      "title": "47c. Sign-in: too many tries",
+      "page": "states"
+    },
+    "SignInInviteError.dc.html": {
+      "x": 4080,
+      "y": 32328,
+      "w": 1280,
+      "h": 900,
+      "title": "47d. Create an account: invite code not accepted",
+      "page": "states"
+    },
+    "SignInDevelopment.dc.html": {
+      "x": 5440,
+      "y": 32328,
+      "w": 1280,
+      "h": 900,
+      "title": "47e. Sign-in: local development only",
+      "page": "states"
+    },
+    "SignInCreateCancelled.dc.html": {
+      "x": 6800,
+      "y": 32328,
+      "w": 1280,
+      "h": 900,
+      "title": "47f. Create an account: passkey wasn’t created",
+      "page": "states"
+    },
+    "SignInReturn.dc.html": {
+      "x": 8160,
+      "y": 32328,
+      "w": 1280,
+      "h": 900,
+      "title": "47g. Sign-in: return to the page that asked",
+      "page": "states"
+    },
+    "SignInFromDevice.dc.html": {
+      "x": 9520,
+      "y": 32328,
+      "w": 1280,
+      "h": 900,
+      "title": "47h. Sign-in: arriving from a device code",
+      "page": "states"
+    },
+    "SignInRecoveryEnroll.dc.html": {
+      "x": 10880,
+      "y": 32328,
+      "w": 1280,
+      "h": 900,
+      "title": "47i. Recovery code: shown once at first passkey",
+      "page": "states"
+    },
+    "SignInRecoveryEnrollSaved.dc.html": {
+      "x": 12240,
+      "y": 32328,
+      "w": 1280,
+      "h": 900,
+      "title": "47j. Recovery code: copied and saved, Continue enabled",
+      "page": "states"
+    },
+    "SignInRecoveryEnter.dc.html": {
+      "x": 13600,
+      "y": 32328,
+      "w": 1280,
+      "h": 900,
+      "title": "47k. Recovery code: sign in with a code",
+      "page": "states"
+    },
+    "SignInRecoveryError.dc.html": {
+      "x": 14960,
+      "y": 32328,
+      "w": 1280,
+      "h": 900,
+      "title": "47l. Recovery code: wrong or used code",
+      "page": "states"
+    },
+    "SignInRecoveryNewPasskey.dc.html": {
+      "x": 16320,
+      "y": 32328,
+      "w": 1280,
+      "h": 900,
+      "title": "47m. Recovery code: create a new passkey after signing in",
+      "page": "states"
+    },
+    "HowIWorkUnsaved.dc.html": {
+      "x": 0,
+      "y": 33348,
+      "w": 1280,
+      "h": 1000,
+      "title": "48a. How I work: unsaved changes",
+      "page": "states"
+    },
+    "HowIWorkEmpty.dc.html": {
+      "x": 1360,
+      "y": 33348,
+      "w": 1280,
+      "h": 1000,
+      "title": "48b. How I work: empty document",
+      "page": "states"
+    },
+    "HowIWorkRuleError.dc.html": {
+      "x": 2720,
+      "y": 33348,
+      "w": 1280,
+      "h": 1000,
+      "title": "48c. How I work: adding a rule failed",
+      "page": "states"
+    },
+    "HowIWorkRules.dc.html": {
+      "x": 4080,
+      "y": 33348,
+      "w": 1280,
+      "h": 1100,
+      "title": "48d. How I work: accepted rules, edit and delete",
+      "page": "states"
+    },
+    "BrainDumpLoading.dc.html": {
+      "x": 0,
+      "y": 34568,
+      "w": 1280,
+      "h": 1100,
+      "title": "49a. Brain dump: reading what you wrote",
+      "page": "states"
+    },
+    "BrainDumpUnavailable.dc.html": {
+      "x": 1360,
+      "y": 34568,
+      "w": 1280,
+      "h": 900,
+      "title": "49b. Brain dump: assistant unavailable",
+      "page": "states"
+    },
+    "BrainDumpZero.dc.html": {
+      "x": 2720,
+      "y": 34568,
+      "w": 1280,
+      "h": 900,
+      "title": "49c. Brain dump: nothing to sort",
+      "page": "states"
+    },
+    "BrainDumpError.dc.html": {
+      "x": 4080,
+      "y": 34568,
+      "w": 1280,
+      "h": 1100,
+      "title": "49d. Brain dump: save failed",
+      "page": "states"
+    },
+    "BrainDumpSaved.dc.html": {
+      "x": 5440,
+      "y": 34568,
+      "w": 1280,
+      "h": 900,
+      "title": "49e. Brain dump: saved, with Undo",
+      "page": "states"
+    },
+    "ConversationThinking.dc.html": {
+      "x": 0,
+      "y": 35788,
+      "w": 1280,
+      "h": 900,
+      "title": "50a. Talk it through: the assistant is thinking",
+      "page": "states"
+    },
+    "ConversationError.dc.html": {
+      "x": 1360,
+      "y": 35788,
+      "w": 1280,
+      "h": 900,
+      "title": "50b. Talk it through: reply failed",
+      "page": "states"
+    },
+    "ConversationRules.dc.html": {
+      "x": 4080,
+      "y": 35788,
+      "w": 1280,
+      "h": 900,
+      "title": "50d. Talk it through: more than one rule",
+      "page": "states"
+    },
+    "ConversationSaved.dc.html": {
+      "x": 5440,
+      "y": 35788,
+      "w": 1280,
+      "h": 900,
+      "title": "50e. Talk it through: saved, with Undo",
+      "page": "states"
+    },
+    "ConversationSaveFailed.dc.html": {
+      "x": 6800,
+      "y": 35788,
+      "w": 1280,
+      "h": 900,
+      "title": "50f. Talk it through: save failed",
+      "page": "states"
+    },
+    "BreakdownNoSteps.dc.html": {
+      "x": 0,
+      "y": 36808,
+      "w": 1280,
+      "h": 900,
+      "title": "51a. Break into steps: no steps yet",
+      "page": "states"
+    },
+    "BreakdownUnavailable.dc.html": {
+      "x": 1360,
+      "y": 36808,
+      "w": 1280,
+      "h": 900,
+      "title": "51b. Break into steps: suggestions unavailable",
+      "page": "states"
+    },
+    "BreakdownSaveFailed.dc.html": {
+      "x": 2720,
+      "y": 36808,
+      "w": 1280,
+      "h": 900,
+      "title": "51c. Break into steps: save failed",
+      "page": "states"
+    },
+    "BreakdownOffline.dc.html": {
+      "x": 4080,
+      "y": 36808,
+      "w": 1280,
+      "h": 900,
+      "title": "51d. Break into steps: offline",
+      "page": "states"
+    },
+    "BreakdownOutcomeMissing.dc.html": {
+      "x": 5440,
+      "y": 36808,
+      "w": 1280,
+      "h": 900,
+      "title": "51e. Break into steps: outcome required, area optional",
+      "page": "states"
+    },
+    "AgentRunReview.dc.html": {
+      "x": 0,
+      "y": 37828,
+      "w": 1280,
+      "h": 1300,
+      "title": "52a. Research run: review the new revision before Start",
+      "page": "states"
+    },
+    "AgentRunEmptyBrief.dc.html": {
+      "x": 1360,
+      "y": 37828,
+      "w": 1280,
+      "h": 900,
+      "title": "52b. Research run: empty brief",
+      "page": "states"
+    },
+    "AgentRunRefused.dc.html": {
+      "x": 2720,
+      "y": 37828,
+      "w": 1280,
+      "h": 900,
+      "title": "52c. Research run: not started, it could pass the cap",
+      "page": "states"
+    },
+    "AgentRunOff.dc.html": {
+      "x": 4080,
+      "y": 37828,
+      "w": 1280,
+      "h": 900,
+      "title": "52d. Research run: research agents are off",
+      "page": "states"
+    },
+    "AgentRunRunning.dc.html": {
+      "x": 5440,
+      "y": 37828,
+      "w": 1280,
+      "h": 1000,
+      "title": "52e. Research run: running, and where it shows",
+      "page": "states"
+    },
+    "AgentRunDone.dc.html": {
+      "x": 6800,
+      "y": 37828,
+      "w": 1280,
+      "h": 1100,
+      "title": "52f. Research run: report ready, with sources",
+      "page": "states"
+    },
+    "AgentRunLog.dc.html": {
+      "x": 8160,
+      "y": 37828,
+      "w": 1280,
+      "h": 1200,
+      "title": "52g. Research run: the run log",
+      "page": "states"
+    },
+    "AgentRunStopped.dc.html": {
+      "x": 9520,
+      "y": 37828,
+      "w": 1280,
+      "h": 900,
+      "title": "52h. Research run: stopped",
+      "page": "states"
+    },
+    "AgentRunTimedOut.dc.html": {
+      "x": 10880,
+      "y": 37828,
+      "w": 1280,
+      "h": 900,
+      "title": "52i. Research run: timed out",
+      "page": "states"
+    },
+    "AgentRunGatewayFailed.dc.html": {
+      "x": 12240,
+      "y": 37828,
+      "w": 1280,
+      "h": 900,
+      "title": "52j. Research run: the AI model didn’t answer",
+      "page": "states"
+    },
+    "AgentRunSearchFailed.dc.html": {
+      "x": 13600,
+      "y": 37828,
+      "w": 1280,
+      "h": 900,
+      "title": "52k. Research run: search didn’t answer",
+      "page": "states"
+    },
+    "AgentRunInterrupted.dc.html": {
+      "x": 14960,
+      "y": 37828,
+      "w": 1280,
+      "h": 900,
+      "title": "52l. Research run: interrupted by a restart",
+      "page": "states"
+    },
+    "CaptureHistoryEmpty.dc.html": {
+      "x": 0,
+      "y": 39248,
+      "w": 1280,
+      "h": 900,
+      "title": "59a. Capture history: nothing captured yet",
+      "page": "states"
+    },
+    "CaptureHistoryNoMatch.dc.html": {
+      "x": 1360,
+      "y": 39248,
+      "w": 1280,
+      "h": 900,
+      "title": "59b. Capture history: no match for the filter",
+      "page": "states"
+    },
+    "CaptureHistoryLoading.dc.html": {
+      "x": 2720,
+      "y": 39248,
+      "w": 1280,
+      "h": 900,
+      "title": "59c. Capture history: loading",
+      "page": "states"
+    },
+    "CaptureHistoryError.dc.html": {
+      "x": 4080,
+      "y": 39248,
+      "w": 1280,
+      "h": 900,
+      "title": "59d. Capture history: didn’t load",
+      "page": "states"
+    },
+    "CaptureHistorySearch.dc.html": {
+      "x": 5440,
+      "y": 39248,
+      "w": 1280,
+      "h": 900,
+      "title": "59e. Capture history: search, discarded captures included",
+      "page": "states"
+    },
+    "CaptureHistoryBeforeSearch.dc.html": {
+      "x": 6800,
+      "y": 39248,
+      "w": 1280,
+      "h": 900,
+      "title": "59f. Capture history: before search (M1)",
+      "page": "states"
+    },
+    "SessionChecklistOffline.dc.html": {
+      "x": 0,
+      "y": 40268,
+      "w": 1280,
+      "h": 900,
+      "title": "60a. Focus session: offline, completing is off",
+      "page": "states"
+    },
+    "SessionChecklistLoading.dc.html": {
+      "x": 1360,
+      "y": 40268,
+      "w": 1280,
+      "h": 900,
+      "title": "60b. Focus session: loading",
+      "page": "states"
+    },
+    "SessionChecklistError.dc.html": {
+      "x": 2720,
+      "y": 40268,
+      "w": 1280,
+      "h": 900,
+      "title": "60c. Focus session: didn’t load",
+      "page": "states"
+    },
+    "McpConsentUnknownClient.dc.html": {
+      "x": 0,
+      "y": 41288,
+      "w": 1280,
+      "h": 900,
+      "title": "62a. Connect a client: unknown app",
+      "page": "states"
+    },
+    "McpConsentUnknownScope.dc.html": {
+      "x": 1360,
+      "y": 41288,
+      "w": 1280,
+      "h": 900,
+      "title": "62b. Connect a client: unknown access requested",
+      "page": "states"
+    },
+    "McpConsentExpired.dc.html": {
+      "x": 2720,
+      "y": 41288,
+      "w": 1280,
+      "h": 900,
+      "title": "62c. Connect a client: request expired",
+      "page": "states"
+    },
+    "McpConsentAlreadyConnected.dc.html": {
+      "x": 4080,
+      "y": 41288,
+      "w": 1280,
+      "h": 900,
+      "title": "62d. Connect a client: already connected",
+      "page": "states"
+    },
+    "McpConsentCancelled.dc.html": {
+      "x": 5440,
+      "y": 41288,
+      "w": 1280,
+      "h": 900,
+      "title": "62e. Connect a client: cancelled, and what the client is told",
+      "page": "states"
+    },
+    "McpConsentOtherClient.dc.html": {
+      "x": 6800,
+      "y": 41288,
+      "w": 1280,
+      "h": 900,
+      "title": "62f. Connect a client: another client, no place named",
+      "page": "states"
+    },
+    "PhoneMoreWide.dc.html": {
+      "x": 0,
+      "y": 42308,
+      "w": 820,
+      "h": 960,
+      "title": "63a. Phone: More menu is not shown above 760 px",
+      "page": "states"
+    },
+    "PhoneQueueMismatch.dc.html": {
+      "x": 0,
+      "y": 43388,
+      "w": 390,
+      "h": 844,
+      "title": "65a. Capture queue: sign-in mismatch",
+      "page": "states"
+    },
+    "PhoneQueueSetAside.dc.html": {
+      "x": 470,
+      "y": 43388,
+      "w": 390,
+      "h": 844,
+      "title": "65b. Capture queue: set aside, sent ones gone",
+      "page": "states"
+    },
+    "PhoneQueueOtherAccount.dc.html": {
+      "x": 940,
+      "y": 43388,
+      "w": 390,
+      "h": 844,
+      "title": "65c. Capture queue: another account’s captures",
+      "page": "states"
+    },
+    "PhoneQueueEmpty.dc.html": {
+      "x": 1410,
+      "y": 43388,
+      "w": 390,
+      "h": 844,
+      "title": "65d. Capture queue: nothing waiting",
+      "page": "states"
+    },
+    "DeviceCodeNormalizing.dc.html": {
+      "x": 0,
+      "y": 44352,
+      "w": 1280,
+      "h": 900,
+      "title": "69a. Device code: capitals and hyphen added",
+      "page": "states"
+    },
+    "DeviceCodeBadCharacters.dc.html": {
+      "x": 1360,
+      "y": 44352,
+      "w": 1280,
+      "h": 900,
+      "title": "69b. Device code: characters a code can’t have",
+      "page": "states"
+    },
+    "DeviceCodePrefilled.dc.html": {
+      "x": 2720,
+      "y": 44352,
+      "w": 1280,
+      "h": 900,
+      "title": "69c. Device code: opened from a link with the code filled in",
+      "page": "states"
+    },
+    "DeviceCodeConnected.dc.html": {
+      "x": 4080,
+      "y": 44352,
+      "w": 1280,
+      "h": 900,
+      "title": "69d. Device code: connected, with what was allowed",
+      "page": "states"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Inbox.dc.html",
+    "Capture.dc.html",
+    "Clarify.dc.html",
+    "ClarifySaved.dc.html",
+    "ClarifyBranch.dc.html",
+    "ClarifyAmbiguous.dc.html",
+    "ClarifyManual.dc.html",
+    "SaveProblems.dc.html",
+    "Reopen.dc.html",
+    "Actions.dc.html",
+    "WaitingFor.dc.html",
+    "ActionDetail.dc.html",
+    "BlockerReady.dc.html",
+    "CommitmentDetail.dc.html",
+    "Projects.dc.html",
+    "ProjectDetail.dc.html",
+    "ProjectClose.dc.html",
+    "ProjectPlan.dc.html",
+    "People.dc.html",
+    "Calendar.dc.html",
+    "Library.dc.html",
+    "Resurface.dc.html",
+    "Search.dc.html",
+    "Settings.dc.html",
+    "Review.dc.html",
+    "ReviewComplete.dc.html",
+    "PhoneCapture.dc.html",
+    "SuggestedOptions.dc.html",
+    "InboxEmpty.dc.html",
+    "ActionsEmpty.dc.html",
+    "DarkMain.dc.html",
+    "DarkClarify.dc.html",
+    "DarkCalendar.dc.html",
+    "DarkCapture.dc.html",
+    "DarkPhoneHome.dc.html",
+    "DarkPhoneClarify.dc.html",
+    "TabletMain.dc.html",
+    "TabletClarify.dc.html",
+    "NarrowMain.dc.html",
+    "NarrowInbox.dc.html",
+    "NarrowClarify.dc.html",
+    "NarrowCalendar.dc.html",
+    "NarrowCapture.dc.html",
+    "HowIWork.dc.html",
+    "BrainDump.dc.html",
+    "Conversation.dc.html",
+    "Breakdown.dc.html",
+    "AgentRun.dc.html",
+    "DarkBrainDump.dc.html",
+    "NarrowBrainDump.dc.html",
+    "NarrowConversation.dc.html",
+    "NarrowAgentRun.dc.html",
+    "NarrowBreakdown.dc.html",
+    "CinderButtonCheck.dc.html",
+    "SignIn.dc.html",
+    "CaptureHistory.dc.html",
+    "SessionChecklist.dc.html",
+    "SessionDone.dc.html",
+    "McpConsent.dc.html",
+    "PhoneMore.dc.html",
+    "PhoneSession.dc.html",
+    "PhoneQueue.dc.html",
+    "SettingsDevices.dc.html",
+    "SettingsClients.dc.html",
+    "SettingsAgents.dc.html",
+    "App.dc.html",
+    "AppPhone.dc.html",
+    "ArchOverview.dc.html",
+    "ArchDecisions.dc.html",
+    "ArchPackages.dc.html",
+    "ArchData.dc.html",
+    "ArchRealtime.dc.html",
+    "ArchMcp.dc.html",
+    "ArchAgents.dc.html",
+    "ArchBackground.dc.html",
+    "ArchConfig.dc.html",
+    "DeviceCode.dc.html",
+    "ShellOffline.dc.html",
+    "ShellSignedOut.dc.html",
+    "ShellBackOnline.dc.html",
+    "ShellAccountMenu.dc.html",
+    "ShellSkipLink.dc.html",
+    "ShellMidWidth.dc.html",
+    "ShellHintControl.dc.html",
+    "ShellHintTouch.dc.html",
+    "SettingsSaving.dc.html",
+    "SettingsContextRemove.dc.html",
+    "SettingsAreaArchive.dc.html",
+    "SettingsPasskeyConfirm.dc.html",
+    "SettingsPasskeyLast.dc.html",
+    "SettingsRecoveryReplace.dc.html",
+    "SettingsRecoveryNew.dc.html",
+    "SettingsClientsEmpty.dc.html",
+    "SettingsClientsDisconnect.dc.html",
+    "SettingsExportProgress.dc.html",
+    "SettingsExportReady.dc.html",
+    "SettingsExportFailed.dc.html",
+    "SettingsPushAsk.dc.html",
+    "SettingsPushDenied.dc.html",
+    "SettingsPushUnsupported.dc.html",
+    "SettingsPushNoWorker.dc.html",
+    "SettingsDeleteCaptures.dc.html",
+    "SettingsAssistantEntry.dc.html",
+    "MainLoading.dc.html",
+    "MainError.dc.html",
+    "MainCompleted.dc.html",
+    "MainCompleteError.dc.html",
+    "MainCalm.dc.html",
+    "MainNoAgents.dc.html",
+    "MainListView.dc.html",
+    "MainNothingFitsContexts.dc.html",
+    "InboxLoading.dc.html",
+    "InboxOffline.dc.html",
+    "InboxUndo.dc.html",
+    "InboxCaptureError.dc.html",
+    "InboxNoDrafts.dc.html",
+    "InboxNoSkipped.dc.html",
+    "CaptureSplit.dc.html",
+    "CaptureError.dc.html",
+    "CaptureDiscard.dc.html",
+    "CaptureOffline.dc.html",
+    "CaptureSaving.dc.html",
+    "CaptureAdded.dc.html",
+    "ClarifyConfirm.dc.html",
+    "ClarifySheet.dc.html",
+    "ClarifySaving.dc.html",
+    "ClarifyLoading.dc.html",
+    "ClarifyEmpty.dc.html",
+    "ClarifyOwnEmpty.dc.html",
+    "ClarifySavedExpired.dc.html",
+    "ClarifySavedRejected.dc.html",
+    "ClarifySavedLeft.dc.html",
+    "ClarifySavedLast.dc.html",
+    "ClarifyBranchNote.dc.html",
+    "ClarifyBranchDrop.dc.html",
+    "ClarifyBranchReference.dc.html",
+    "ClarifyAmbiguousUsed.dc.html",
+    "ClarifyAmbiguousDismissed.dc.html",
+    "ClarifyManualBlocked.dc.html",
+    "ClarifyManualSomeone.dc.html",
+    "ClarifyManualNewProject.dc.html",
+    "ClarifyManualLate.dc.html",
+    "ClarifyManualEmptyAction.dc.html",
+    "SaveProblemsServer.dc.html",
+    "SaveProblemsSession.dc.html",
+    "SaveProblemsPerson.dc.html",
+    "SaveProblemsContext.dc.html",
+    "SaveProblemsSaving.dc.html",
+    "ReopenDependents.dc.html",
+    "ReopenFailed.dc.html",
+    "ReopenChanged.dc.html",
+    "ActionsLoading.dc.html",
+    "ActionsError.dc.html",
+    "ActionsEmptyTabs.dc.html",
+    "ActionsFilteredEmpty.dc.html",
+    "ActionsFiltered.dc.html",
+    "WaitingForLoading.dc.html",
+    "WaitingForError.dc.html",
+    "WaitingForEmpty.dc.html",
+    "WaitingForHistory.dc.html",
+    "WaitingForMyPromises.dc.html",
+    "ActionDetailRecurring.dc.html",
+    "ActionDetailSaved.dc.html",
+    "ActionDetailReadyNow.dc.html",
+    "ActionDetailUploading.dc.html",
+    "ActionDetailUploadFailed.dc.html",
+    "ActionDetailLoading.dc.html",
+    "ActionDetailError.dc.html",
+    "ActionDetailGone.dc.html",
+    "ActionDetailContextNotSet.dc.html",
+    "BlockerReadyOnlyBlocker.dc.html",
+    "BlockerReadyPromiseMade.dc.html",
+    "BlockerReadySaveFailed.dc.html",
+    "CommitmentDetailPromiseMade.dc.html",
+    "CommitmentDetailCancelled.dc.html",
+    "CommitmentDetailFulfilled.dc.html",
+    "CommitmentDetailDismissed.dc.html",
+    "CommitmentDetailReminded.dc.html",
+    "CommitmentDetailLoading.dc.html",
+    "CommitmentDetailError.dc.html",
+    "ProjectsLoading.dc.html",
+    "ProjectsError.dc.html",
+    "ProjectsSomedayUndo.dc.html",
+    "ProjectsEmptyView.dc.html",
+    "ProjectsMilestoneTwo.dc.html",
+    "ProjectDetailWaiting.dc.html",
+    "ProjectDetailAddAction.dc.html",
+    "ProjectDetailWithNext.dc.html",
+    "ProjectDetailSomeday.dc.html",
+    "ProjectDetailMovedToSomeday.dc.html",
+    "ProjectDetailDone.dc.html",
+    "ProjectDetailNoActions.dc.html",
+    "ProjectDetailLoading.dc.html",
+    "ProjectDetailError.dc.html",
+    "ProjectCloseMovePicker.dc.html",
+    "ProjectCloseNoOpenWork.dc.html",
+    "ProjectCloseSaveFailed.dc.html",
+    "ProjectPlanPurpose.dc.html",
+    "ProjectPlanOutcome.dc.html",
+    "ProjectPlanIdeas.dc.html",
+    "ProjectPlanOrganize.dc.html",
+    "ProjectPlanConfirm.dc.html",
+    "ProjectPlanNew.dc.html",
+    "ProjectPlanLoading.dc.html",
+    "ProjectPlanError.dc.html",
+    "ProjectPlanConflict.dc.html",
+    "PeopleHistory.dc.html",
+    "PeopleEmptyAgenda.dc.html",
+    "PeopleEmptyPerson.dc.html",
+    "PeopleEmptySearch.dc.html",
+    "PeopleLoading.dc.html",
+    "PeopleError.dc.html",
+    "CalendarNewAppointment.dc.html",
+    "CalendarAppointmentDetail.dc.html",
+    "CalendarEditAppointment.dc.html",
+    "CalendarTablet.dc.html",
+    "CalendarEmptyWeek.dc.html",
+    "CalendarLoading.dc.html",
+    "CalendarError.dc.html",
+    "LibraryAddForm.dc.html",
+    "LibraryEmpty.dc.html",
+    "LibraryLoading.dc.html",
+    "LibraryError.dc.html",
+    "LibraryReferencePaging.dc.html",
+    "ResurfaceIdea.dc.html",
+    "ResurfaceReference.dc.html",
+    "ResurfaceTickler.dc.html",
+    "ResurfaceStartMissing.dc.html",
+    "ResurfaceOnDate.dc.html",
+    "ResurfaceLetGoConfirm.dc.html",
+    "ResurfaceLetGoFailed.dc.html",
+    "SearchNoResults.dc.html",
+    "SearchCommands.dc.html",
+    "SearchPeople.dc.html",
+    "SearchOffline.dc.html",
+    "SearchAdded.dc.html",
+    "SearchEmptyQuery.dc.html",
+    "SearchLoading.dc.html",
+    "SearchFailed.dc.html",
+    "SearchManyGroups.dc.html",
+    "ReviewGetClear.dc.html",
+    "ReviewCalendar.dc.html",
+    "ReviewActions.dc.html",
+    "ReviewWaiting.dc.html",
+    "ReviewAreas.dc.html",
+    "ReviewSomeday.dc.html",
+    "ReviewDeferReason.dc.html",
+    "ReviewConflict.dc.html",
+    "ReviewZeroItems.dc.html",
+    "ReviewSaveFailed.dc.html",
+    "ReviewCompleteNothingOpen.dc.html",
+    "ReviewCompleteFailed.dc.html",
+    "PhoneCaptureOnline.dc.html",
+    "PhoneCaptureStorage.dc.html",
+    "PhoneCaptureDiscard.dc.html",
+    "PhoneCapturePhotos.dc.html",
+    "PhoneCapturePhotosLimit.dc.html",
+    "PhoneCapturePhotoTooBig.dc.html",
+    "SuggestedOptionsLoading.dc.html",
+    "SuggestedOptionsUnavailable.dc.html",
+    "SuggestedOptionsError.dc.html",
+    "SuggestedOptionsEdited.dc.html",
+    "SignInLoading.dc.html",
+    "SignInUnsupported.dc.html",
+    "SignInRateLimit.dc.html",
+    "SignInInviteError.dc.html",
+    "SignInDevelopment.dc.html",
+    "SignInCreateCancelled.dc.html",
+    "SignInReturn.dc.html",
+    "SignInFromDevice.dc.html",
+    "SignInRecoveryEnroll.dc.html",
+    "SignInRecoveryEnrollSaved.dc.html",
+    "SignInRecoveryEnter.dc.html",
+    "SignInRecoveryError.dc.html",
+    "SignInRecoveryNewPasskey.dc.html",
+    "HowIWorkUnsaved.dc.html",
+    "HowIWorkEmpty.dc.html",
+    "HowIWorkRuleError.dc.html",
+    "HowIWorkRules.dc.html",
+    "BrainDumpLoading.dc.html",
+    "BrainDumpUnavailable.dc.html",
+    "BrainDumpZero.dc.html",
+    "BrainDumpError.dc.html",
+    "BrainDumpSaved.dc.html",
+    "ConversationThinking.dc.html",
+    "ConversationError.dc.html",
+    "ConversationRules.dc.html",
+    "ConversationSaved.dc.html",
+    "ConversationSaveFailed.dc.html",
+    "BreakdownNoSteps.dc.html",
+    "BreakdownUnavailable.dc.html",
+    "BreakdownSaveFailed.dc.html",
+    "BreakdownOffline.dc.html",
+    "BreakdownOutcomeMissing.dc.html",
+    "AgentRunReview.dc.html",
+    "AgentRunEmptyBrief.dc.html",
+    "AgentRunRefused.dc.html",
+    "AgentRunOff.dc.html",
+    "AgentRunRunning.dc.html",
+    "AgentRunDone.dc.html",
+    "AgentRunLog.dc.html",
+    "AgentRunStopped.dc.html",
+    "AgentRunTimedOut.dc.html",
+    "AgentRunGatewayFailed.dc.html",
+    "AgentRunSearchFailed.dc.html",
+    "AgentRunInterrupted.dc.html",
+    "CaptureHistoryEmpty.dc.html",
+    "CaptureHistoryNoMatch.dc.html",
+    "CaptureHistoryLoading.dc.html",
+    "CaptureHistoryError.dc.html",
+    "CaptureHistorySearch.dc.html",
+    "CaptureHistoryBeforeSearch.dc.html",
+    "SessionChecklistOffline.dc.html",
+    "SessionChecklistLoading.dc.html",
+    "SessionChecklistError.dc.html",
+    "McpConsentUnknownClient.dc.html",
+    "McpConsentUnknownScope.dc.html",
+    "McpConsentExpired.dc.html",
+    "McpConsentAlreadyConnected.dc.html",
+    "McpConsentCancelled.dc.html",
+    "McpConsentOtherClient.dc.html",
+    "PhoneMoreWide.dc.html",
+    "PhoneQueueMismatch.dc.html",
+    "PhoneQueueSetAside.dc.html",
+    "PhoneQueueOtherAccount.dc.html",
+    "PhoneQueueEmpty.dc.html",
+    "DeviceCodeNormalizing.dc.html",
+    "DeviceCodeBadCharacters.dc.html",
+    "DeviceCodePrefilled.dc.html",
+    "DeviceCodeConnected.dc.html"
+  ],
+  "notes": {
+    "rowCapture": {
+      "x": 0,
+      "y": -300,
+      "text": "Capture and clarify",
+      "kind": "title1",
+      "maxW": 6720
+    },
+    "rowCorrections": {
+      "x": 0,
+      "y": 1050,
+      "text": "Clarify: corrections and edge cases",
+      "kind": "title1",
+      "maxW": 6720
+    },
+    "rowWork": {
+      "x": 0,
+      "y": 2400,
+      "text": "Doing the work",
+      "kind": "title1",
+      "maxW": 6720
+    },
+    "rowOutcomes": {
+      "x": 0,
+      "y": 3750,
+      "text": "Projects and people",
+      "kind": "title1",
+      "maxW": 6720
+    },
+    "rowTime": {
+      "x": 0,
+      "y": 5100,
+      "text": "Calendar, Library, resurfacing",
+      "kind": "title1",
+      "maxW": 6720
+    },
+    "rowReview": {
+      "x": 0,
+      "y": 6450,
+      "text": "Weekly review",
+      "kind": "title1",
+      "maxW": 2640
+    },
+    "rowPhone": {
+      "x": 0,
+      "y": 7900,
+      "text": "On a phone",
+      "kind": "title1",
+      "maxW": 1750
+    },
+    "rowStates": {
+      "x": 0,
+      "y": 9200,
+      "text": "Empty states",
+      "kind": "title1",
+      "maxW": 2640
+    },
+    "rowDark": {
+      "x": 0,
+      "y": 10300,
+      "text": "Dark mode",
+      "kind": "title1",
+      "maxW": 6300
+    },
+    "rowViewports": {
+      "x": 0,
+      "y": 11750,
+      "text": "Tablet and phone widths",
+      "kind": "title1",
+      "maxW": 4100
+    },
+    "rowAssist": {
+      "x": 0,
+      "y": 13350,
+      "text": "Brain dumps, breakdown, agents and sign-in",
+      "kind": "title1",
+      "maxW": 6720
+    },
+    "assistDecisions": {
+      "x": 6820,
+      "y": 13650,
+      "w": 500,
+      "fill": "purple",
+      "text": "Decisions these screens encode (owner, 2026-11-16; revised to the Barnegat plan, 2026-12-01)\n\n• A brain dump gets every suggestion at once on one screen. You save the accepted ones and choose whether the capture is marked clarified or stays in the Inbox (board 49). When it’s unclear, talk it through (board 50).\n• Rules learned from answers are off until you switch one on (boards 48, 50).\n• How I work is plain Markdown you write in Settings. There is no first-run interview (board 48).\n• Markdown fields are a plain text area with formatting buttons and a separate preview, not a rich editor (boards 3, 48, 50, 52).\n• The assistant reads the records a suggestion needs and How I work. Settings says what it reads and sends, and each feature has its own switch (board 25).\n• Research agents work from a public brief you approve. Search gets approved queries and public page requests; inference gets the brief and public results. Per-run and monthly caps (boards 52, 68).\n• Claude Code and Codex connect over MCP with separate read and capture grants, each disconnected on its own (boards 62, 67). M4, not later.\n• An action bigger than your next-action size breaks into ordered steps, in a new or an existing project (board 51).\n• Focus groups work into sessions you can run as a checklist. Grouping, not ranking (boards 1, 60, 61)."
+    },
+    "themesViewports": {
+      "x": 4180,
+      "y": 12050,
+      "w": 500,
+      "fill": "gray",
+      "text": "Themes and viewports\n\n• Every board has a Theme tweak (light or dark). The Dark mode row shows the same boards in dark without copying them.\n• Light and dark use Cinder's own tokens, copied from corvidae on 2026-12-14. Nothing is tuned by hand, per screen or for the app.\n• Layout follows the width it's given, not the device. Under 1100 px the sidebar narrows. Under 760 px it becomes a bottom tab bar (Home, Inbox, Actions, Review, More), Clarify drops its capture list (the Inbox is that list), the Calendar week becomes a list of days, and dialogs become bottom sheets.\n• The main boards above are the 1280 px desktop width. Phones get the same pages, reflowed (decided 2026-12-14): the phone-only Home, Clarify and summary boards (28, 30, 31) were retired. Boards 29 and 63–65 remain where the interaction itself changes: offline capture, More, the capture queue and a focus session."
+    },
+    "assumptions": {
+      "x": 6820,
+      "y": 0,
+      "w": 480,
+      "fill": "orange",
+      "text": "Decisions these screens encode (owner, 2026-11-09)\n\n• The full product is drawn; it gets phased into releases later.\n• The phone runs the whole app as responsive pages; phone boards exist only where the interaction changes.\n• Loose ideas are Someday/Maybe 'idea' records with an optional reconsider date.\n• Undo is one click until anything it created is touched; after that, Reopen goes record by record.\n• Completing or cancelling a project asks what happens to each open action.\n• People have agenda topics of their own.\n• Calendar holds manual appointments and day items; deadlines and tickler are a separate layer.\n• Stale = untouched since the last completed review.\n• Focus filters by context, time and energy. No ranking.\n• Reminders: in-app on Home plus push.\n• Recurring actions: on a schedule or N days after done.\n• Barnegat is the product name (renamed from Barnegat on 2026-12-14; the working name was Tend).\n• Milestones M0 to M9 follow the Barnegat plan (2026-11-30). Boards name a milestone where it changes what ships."
+    },
+    "authority": {
+      "x": 6820,
+      "y": 1350,
+      "w": 480,
+      "fill": "blue",
+      "text": "You decide; suggestions only draft.\n\n• Accent-tinted items are suggestions. Nothing is saved until you confirm the summary.\n• Your explicit answers are never overwritten by a suggestion that arrives later.\n• No suggestion can claim someone agreed to something, or invent a date.\n• With suggestions off or unavailable, every step still works by hand.\n• Saving is all-or-nothing and safe to retry.\n• Agents start only when you press Start. They never buy, send or change records; their only output is a report in your Inbox."
+    },
+    "dates": {
+      "x": 6820,
+      "y": 2700,
+      "w": 480,
+      "fill": "green",
+      "text": "Every date says what it means.\n\n• Available from: when it shows up as doable.\n• Due: a real deadline.\n• Expected: when someone said they'd deliver.\n• Follow up: when to nudge them.\n• Remind / reconsider: when something comes back.\n• Appointment: a time you must be somewhere.\n\nAn overdue deadline never unblocks a blocked action."
+    },
+    "oneRecord": {
+      "x": 6820,
+      "y": 4050,
+      "w": 480,
+      "fill": "teal",
+      "text": "One record, many places.\n\nAn action linked to a project and a person shows on Actions, the project and the person, and is the same record everywhere. Completing it in one place completes it in all.\n\nA project with no next action is flagged as a condition. Nothing is created to fill the gap."
+    },
+    "toConfirm": {
+      "x": 6820,
+      "y": 5400,
+      "w": 520,
+      "fill": "green",
+      "text": "Confirmed by owner, 2026-11-09 (second round)\n\n1. Several lines in Capture: offer to split, one per line by default (board 3).\n2. 'No next action' can be set aside until the next review; nothing is created (board 17).\n3. Recurring: only one occurrence open; missed scheduled dates are recorded as skipped (board 13).\n4. Review steps can be left with items unanswered; recorded as 'not reviewed' and shown on Home (boards 26–27).\n5. Areas is a brief review step, on by default (boards 25–26).\n6. Phone offline: capture queues, last-synced lists are readable; completing and clarifying need a connection (boards 29, 65).\n7. Superseded 2026-11-16: the assistant may read everything in Barnegat (boards 25, 48).\n8. Discarded captures are kept until you permanently delete them (board 25).\n9. A promise you made with no action is flagged, with a one-click 'Make an action' (boards 12, 20).\n10. Appointments linked to a person show their agenda count (board 21)."
+    },
+    "reviewPrinciple": {
+      "x": 2720,
+      "y": 6750,
+      "w": 480,
+      "fill": "purple",
+      "text": "Review records what you looked at and decided.\n\n• Each item gets a disposition: resolved, looked at and unchanged, deferred (with a reason) or still open.\n• Finishing a review doesn't make conditions disappear; open ones carry into Home.\n• Review can pause and resume on any device.\n• Nothing in review creates a task just to satisfy a rule."
+    },
+    "rowPlan": {
+      "x": 0,
+      "y": 16800,
+      "text": "History, sessions, connections and sync (added from the Barnegat plan, 2026-12-01)",
+      "kind": "title1",
+      "maxW": 6770
+    },
+    "rowWorking": {
+      "x": 0,
+      "y": -1650,
+      "text": "The working app",
+      "kind": "title1",
+      "maxW": 2310
+    },
+    "workingApp": {
+      "x": 1830,
+      "y": -1350,
+      "w": 480,
+      "fill": "pink",
+      "text": "The working app (added 2026-12-08)\n\n• Boards 1 to 68 are separate pictures. This one is every screen wired into one app with one set of records, so what you do on one screen shows up on the others.\n• Press Play on it. Fill shows it at full size, Fit shows the whole frame, and Esc leaves Play.\n• Everything is kept in memory. Leaving Play keeps your place; reloading the page starts it over.\n• Today is always Monday, November 9, 2026, 11:20 am. Nothing runs on a timer.\n• There is no server and no model. Suggestions, the research run and sign-in are acted out with fixed answers. A control that needs a file, a device or the network is switched off and says why when you point at it.\n• In Settings, the assistant and research-agent switches are remembered and change nothing.\n• ⌘K and the other page-wide shortcuts can’t work on a canvas. Use the search field in the header; type >sign there to reach the sign-in screens.\n• The narrow frame beside it is the same app at phone width.\n• It is drawn in Cinder, the way Interborough and Sempiternal use it (2026-12-14): Cinder's own tokens in light and dark, the system font, a full-height sidebar with the Barnegat name at its top, a top bar with the page's trail, a search field and the account menu, and pill buttons at Cinder's control heights. The numbered boards share the same sheet (barnegat.css), so the working app and the boards look the same. The header keeps the account menu (Profile opens the Profile page, Sign out shows the signed-out notice) and the Inbox count; the real app does not have the search field or the other pages yet.\n• This app is a superset of the real Barnegat app. Where the real app has a screen (Inbox, Done, Profile, sign-in and create an account, the error pages, the offline and signed-out banners, the header and account menu) it is drawn the way the real app draws it. The extra pages, the Clarify buttons, Drafts and Skipped, Capture history, the search field and Home are what the full product adds on top.\n• Inbox: type in the field and press Enter or Capture; tick a task’s box (or click its title) and it moves to Done. Done lists checked-off tasks and clarified captures by day, read only. Rows read “Captured …” first, then where each came from.\n• Profile (account menu, top right): save a display name and the header shows it; remove a passkey (the last one can’t go) or add another.\n• Sign-in has no real check. “Create an account” (also reached from search, >create) asks for a display name and an invite code: leave them empty and it says what is wrong, type anything and it goes to the Inbox with that name. Nothing is checked or stored, so don’t type a real invite code. Signing out shows the signed-out notice.\n• Things that never happen by themselves are one search away (type > in the header field): Page not found, Something went wrong, Offline banner, Signed-out banner, Back online, Signed-out notice, Expired sign-in notice.\n• Not drawn: the brief “Saving…” and “Capturing…” states, a failed tick, and the browser tab title, because nothing here runs on a timer or a server."
+    }
+  },
+  "designSystems": [
+    {
+      "title": "Cinder",
+      "namespace": "cinder",
+      "artifact": "https://claude.ai/artifact/MBv7uzDQAJT1Lp7qRETrN7",
+      "version": "1794257792-e01b",
+      "copiedAt": "2026-11-09T22:00:00Z"
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Capture or search</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cinder/tokens.css">
+<link rel="stylesheet" href="barnegat.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}
+.sic{display:block;width:16px;height:16px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.sic-person{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E")}
+.sic-action{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3C/svg%3E")}
+.sic-waiting{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
+.sic-done{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")}
+.sic-discarded{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E")}
+.pal-list{max-height:440px;overflow-y:auto}
+.pal-row .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pal-row .m{white-space:nowrap}
+.pal-note{margin:8px 16px;}
+.pal-row[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
+.pal-scope{display:flex;align-items:center;gap:8px;padding:8px 16px;border-top:1px solid var(--cinder-border-muted);font-size:var(--cinder-text-sm);color:var(--cinder-text-muted);cursor:pointer}
+
+.ferr{margin:0;color:var(--cinder-status-danger-text,var(--cinder-status-danger-solid));font-size:0.8333rem;font-weight:500}
+.gnote{display:flex;flex-direction:column;gap:4px;padding:12px 16px;border:1px solid var(--cinder-border);border-radius:var(--cinder-radius-lg,12px);background:var(--cinder-surface-muted,transparent)}
+.gnote.ok{border-color:var(--cinder-status-success-border,var(--cinder-border));background:var(--cinder-status-success-background,transparent)}
+.gnote.info{border-color:var(--cinder-status-info-border,var(--cinder-border));background:var(--cinder-status-info-background,transparent)}
+.gnote.warn{border-color:var(--cinder-status-warning-border,var(--cinder-border));background:var(--cinder-status-warning-background,transparent)}
+.gnote.dan{border-color:var(--cinder-status-danger-border,var(--cinder-border));background:var(--cinder-status-danger-background,transparent)}
+.gnote.line{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.emptypanel{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:40px 20px}
+.emptypanel h2,.emptypanel p{margin:0}
+.eicon{display:inline-flex;color:var(--cinder-text-muted)}
+.skel{display:block;height:14px;border-radius:6px;background:var(--cinder-surface-hover,rgba(128,128,128,.18))}
+.skelrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--cinder-border-muted)}
+.helper{margin:0;font-size:0.8333rem;color:var(--cinder-text-muted);font-weight:400}
+</style></helmet>
+<div data-theme="{{theme}}" class="overlay" style="padding-top: 72px;">
+  <section class="dialog palette" role="dialog" aria-modal="true" aria-label="Capture or search">
+    <div class="pal-in">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <label for="q" style="position: absolute; left: -9999px;">Capture or search</label>
+      <input id="q" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-activedescendant="opt-0" defaultValue="{{q}}" placeholder="Capture or search" autocomplete="off" autofocus="true" onInput="{{type}}">
+      <a class="btn gh" href="Main.dc.html" aria-label="Close" title="Close (Esc)" style="width: 36px; padding: 0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></a>
+    </div>
+    <div class="pal-list" id="pal-list" role="listbox" aria-label="Results">
+      <sc-if value="{{showCapture}}" hint-placeholder-val="{{true}}">
+      <div class="pal-grp" role="presentation">Capture</div>
+      <sc-if value="{{hasQ}}" hint-placeholder-val="{{true}}"><a class="pal-row" id="opt-0" role="option" aria-selected="true" href="Inbox.dc.html">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></span>
+        <span class="t">Add “{{q}}” to the Inbox</span><span class="kbd">↵</span>
+      </a></sc-if>
+      <sc-if value="{{noQ}}" hint-placeholder-val="{{false}}"><div class="pal-row" id="opt-0" role="option" aria-selected="true" aria-disabled="true">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></span>
+        <span class="t">Add to the Inbox</span><span class="m">Type something first</span>
+      </div></sc-if>
+      <a class="pal-row" role="option" aria-selected="false" href="Capture.dc.html">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></span>
+        <span class="t">Write a longer capture</span><span class="kbd">⇧↵</span>
+      </a>
+      </sc-if>
+      <sc-if value="{{showAdded}}" hint-placeholder-val="{{false}}"><div class="gnote ok pal-note" role="status"><strong>Added to the Inbox</strong><span>Type another, or press Esc to close.</span></div></sc-if>
+      <sc-if value="{{isCmds}}" hint-placeholder-val="{{false}}"><div class="pal-grp" role="presentation">Commands</div><sc-for list="{{cmds}}" as="c" hint-placeholder-count="5"><a class="pal-row" role="option" aria-selected="false" href="{{c.href}}"><span class="ic" aria-hidden="true"><span class="sic sic-action"></span></span><span class="t">{{c.title}}</span></a></sc-for></sc-if>
+      <sc-if value="{{isPeople}}" hint-placeholder-val="{{false}}"><div class="pal-grp" role="presentation">People</div><sc-for list="{{people}}" as="p" hint-placeholder-count="4"><a class="pal-row" role="option" aria-selected="false" href="People.dc.html"><span class="ic" aria-hidden="true"><span class="sic sic-person"></span></span><span class="t">{{p.title}}</span><span class="m">{{p.meta}}</span></a></sc-for></sc-if>
+      <sc-if value="{{showLoading}}" hint-placeholder-val="{{false}}"><div style="padding: 12px 16px;"><span class="row" style="gap: 10px;" role="status"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9" opacity="0.9"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.9s" repeatCount="indefinite"></animateTransform></path></svg><span>Searching…</span></span></div></sc-if>
+      <sc-if value="{{showFail}}" hint-placeholder-val="{{false}}"><div class="gnote dan pal-note" role="alert"><strong>Search didn’t load</strong><span>Check your connection, then try again.</span><div class="row"><button class="btn sm" type="button">Try again</button></div></div></sc-if>
+      <sc-if value="{{showOffline}}" hint-placeholder-val="{{false}}"><div class="gnote warn pal-note" role="status"><strong>You’re offline</strong><span>Add to Inbox queues and sends when you’re back online. Search needs a connection to the server.</span></div></sc-if>
+      <sc-if value="{{showNone}}" hint-placeholder-val="{{false}}"><p class="mut pal-note" style="margin: 8px 16px;" role="status">Nothing else matched “{{q}}”.</p></sc-if>
+      <sc-if value="{{hasResults}}" hint-placeholder-val="{{true}}">
+        <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+          <div class="pal-grp" role="presentation">{{g.name}}</div>
+          <sc-for list="{{g.items}}" as="i" hint-placeholder-count="2">
+            <a class="pal-row" role="option" aria-selected="false" href="{{i.href}}">
+              <span class="ic" aria-hidden="true"><span class="sic sic-{{i.icon}}"></span></span>
+              <span class="t">{{i.title}}</span><span class="m">{{i.meta}}</span>
+            </a>
+          </sc-for>
+        </sc-for>
+      </sc-if>
+    </div>
+    <label class="pal-scope"><input type="checkbox" defaultChecked="{{all}}" onChange="{{toggle}}"><span>Include done, cancelled and discarded</span></label>
+    <div class="pal-foot">
+      <span><span class="kbd">↵</span> add to Inbox</span>
+      <span><span class="kbd">↑↓</span> move to a result</span>
+      <span><span class="kbd">&gt;</span> commands</span>
+      <span><span class="kbd">@</span> people</span>
+      <span style="margin-left: auto;"><span class="kbd">Esc</span> close</span>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); const m = props.state ?? 'ready'; this.state = { all: m === 'many', q: ({ no_results: 'zzq', commands: '>', people: '@', empty_query: '', added: '', loading: 'alex', failed: 'alex', offline: 'alex' })[m] ?? 'alex' }; }
+  renderVals() {
+    const a = this.state.all, raw = this.state.q, m = this.props.state ?? 'ready';
+    const cmdMode = raw.startsWith('>'), peopleMode = raw.startsWith('@');
+    const q = (cmdMode || peopleMode ? '' : raw).trim().toLowerCase();
+    const PEOPLE = [{ title: 'Alex Chen', meta: 'Coworker, 3 agenda topics' }, { title: 'Alex Rivera', meta: 'Contractor, owes you 1' }, { title: 'Dana Moss', meta: 'Contractor, owes you 1' }, { title: 'Priya Shah', meta: 'Coworker, you owe 1' }];
+    const CMDS = [{ title: 'Go to Home', href: 'Main.dc.html' }, { title: 'Go to Inbox', href: 'Inbox.dc.html' }, { title: 'Go to Actions', href: 'Actions.dc.html' }, { title: 'Go to Projects', href: 'Projects.dc.html' }, { title: 'Go to Calendar', href: 'Calendar.dc.html' }, { title: 'Start the weekly review', href: 'Review.dc.html' }].filter((c) => !raw.slice(1).trim() || c.title.toLowerCase().includes(raw.slice(1).trim().toLowerCase()));
+    const plain = !cmdMode && !peopleMode;
+    let groups = [
+      { name: 'People', items: [{ title: 'Alex Chen', meta: 'Coworker, 3 agenda topics', href: 'People.dc.html', icon: 'person' }, { title: 'Alex Rivera', meta: 'Contractor, owes you 1', href: 'People.dc.html', icon: 'person' }] },
+      { name: 'Actions', items: [{ title: 'Ask Alex Rivera for the revised office estimate', meta: 'Next, Calls', href: 'ActionDetail.dc.html', icon: 'action' }, { title: 'Ask Alex Chen to share the headcount list', meta: 'Next, Calls', href: 'ActionDetail.dc.html', icon: 'action' }] },
+      { name: 'Waiting For', items: [{ title: 'Alex Rivera sends the revised office estimate', meta: '3 days late', href: 'CommitmentDetail.dc.html', icon: 'waiting' }, { title: 'Alex Chen sends venue options', meta: 'Expected Nov 13', href: 'CommitmentDetail.dc.html', icon: 'waiting' }] }
+    ];
+    if (m === 'many') {
+      groups[1].items.push({ title: 'Alex Chen asked whether the Q1 planning offsite can move to the lake house if the venue options from Alex Rivera fall through', meta: 'Next, Calls', href: 'ActionDetail.dc.html', icon: 'action' });
+      groups.splice(1, 0, { name: 'Projects', items: [{ title: 'Alex Chen’s Q1 planning offsite booked, with venue, agenda and travel', meta: 'Active', href: 'ProjectDetail.dc.html', icon: 'action' }] });
+      groups.push({ name: 'Library', items: [{ title: 'Alex Rivera’s revised office estimate (PDF)', meta: 'Reference', href: 'Library.dc.html', icon: 'action' }] });
+    }
+    if (a) groups.push({ name: 'Done, cancelled and discarded', items: [{ title: 'Call Alex about the porch quote', meta: 'Completed Sep 30', href: 'ActionDetail.dc.html', icon: 'done' }, { title: '“alex birthday gift??”', meta: 'Discarded Oct 2', href: 'Reopen.dc.html', icon: 'discarded' }] });
+    groups = groups.map((g) => ({ ...g, items: g.items.filter((i) => !q || i.title.toLowerCase().includes(q)) })).filter((g) => g.items.length);
+    return { theme: this.props.theme ?? 'light', q: this.state.q, groups, hasResults: plain && !['loading', 'failed', 'offline'].includes(m) && q.length > 0 && groups.length > 0, all: a,
+      showCapture: plain, hasQ: raw.trim().length > 0 || !plain, noQ: plain && raw.trim().length === 0, showAdded: m === 'added' && raw.trim().length === 0,
+      isCmds: cmdMode, cmds: CMDS, isPeople: peopleMode, people: PEOPLE.filter((p) => !raw.slice(1).trim() || p.title.toLowerCase().includes(raw.slice(1).trim().toLowerCase())),
+      showLoading: m === 'loading', showFail: m === 'failed', showOffline: m === 'offline', showNone: plain && q.length > 0 && groups.length === 0 && m !== 'loading' && m !== 'failed' && m !== 'offline',
+      toggle: () => this.setState({ all: !a }),
+      type: (e) => this.setState({ q: e.target.value })
+    };
+  }
+}
+</script>
+</body>
+</html>
