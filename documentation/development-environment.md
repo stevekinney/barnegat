@@ -63,7 +63,9 @@ Since Velveteen 0.6.0, `velveteen dev` builds server code for Workers, so packag
 
 `velveteen dev` serves `worker.development.ts`, the Worker entry with the development sign-in. The signed-out page links to it at `/development/sign-in`: pick a person, or add one by name, and the Worker sets a session cookie for them. The sign-in answers only when `ENVIRONMENT` is `development` and the request came from this machine, and the deployed entry, `worker.ts`, doesn't contain it.
 
-Each checkout keeps its own data in `applications/barnegat/.wrangler/state`, which Git ignores: one SQLite file for each person's object and one for the `DIRECTORY` database. It survives a restart. Delete the folder to start with nobody.
+Each checkout keeps its own data in `applications/barnegat/.wrangler/state`, which Git ignores: one SQLite file for each person's object and one for the `DIRECTORY` database. It survives a restart, and it goes when the checkout does. Delete the folder to start with nobody.
+
+To keep records you care about, set `BARNEGAT_DATA_DIRECTORY` to an absolute path outside the checkout before `bun run dev`. The server then keeps its data in a folder there named for the branch, such as `main`, so a worktree started with the same setting never opens the main checkout's files. A path inside the checkout is refused, and the task fails with the reason in its log.
 
 The Worker also answers at `http://127.0.0.1:<port>` and `http://localhost:<port>` in development, which is how a tool that doesn't trust Portless's certificate reaches it.
 

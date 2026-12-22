@@ -15,7 +15,7 @@
 
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, isAbsolute, join, relative, sep } from 'node:path';
 import { resolveCheckout, type CheckoutIdentity } from './checkout.ts';
 
 /** How long the server gets to shut down after SIGTERM before its group is killed. */
@@ -40,18 +40,68 @@ function applicationDirectory(identity: CheckoutIdentity): string {
   return join(identity.root, 'applications', 'barnegat');
 }
 
+/** The setting that names a directory outside the checkout to keep local records in. */
+export const DATA_DIRECTORY_SETTING = 'BARNEGAT_DATA_DIRECTORY';
+
+export class DataDirectoryError extends Error {
+  override name = 'DataDirectoryError';
+}
+
+/**
+ * Where this checkout's local records are kept, when `BARNEGAT_DATA_DIRECTORY` says: a folder
+ * named for the branch inside the configured directory, so `main` and a worktree never open the
+ * same files. With the setting unset the answer is `undefined`, and Wrangler keeps the records in
+ * the checkout's own `.wrangler/state`, which goes when the checkout does.
+ */
+export function dataDirectory(
+  identity: CheckoutIdentity,
+  configured: string | undefined,
+): string | undefined {
+  if (configured === undefined || configured === '') return undefined;
+  if (!isAbsolute(configured)) {
+    throw new DataDirectoryError(`${DATA_DIRECTORY_SETTING} must be an absolute path.`);
+  }
+  const fromCheckout = relative(identity.root, configured);
+  const outside = fromCheckout === '..' || fromCheckout.startsWith(`..${sep}`);
+  if (!outside && !isAbsolute(fromCheckout)) {
+    throw new DataDirectoryError(
+      `${DATA_DIRECTORY_SETTING} must be outside the checkout, so records outlive it.`,
+    );
+  }
+  return join(configured, identity.slug);
+}
+
+/** The Wrangler arguments that keep local records in `directory`, or none for Wrangler's own. */
+function persistTo(directory: string | undefined): string[] {
+  return directory === undefined ? [] : ['--persist-to', directory];
+}
+
 /**
  * What the supervisor runs first: the migrations of the local `DIRECTORY` database, which is a
- * SQLite file under this checkout's `.wrangler/state`. Wrangler applies only the ones the file
- * has not had, so this is safe to run at every start.
+ * SQLite file among this checkout's local records. Wrangler applies only the ones the file has
+ * not had, so this is safe to run at every start.
  */
-export function migrateCommand(bun: string): string[] {
+export function migrateCommand(bun: string, directory?: string): string[] {
   // `bun x` runs the application's own Wrangler on Node, which is what Wrangler needs.
-  return [bun, 'x', 'wrangler', 'd1', 'migrations', 'apply', 'DIRECTORY', '--local'];
+  return [
+    bun,
+    'x',
+    'wrangler',
+    'd1',
+    'migrations',
+    'apply',
+    'DIRECTORY',
+    '--local',
+    ...persistTo(directory),
+  ];
 }
 
 /** What the supervisor runs: Portless, naming the route, around the development server. */
-export function launchCommand(identity: CheckoutIdentity, bun: string): string[] {
+export function launchCommand(
+  identity: CheckoutIdentity,
+  bun: string,
+  directory?: string,
+): string[] {
   const port = String(identity.port);
   return [
     join(identity.root, 'node_modules', '.bin', 'portless'),
@@ -70,6 +120,7 @@ export function launchCommand(identity: CheckoutIdentity, bun: string): string[]
     '--',
     '--var',
     `PUBLIC_ORIGIN:https://${identity.hostname}`,
+    ...persistTo(directory),
   ];
 }
 
@@ -98,8 +149,16 @@ if (import.meta.main) {
     process.stderr.write(`${process.cwd()} is not inside a git checkout.\n`);
     process.exit(1);
   }
-  const [migrator, ...migration] = migrateCommand(process.execPath);
-  const [program, ...rest] = launchCommand(identity, process.execPath);
+  let directory: string | undefined;
+  try {
+    directory = dataDirectory(identity, process.env[DATA_DIRECTORY_SETTING]);
+  } catch (error) {
+    if (!(error instanceof DataDirectoryError)) throw error;
+    process.stderr.write(`${error.message}\n`);
+    process.exit(1);
+  }
+  const [migrator, ...migration] = migrateCommand(process.execPath, directory);
+  const [program, ...rest] = launchCommand(identity, process.execPath, directory);
   if (migrator === undefined || program === undefined) process.exit(1);
   const migrated = spawnSync(migrator, migration, {
     cwd: applicationDirectory(identity),

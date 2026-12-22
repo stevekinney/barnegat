@@ -82,6 +82,24 @@ describe('dependencies', () => {
     expect(read('package.json')).toMatch(/"packageManager": "bun@\d+\.\d+\.\d+"/);
   });
 
+  test('are Svelte 5 on Velveteen, with Cinder, Backchannel and environmentalist', () => {
+    const application = new Map([
+      ...dependencies('applications/barnegat/package.json', 'dependencies'),
+      ...dependencies('applications/barnegat/package.json', 'devDependencies'),
+    ]);
+    expect(application.get('svelte')).toMatch(/^5\./);
+    for (const name of [
+      'velveteen',
+      'cinder',
+      'backchannel',
+      'backchannel-svelte',
+      'environmentalist',
+      'workerd-testing',
+    ]) {
+      expect(application.get(`@lostgradient/${name}`)).toMatch(/^\d+\.\d+\.\d+$/);
+    }
+  });
+
   test.each([
     'api-key-settings',
     'bureau',
