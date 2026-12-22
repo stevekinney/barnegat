@@ -10,8 +10,8 @@ The evidence is in the public repository `stevekinney/narrowleaf` at commit `3bb
 
 - Only the person router picks a person object, using the id in a verified session or token, and never one from a URL, a form field or a header (board A4). A person object holds one person's records, so its tables need no owner column, and someone else's id answers 404 (0004).
 - Tests alone can't hold that line, because they only try the field names their author thought of. A lint rule that stops any other module from calling the `PEOPLE` binding would catch the rest.
-- An authorization test proves nothing until you've seen it fail. Break the check (for example, trust the cookie's person id without comparing the secret), watch the test fail on its assertion rather than on a timeout, then restore the check.
-- A passkey lives in two stores that can't commit together: its key in the directory, its name in the person object. When adding one, write the directory row first. Whatever fails halfway, the list must never show a passkey that can't sign in, because someone could then remove their only working one, and a passkey they removed must never still sign in. Decide from the directory, not the list, whether a passkey is the last one.
+- Ship a test with every authorization change, and see that test fail before you trust it. Break the check (for example, trust the cookie's person id without comparing the secret), watch the test fail on its assertion rather than on a timeout, then restore the check.
+- A passkey lives in two stores that can't commit together: its key in the directory, its name in the person object. When adding one, write the directory row first. Removing one has two rules. The list must never show a passkey that can't sign in, because someone could then remove their only working one, and a removed passkey must never still sign in. Neither order of deletes keeps both rules if the second delete fails, so record that a removal has started and finish it on a retry. Decide from the directory, not the list, whether a passkey is the last one.
 - The development sign-in changes who you are, never what you can touch (0042). It works on local hosts only, and everything after the session check runs the production path. Search the built bundle for development-only code: Narrowleaf's development routes answered 404 in production while its sample-data function still shipped in the Worker.
 
 ## Data and writes
@@ -21,7 +21,7 @@ The evidence is in the public repository `stevekinney/narrowleaf` at commit `3bb
 - Page through lists with a keyset cursor, never an offset, so rows added or completed elsewhere don't shift the next page (0015).
 - Every write bumps the person's version in the same transaction (0018). Boards A4 and A5 build the change feed on it.
 - Store a time zone for each person, and use it for every date and day boundary the server renders (0019). The Worker runs in UTC, so late-evening records otherwise land under the wrong day.
-- Keep the original words of a capture as their own record, linked to whatever clarifying made from it (0033). In Barnegat, one capture can become several records.
+- Keep the original words of a capture as their own record, linked to whatever clarifying made from it (0033).
 
 ## Errors and failed saves
 
@@ -40,7 +40,7 @@ The evidence is in the public repository `stevekinney/narrowleaf` at commit `3bb
 
 ## Interface and accessibility
 
-- Every screen meets WCAG 2.2 AA in light and dark, at 320 px wide and at 200% zoom (0024). Narrowleaf ran an automated accessibility scan inside each browser test, so regressions showed up in the journey that caused them.
+- Every screen meets WCAG 2.2 AA in light and dark, at 320 px wide and at 200% zoom (0024). Run an automated accessibility scan inside the end-to-end tests, as Narrowleaf did.
 - Don't dim content with opacity to show that it's loading or saving. The dimmed text failed contrast checks.
 - Use Cinder's status colors rather than mixing a tint. Narrowleaf's own `oklch` mix turned a warning pink, and the accessibility scanner couldn't always compute contrast on a mixed fill.
 - Where a mockup and a written decision disagree, follow the decision and tell the owner about the mismatch.
@@ -48,13 +48,13 @@ The evidence is in the public repository `stevekinney/narrowleaf` at commit `3bb
 
 ## Previews, production and release
 
-- Test a branch in a Workers Preview (board A9), not at a version URL, which runs against production's resources. Each preview gets its own Durable Object namespace. D1, R2 and queue producers are shared with whatever they're bound to, so [bind previews to separate resources](https://developers.cloudflare.com/workers/previews/resources/) (checked 2026-12-22).
+- Test a branch in a Workers Preview (board A9), not at a version URL, which runs against production's resources. Each preview gets its own Durable Object namespace. D1 databases, R2 buckets and queue producers are shared with whatever they're bound to, so [bind previews to separate resources](https://developers.cloudflare.com/workers/previews/resources/) (checked 2026-12-22).
 - Rehearse a schema change on a preview: upgrade, roll back, write data, then upgrade again.
 - Trigger the real event to prove that a monitor alerts. A test notification arriving isn't proof: Narrowleaf's migration-failure monitor passed that test and never sent an email for a real failure.
 - In a script that checks production, wait for the server to confirm a save before reloading. Narrowleaf's first run reloaded too early and looked like lost data. Use one fixed test account, because each run otherwise leaves another behind.
 - Rehearse renaming a Durable Object class. Local storage is keyed by the class name, so a rename can lose local ids and data even when the production migration is right (0039).
 - A deploy token without zone permissions can't manage a custom domain. This matters once a domain replaces the `workers.dev` address (D11).
-- A required status check must match the check's exact name, or GitHub blocks every pull request that waits for it. If Barnegat adopts one, require it on `main` from the start.
+- A required status check must match the check's exact name, or GitHub rejects new branches the rule covers and holds up pull requests waiting for a check that never reports. If Barnegat adopts one, require it on `main` from the start.
 
 ## Planning and delivery
 
