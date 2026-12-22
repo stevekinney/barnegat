@@ -20,7 +20,7 @@ An agent delivers its own issue, from its own worktree:
 1. Commit on the branch, then run `git fetch origin main` and `git merge origin/main`.
 2. Run every check under [Tooling](#tooling) on the merged result.
 3. Fast-forward local `main` with `git fetch . HEAD:main`, then `git push origin main`. If Git refuses because another worktree has `main` checked out, use `git push origin HEAD:main` and leave that worktree alone.
-4. Deploy with `bun run deploy`, and confirm the live health check reports the commit you pushed. The first foundation issue adds that command; until then, delivery ends at the push.
+4. Deploy with `bun run deploy`, which fails unless the live health check reports the commit you pushed.
 
 One session merges at a time. If the push is rejected, start again from the first step, and never force-push. Browser suites run on a Sprite once for each milestone, not for each issue.
 
@@ -36,15 +36,17 @@ If Loupe can't run, the issue stays open. A screenshot someone looked at isn't a
 
 ## Layout
 
-| Folder                   | Holds                                                        |
-| ------------------------ | ------------------------------------------------------------ |
-| `applications/barnegat/` | The one deployable Worker: routes, the Worker entry, build   |
-| `packages/`              | Shared packages, each added by the first issue that needs it |
-| `scripts/`               | Repository tooling, such as the worktree scripts             |
-| `documentation/`         | How the repository works, for the next session               |
-| `tmp/`                   | Scratch space and local state, ignored by Git                |
+| Folder                    | Holds                                                               |
+| ------------------------- | ------------------------------------------------------------------- |
+| `applications/barnegat/`  | The one deployable Worker: routes, the person router, entry, deploy |
+| `packages/protocol/`      | The operation catalog: every operation's schemas, scope and faults  |
+| `packages/domain/`        | Getting Things Done rules and types, with no Cloudflare code        |
+| `packages/person-object/` | The `Person` Durable Object: its tables, migrations and operations  |
+| `scripts/`                | Repository tooling, such as the worktree scripts                    |
+| `documentation/`          | How the repository works, for the next session                      |
+| `tmp/`                    | Scratch space and local state, ignored by Git                       |
 
-Board A3 plans three packages: `packages/protocol/` (the operation catalog), `packages/domain/` (pure GTD rules) and `packages/person-object/` (the person's Durable Object). Don't create one before an issue needs it.
+`documentation/architecture.md` follows a request through these, and says how to add an operation, a table or a setting.
 
 ## Lessons from Narrowleaf
 
@@ -55,7 +57,9 @@ Before changing sign-in, authorization, storage, error handling, MCP, live updat
 - Bun 1.5.0, pinned in `packageManager`, with every dependency at an exact version (`bunfig.toml` sets `exact = true`). Install with `bun install --frozen-lockfile`.
 - Checks, from the root, each by its exit code: `bun run format:check`, `bun run lint` (oxlint, warnings fail), `bun run typecheck` (tsc and svelte-check), `bun test` and `bun run build`.
 - Tests use `bun test`. Code that needs a real Worker runtime uses `@lostgradient/workerd-testing`.
-- Settings come from `@lostgradient/environmentalist` through `applications/barnegat/src/environment-configuration.ts`, never from `process.env` or a binding read directly.
+- Settings come from `@lostgradient/environmentalist` through the `environment-configuration.ts` of the workspace that reads them, never from `process.env` or a binding read directly.
+- Only `applications/barnegat/src/person-router.ts` picks a person's object, and only from a verified session. `scripts/repository-rules.test.ts` fails when another module does.
+- `bun run deploy` deploys production from the commit at `origin/main`, and `bun run deploy preview` deploys the preview environment from any pushed commit. Neither runs from a tree with uncommitted changes.
 - Use a Cinder component before writing a bespoke one, and compose a bespoke one from Cinder.
 - Model calls go through `@lostgradient/operative` and `@lostgradient/operative-openrouter`, never a provider's own SDK, so a model can be swapped in Settings.
 
@@ -64,6 +68,7 @@ Before changing sign-in, authorization, storage, error handling, MCP, live updat
 - Create a worktree with `wt switch --create <branch> --base origin/main`. Worktrunk's `pre-start` hook installs it.
 - An agent-created worktree runs `bun install --frozen-lockfile` before anything else.
 - Start this checkout's server with `bun run dev`, which waits until it answers and prints its address, named for the branch, such as `https://main.barnegat.localhost`. `bun scripts/worktree/dev.ts status`, `logs` and `stop` do the rest, and each takes `--json`.
+- Sign in locally through the development sign-in the signed-out page links to. It exists only in `worker.development.ts`, which is never deployed.
 - Never stop a server by process name or port. Use `bun scripts/worktree/dev.ts stop`, which ends only what this checkout started.
 
 The mechanics, and the one-time setup each machine needs, are in `documentation/development-environment.md`.

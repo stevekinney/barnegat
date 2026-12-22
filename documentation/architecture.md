@@ -1,0 +1,79 @@
+# Architecture
+
+How a request becomes a record, and where each part of that lives. The design boards A1 to A9 in `documentation/design/` are the agreement this implements, and `documentation/design/decisions.md` wins where they differ.
+
+## The path of a request
+
+One Worker serves everything. `applications/barnegat/src/server/worker.ts` takes each request through the same steps, and stops at the first that answers:
+
+1. It gives the request an id, which goes out in the `x-request-id` header and in the request's one log line.
+2. It refuses a request for a host that isn't the public origin's, with 421. In development it also answers on loopback addresses.
+3. It answers `/health` with the commit the Worker was built from and the environment's name.
+4. It refuses a write whose `Origin` isn't this site, with 403.
+5. It lets the session provider answer its own routes, such as the development sign-in.
+6. It sends `/api/*` to the person router, or answers 401 when nobody is signed in.
+7. It renders a Velveteen page. A signed-out request gets the signed-out page at `/` and 401 anywhere else.
+
+The **person router** (`applications/barnegat/src/person-router.ts`) is the only code that picks a person's object. It names the object by the person id in the verified session and calls it by RPC. Nothing in a URL, a header, a body or a cookie other than the session can name a person, so a request reaches its own person's records or none. Asking for a record id that belongs to someone else answers 404, the same answer as for an id nobody has.
+
+The **person object** (`packages/person-object`) is one SQLite Durable Object for each person, bound as `PEOPLE`. It serves the whole operation catalog itself through Backchannel, so pages, other clients and tests all call the same operations. The object belongs to the first person it serves and answers "not found" to anyone else.
+
+The **directory** is a D1 database bound as `DIRECTORY`. It holds who exists: the `people` table. Lookups read from the primary, so a person added a moment ago is found by the next request.
+
+## The operation catalog
+
+`packages/protocol/src/catalog.ts` holds one entry for each operation: its name, input and output schemas, the scope it needs, the faults it can answer with and its REST route. Everything else is derived from an entry:
+
+- **JSON-RPC** at `/api/jsonrpc`, which is what pages call.
+- **REST** at the entry's own route, such as `PUT /api/v1/inbox/:id`.
+- **Server-sent events** at `/api/v1/subscriptions/<name>` for a subscription.
+- **Documents** at `/api/openapi.json` and `/api/openrpc.json`, served to a signed-in caller.
+
+To add an operation, add its entry to the catalog and its handler to `packages/person-object/src/operations.ts`. `packages/person-object/src/catalog.integration.test.ts` runs its checks against every entry, so a new one is tested for its schema, its scope, each fault it declares and a second person's record before it has a test of its own. Add tests for what is particular to it.
+
+A page reads through `applications/barnegat/src/browser/catalog.ts` and a server load or action through `locals.operations`. Both take their types from the catalog entry.
+
+## Writes, versions and the change feed
+
+Every write is one transaction that does three things: it changes the record, moves the person's version forward by one, and adds a row to `changes`. Either all three happen or none do. The version is the key of the `changes` table, so the change row is what moves it.
+
+A create takes an id its client made. Sending the same id with the same input again returns the first result and writes nothing, so a retry or a form sent twice has one effect. The same id with different input is refused with a conflict.
+
+The change feed is that table, read through Backchannel. A subscriber names the last version it saw and gets every change after it once, in order, then stays connected for new ones. The feed keeps the last 1,000 rows or seven days, whichever is fewer. A subscriber whose place is older than that gets one `reload` message, which tells the page to fetch everything again, and then the rows still kept.
+
+In the browser, `applications/barnegat/src/browser/live-updates.ts` applies each message to the person's TanStack Query cache: a change drops the queries that read what changed, and the ones on screen fetch again. `READS_BY_CHANGE_KIND` in the catalog says which reads a kind of change makes stale, so add to it when adding a read.
+
+## Schema changes
+
+A person object migrates itself the first time it wakes after a deploy. Its migrations are in `packages/person-object/migrations/`, numbered from 1, and each runs in one transaction with the record of having run. The directory's are SQL files in `applications/barnegat/migrations/directory/`, which `bun run deploy` applies before it deploys.
+
+Migrations only add. The Worker deployed before this one keeps answering while the new one goes out, and must still work against the new schema. Remove a column in a later deploy, once no deployed code reads it. A test fails on a migration that drops or renames something.
+
+## Settings
+
+Each workspace that reads a setting has one `environment-configuration.ts`, with one Zod schema, read through environmentalist from the bindings the runtime hands the Worker. `applications/barnegat` reads `ENVIRONMENT`, `PUBLIC_ORIGIN` and `COMMIT`, and `packages/person-object` reads `PUBLIC_ORIGIN`. The `protocol` and `domain` packages read none. Plain settings are `vars` in `applications/barnegat/wrangler.jsonc`; secrets are set by command and marked secret in the schema, which redacts them wherever the settings are printed.
+
+## Environments and deploying
+
+`applications/barnegat/wrangler.jsonc` is the only Cloudflare configuration. Its top level is the development machine, and it has two named environments:
+
+| Environment | Worker | Address | `DIRECTORY` database |
+| --- | --- | --- | --- |
+| `development` | `barnegat-development` | The checkout's own, never deployed | A local SQLite file |
+| `preview` | `barnegat-preview` | Its `workers.dev` address | `barnegat-directory-preview` |
+| `production` | `barnegat` | `tasks.stevekinney.com`, and no other | `barnegat-directory` |
+
+Each deployed Worker has its own `PEOPLE` namespace, because a namespace belongs to its Worker.
+
+There are two Worker entries. `worker.development.ts` adds the development sign-in and is what `velveteen dev` serves. `worker.ts` has no way to sign in and is the only one that is built for deployment. The build fails if the bundle it makes from `worker.ts` contains the development sign-in.
+
+`bun run deploy` deploys production and `bun run deploy preview` deploys the preview environment. `applications/barnegat/scripts/deploy.ts` runs these steps, and stops at the first that fails:
+
+1. The working tree has no uncommitted changes.
+2. The commit is pushed. Production takes only the commit at `origin/main`; preview takes any commit on a pushed branch.
+3. The Worker is built with that commit as its `COMMIT` setting.
+4. The directory's migrations are applied to the environment's database.
+5. Wrangler deploys the built Worker.
+6. The environment's `/health` reports that commit. The deploy asks for up to five minutes, which a first deploy needs while its domain's certificate is issued.
+
+Don't request a new domain before its first deploy: a resolver that is asked for a name with no record remembers that answer for a while.
