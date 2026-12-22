@@ -7,6 +7,11 @@ A personal Getting Things Done application on Cloudflare Workers: Svelte 5 on Ve
 - Linear team `BAR` (Barnegat), a sub-team of `ENG`. File Barnegat work there, never in `ENG`.
 - GitHub repository `stevekinney/barnegat`. Pull requests go straight into `main`. An agent may merge its own pull request once its checks pass and its review threads are resolved; the owner said so on 2026-12-15, overriding the canvas's D13 line that only the owner merges.
 - A defect in a `@lostgradient/*` package is filed upstream: Velveteen, Cinder and Backchannel in `COR`, and environmentalist on its own GitHub repository. Link it to the Barnegat issue it blocks with a native `blocked by` relation, and don't patch around it here.
+- Before building an issue, compare it with `main` and the canvas, and correct what has gone stale. Read it again before closing it, and check the result against its current text.
+- If another session owns the issue, stop and ask the owner.
+- When the owner decides something in chat, record it on the issue it settles straight away, and here if it changes a standing rule.
+- When a check fails on your branch and on `main` too, look for an open pull request that already fixes it before writing another fix.
+- See a regression test fail without the fix before you trust it.
 
 ## Layout
 
@@ -19,6 +24,10 @@ A personal Getting Things Done application on Cloudflare Workers: Svelte 5 on Ve
 | `tmp/`                   | Scratch space and local state, ignored by Git                |
 
 Board A3 plans three packages: `packages/protocol/` (the operation catalog), `packages/domain/` (pure GTD rules) and `packages/person-object/` (the person's Durable Object). Don't create one before an issue needs it.
+
+## Lessons from Narrowleaf
+
+Before changing sign-in, authorization, storage, error handling, MCP, live updates, screens or deployment, or planning a project, read that area's section in `documentation/lessons-from-narrowleaf.md`. The canvas wins where the two disagree.
 
 ## Tooling
 
