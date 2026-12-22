@@ -4,7 +4,7 @@ Narrowleaf was an earlier Getting Things Done application by the same owner, wit
 
 These are lessons, not requirements. The design canvas decides: where a lesson and a decision (D1–D13) or a board disagree, follow the canvas. A lesson that describes a lint rule, a required check or a monitor isn't approval to build one. Propose it to the owner first.
 
-The evidence is in the public repository `stevekinney/narrowleaf` at commit `3bbd879`, mostly in `documentation/decisions/`. The numbers in parentheses below are decision records there.
+Most of the evidence is in the public repository `stevekinney/narrowleaf` at commit `3bbd879`, mostly in `documentation/decisions/`. The numbers in parentheses below are decision records there.
 
 ## Isolation and sign-in
 
