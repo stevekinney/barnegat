@@ -1,0 +1,6 @@
+{
+  // Only svelte-check reads this file. TypeScript 7 checks Svelte files through a content mapper, and
+  // oxlint and a plain `tsc` both reject a tsconfig.json that names one.
+  "extends": "./tsconfig.json",
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper", "include": ["src/**/*"] }]
+}

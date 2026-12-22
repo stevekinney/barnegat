@@ -5,7 +5,7 @@
   "scripts": {
     "sync": "bun scripts/sync.ts",
     "build": "bun scripts/build.ts",
-    "typecheck": "bun scripts/sync.ts && tsc --noEmit --project tsconfig.json && svelte-check --workspace src --tsconfig ../tsconfig.json --fail-on-warnings"
+    "typecheck": "bun scripts/sync.ts && tsc --noEmit --project tsconfig.json && svelte-check --workspace src --tsconfig ../tsconfig.svelte.json --fail-on-warnings"
   },
   "dependencies": {
     "@lostgradient/cinder": "0.36.0",
@@ -16,11 +16,12 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261217.1",
+    "@sveltejs/ts-content-mapper": "0.2.2",
     "@types/bun": "1.4.4",
     "@types/node": "26.6.12",
     "jsonc-parser": "3.3.1",
     "svelte-check": "4.8.2",
-    "typescript": "6.0.3",
+    "typescript": "7.1.2",
     "wrangler": "4.177.0"
   }
 }

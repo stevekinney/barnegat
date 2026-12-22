@@ -76,4 +76,4 @@ bun scripts/worktree/dev.ts stop && wt remove --no-hooks
 
 ## Known limits
 
-- Velveteen 0.6.0 doesn't forward WebSocket upgrades from its front server to the Worker, so Backchannel's live feed can't be exercised through the development server yet.
+- Velveteen 0.7.0 doesn't forward WebSocket upgrades from its front server to the Worker, so Backchannel's live feed can't be exercised through the development server yet.
