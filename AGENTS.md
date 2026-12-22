@@ -22,7 +22,7 @@ Board A3 plans three packages: `packages/protocol/` (the operation catalog), `pa
 
 ## Tooling
 
-- Bun 1.4.4, pinned in `packageManager`, with every dependency at an exact version (`bunfig.toml` sets `exact = true`). Install with `bun install --frozen-lockfile`.
+- Bun 1.5.0, pinned in `packageManager`, with every dependency at an exact version (`bunfig.toml` sets `exact = true`). Install with `bun install --frozen-lockfile`.
 - Checks, from the root, each by its exit code: `bun run format:check`, `bun run lint` (oxlint, warnings fail), `bun run typecheck` (tsc and svelte-check), `bun test` and `bun run build`.
 - Tests use `bun test`. Code that needs a real Worker runtime uses `@lostgradient/workerd-testing`.
 - Settings come from `@lostgradient/environmentalist` through `applications/barnegat/src/environment-configuration.ts`, never from `process.env` or a binding read directly.
