@@ -42,6 +42,7 @@ These settle what the boards leave open, and where they disagree with each other
 - Durations are spelled out: "1 hour", never "60 minutes" or "min".
 - Copy never uses a middle dot as a separator, and never names a device a person may not be using: say "this device".
 - Long text is edited as rich text in place, with no Write and Preview tabs (2026-12-21).
+- The formatting toolbar is one Tab stop with arrow keys inside it, and its show and hide button sits on the label's row before it, as Cinder's MarkdownField builds them. Narrows B03-016, B03-033 and B48-019.
 - A failed load shows an alert with "Try again" and leaves working controls usable. A failed save keeps what was typed.
 - Touch targets are at least 44 pixels in each direction, even where a board draws them smaller.
 - Counts are left out while they load or when they fail. Singular and zero have their own wording.
@@ -67,10 +68,10 @@ These settle what the boards leave open, and where they disagree with each other
 - **04**: when a draft is stale, an alert shows both versions with "Use the latest" and "Keep my answers".
 - **31b**: the card replaces the editable title only for suggested action wording, in the summary and on Confirm. Its caption, B31b-001, isn't built.
 - **05**: a failed Undo or Redo keeps the receipt and offers "Try again".
-- **06**: Save is disabled, with the reason, until a flagged answer is settled. "The capture" line shows on all three branches.
+- **06**: "Next" is disabled, with the reason, until a flagged answer is settled. "The capture" line shows on all three branches.
 - **07**: by hand, the question appears when a word in the capture matches the first or full name of two or more people. "More likely" shows only when exactly one of them is linked to the chosen project.
 - **08**: time offers 5, 15, 30 and 45 minutes, 1 hour, 2 hours and "Not set". An action stores a list of contexts, and the screen edits one.
-- **08**: follow-up copy follows the date field. Save is disabled until the person, agreement and commitment are chosen. "Someone new…" gets a name field.
+- **08**: follow-up copy follows the date field. "Next" is disabled until the person, agreement and commitment are chosen. "Someone new…" gets a name field.
 - **09**: conflict buttons are "Choose a project", "Choose a person", "Choose a context" and "Save unlinked". An ended session offers "Sign in".
 - **10**: the button reads "Apply changes". "Move them to another project" gets a project select.
 - **31b**: a suggestion that arrives after the person has typed offers "Use the suggestion" and "Dismiss".
