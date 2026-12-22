@@ -4,7 +4,7 @@ Barnegat is a personal Getting Things Done application: capture what's on your m
 
 ## Developing
 
-You need Bun 1.4.4, [Worktrunk](https://worktrunk.dev) and [Pueue](https://github.com/Nukesor/pueue) with its daemon running (`pueued -d`). Then:
+You need Bun 1.5.0, [Worktrunk](https://worktrunk.dev) and [Pueue](https://github.com/Nukesor/pueue) with its daemon running (`pueued -d`). Then:
 
 ```sh
 bun install --frozen-lockfile

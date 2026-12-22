@@ -39,7 +39,7 @@ export function manifestProblem(checkout: string): string | undefined {
     : `${path} names ${JSON.stringify(name)}, not "${MANIFEST_NAME}"`;
 }
 
-/** The Bun version `packageManager` pins, such as `1.4.4`, or `undefined`. */
+/** The Bun version `packageManager` pins, such as `1.5.0`, or `undefined`. */
 export function pinnedBunVersion(checkout: string): string | undefined {
   try {
     const manifest: unknown = JSON.parse(readFileSync(join(checkout, 'package.json'), 'utf8'));
