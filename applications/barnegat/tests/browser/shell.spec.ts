@@ -246,10 +246,14 @@ test.describe('Settings that could not be saved', () => {
 test.describe('an address nobody has', () => {
   test.use({ quiet: undefined });
 
-  test('says so, and leads back to the Inbox', async ({ page }) => {
+  test('says so, and leads to Home and to the Inbox', async ({ page }) => {
     await signIn(page);
     await open(page, '/nowhere');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('We couldn’t find that');
+    await page.getByRole('link', { name: 'Barnegat' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Home');
+    expect(new URL(page.url()).pathname).toBe('/');
+    await open(page, '/nowhere');
     await page.getByRole('link', { name: 'Go to your Inbox' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Inbox');
   });

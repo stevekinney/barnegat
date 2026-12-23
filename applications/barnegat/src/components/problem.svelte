@@ -47,7 +47,7 @@
 {:else}
   <div class="page">
     <header>
-      <a class="brand" href="/inbox"><ApplicationIcon name="brand" size={20} />Barnegat</a>
+      <a class="brand" href="/"><ApplicationIcon name="brand" size={20} />Barnegat</a>
     </header>
     <main class="column">{@render message()}</main>
   </div>
