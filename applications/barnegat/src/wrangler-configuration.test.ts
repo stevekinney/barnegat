@@ -90,8 +90,8 @@ describe('the environments', () => {
   test('production answers only at its own domain', () => {
     expect(production.workers_dev).toBe(false);
     expect(production.preview_urls).toBe(false);
-    expect(production.routes).toEqual([{ pattern: 'tasks.stevekinney.com', custom_domain: true }]);
-    expect(production.vars['PUBLIC_ORIGIN']).toBe('https://tasks.stevekinney.com');
+    expect(production.routes).toEqual([{ pattern: 'tasks.lostgradient.com', custom_domain: true }]);
+    expect(production.vars['PUBLIC_ORIGIN']).toBe('https://tasks.lostgradient.com');
   });
 
   test('preview keeps its workers.dev address and has no domain', () => {

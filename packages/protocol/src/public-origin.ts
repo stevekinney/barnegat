@@ -44,7 +44,7 @@ export const publicOriginSchema = z
   })
   .meta({
     description:
-      'The canonical address the application is served from, such as https://tasks.stevekinney.com.',
+      'The canonical address the application is served from, such as https://tasks.lostgradient.com.',
   });
 
 /** The address of the API under `publicOrigin`. */
