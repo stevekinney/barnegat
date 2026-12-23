@@ -185,15 +185,15 @@
       trailingInteractive
     >
       {#snippet trailing()}
-        <!-- The button carries the capture's id, so the form sends it without the script too. -->
+        <!-- The button carries the capture's id, so the form sends it without the script too. It
+             stays enabled while it saves, and a press then does nothing. -->
         <Button
           type="submit"
           variant="primary"
-          label="Capture"
+          label={saving ? 'Saving…' : 'Capture'}
           name="id"
           value={captureIdOf(draft)}
-          loading={saving}
-          loadingStatus="Saving"
+          aria-busy={saving}
         />
       {/snippet}
     </Input>

@@ -597,7 +597,7 @@ test.describe('the More page', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('More');
     const rows = page.getByRole('main').getByRole('link');
     await expect(rows).toHaveText(NOT_A_TAB);
-    const boxes = [];
+    const boxes: Awaited<ReturnType<typeof box>>[] = [];
     for (const row of await rows.all()) {
       boxes.push(await box(row));
       expect(await style(row, 'font-size')).toBe('16px');

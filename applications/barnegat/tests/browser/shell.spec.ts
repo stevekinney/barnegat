@@ -257,6 +257,29 @@ test.describe('an Inbox that can’t be reached', () => {
     await expect(captures(page)).toHaveText('Water the plants');
   });
 
+  test('says it is saving, stays pressable, and saves a double press once', async ({ page }) => {
+    await signIn(page);
+    let sent = 0;
+    const answer = Promise.withResolvers<void>();
+    await page.route('**/api/jsonrpc', async (route) => {
+      if (route.request().postData()?.includes('inbox.capture') === true) {
+        sent += 1;
+        await answer.promise;
+      }
+      await route.continue();
+    });
+    await field(page).fill('Water the plants');
+    await page.getByRole('button', { name: 'Capture', exact: true }).dblclick();
+    const saving = page.getByRole('button', { name: 'Saving…' });
+    await expect(saving).toHaveAttribute('aria-busy', 'true');
+    // A button that can't be pressed has to say why beside it. This one needs no reason.
+    await expect(saving).toBeEnabled();
+    answer.resolve();
+    await expect(captures(page)).toHaveText('Water the plants');
+    await expect(saving).toHaveCount(0);
+    expect(sent).toBe(1);
+  });
+
   test('says a capture was saved when the list can’t be read again to show it', async ({
     page,
   }) => {
