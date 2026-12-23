@@ -31,6 +31,9 @@ async function box(locator: Locator) {
   if (found === null) throw new Error('It is not drawn');
   return { ...found, bottom: found.y + found.height, right: found.x + found.width };
 }
+/** The size and weight an element's words are set in. */
+const type = async (words: Locator) =>
+  `${await style(words, 'font-size')} ${await style(words, 'font-weight')}`;
 /** What a Cinder color token paints on this page. */
 const token = (page: Page, name: string) =>
   page.evaluate((variable) => {
@@ -41,6 +44,27 @@ const token = (page: Page, name: string) =>
     probe.remove();
     return color;
   }, name);
+
+/** The WCAG contrast ratio of two colors, as this browser paints them. */
+const contrast = (page: Page, one: string, other: string) =>
+  page.evaluate(
+    (colors) => {
+      const context = document
+        .createElement('canvas')
+        .getContext('2d', { willReadFrequently: true });
+      if (context === null) throw new Error('No canvas');
+      const luminances = colors.map((color) => {
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+        const [red = 0, green = 0, blue = 0] = [...context.getImageData(0, 0, 1, 1).data]
+          .map((value) => value / 255)
+          .map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+      });
+      return (Math.max(...luminances) + 0.05) / (Math.min(...luminances) + 0.05);
+    },
+    [one, other],
+  );
 
 test.beforeEach(async ({ page, context }) => {
   const fixture = process.env['SHELL_FIXTURE_ADDRESS'];
@@ -419,6 +443,13 @@ test.describe('the frame of Settings', () => {
     expect(await style(open, 'font-weight')).toBe('600');
     expect(await style(open, 'color')).toBe(await token(page, '--cinder-accent-text'));
     expect(await style(closed, 'color')).toBe(await token(page, '--cinder-text-muted'));
+    // A bar inside the open tab's leading edge, which no other tab has.
+    expect(await style(open, 'background-color', '::after')).toBe(
+      await token(page, '--cinder-accent-solid'),
+    );
+    expect(await style(open, 'left', '::after')).toBe('0px');
+    expect(await style(open, 'width', '::after')).toBe('3px');
+    expect(await style(closed, 'content', '::after')).toBe('none');
 
     await page.setViewportSize({ width: 834, height: 900 });
     expect((await box(panel)).y).toBeGreaterThan((await box(list)).bottom);
@@ -426,10 +457,43 @@ test.describe('the frame of Settings', () => {
     expect(await style(list, 'gap')).toBe('6px');
     expect(await style(closed, 'padding')).toBe('6px 12px');
     expect(await style(closed, 'box-shadow')).toContain('inset');
-    expect(await style(open, 'box-shadow')).toBe('none');
+    expect(await style(open, 'box-shadow')).toBe(
+      `${await token(page, '--cinder-accent-solid')} 0px 0px 0px 1px inset`,
+    );
+    expect(await style(open, 'content', '::after')).toBe('none');
     expect(parseFloat(await style(closed, 'border-radius'))).toBeGreaterThan(16);
     const first = await box(page.getByRole('tab').nth(0));
     expect((await box(page.getByRole('tab').nth(1))).y).toBe(first.y);
+  });
+
+  test('marks the open section at three to one, and moves nothing to do it (B25-007, 069)', async ({
+    page,
+  }) => {
+    const places = () =>
+      page.getByRole('tab').evaluateAll((tabs) =>
+        tabs.map((tab) => {
+          const { x, y, width, height } = tab.getBoundingClientRect();
+          return { x, y, width, height };
+        }),
+      );
+    for (const { width, height } of Object.values(WIDTHS)) {
+      await page.setViewportSize({ width, height });
+      await draw(page, '/settings/general');
+      const before = await places();
+      for (const name of ['Sign-in and devices', 'Notifications']) {
+        await page.getByRole('tab', { name }).click();
+        await expect(page.getByRole('tab', { selected: true })).toHaveText(name);
+        expect(await places(), `${name} at ${width}`).toEqual(before);
+      }
+    }
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      const [marker, behind] = await Promise.all([
+        token(page, '--cinder-accent-solid'),
+        token(page, '--cinder-surface-canvas'),
+      ]);
+      expect(await contrast(page, marker, behind), colorScheme).toBeGreaterThanOrEqual(3);
+    }
   });
 
   test('draws every setting in one pattern, stacked on a phone (B25-008 to 010, 015)', async ({
@@ -447,6 +511,11 @@ test.describe('the frame of Settings', () => {
         '500',
       ]);
     }
+    // The controls end together, and the row says so to whatever measures it.
+    const field = page.getByRole('textbox', { name: 'Second setting' });
+    expect((await box(field)).right).toBe((await box(control)).right);
+    const cell = control.locator('xpath=ancestor::*[contains(@class, "control")][1]');
+    expect(await style(cell, 'justify-self')).toBe('end');
     const description = page.getByText('Anything bigger is offered as steps').first();
     expect(await style(description, 'font-size')).toBe('13px');
     expect(await style(description, 'max-width')).not.toBe('none');
@@ -458,6 +527,7 @@ test.describe('the frame of Settings', () => {
     await page.setViewportSize(WIDTHS.phone);
     expect((await box(control)).y).toBeGreaterThan((await box(description)).bottom);
     expect((await box(control)).x).toBe((await box(words)).x);
+    expect((await box(field)).x).toBe((await box(words)).x);
   });
 
   test('says what was saved, and what was not and how to try again (B25-080, 081)', async ({
@@ -478,6 +548,13 @@ test.describe('the frame of Settings', () => {
     await expect(field).toHaveAttribute('aria-invalid', 'true');
     await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(2);
     await expect(saved).toHaveCount(0);
+    // What failed borrows the row's own type: the description's, and the label's.
+    expect(await type(alert)).toBe(
+      await type(page.getByText('Anything bigger is offered as steps').first()),
+    );
+    expect(await type(page.getByRole('button', { name: 'Try again' }).first())).toBe(
+      await type(page.getByText('First setting', { exact: true })),
+    );
   });
 });
 

@@ -93,15 +93,19 @@
     max-inline-size: 52ch;
     color: var(--cinder-status-danger-text);
     font-size: var(--cinder-text-sm);
-    font-weight: var(--cinder-font-medium);
   }
 
   .control {
+    /* "Try again" is set in the label's type, so a row that failed adds no style of its own. */
+    --cinder-button-font-size-sm: var(--cinder-text-base);
+
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
     align-items: center;
     justify-content: flex-end;
+    /* Controls of any width end together, at the end of the row. */
+    justify-self: end;
   }
 
   .held {
@@ -127,6 +131,7 @@
       /* The control first, with what became of it beside it, or below when there is no room. */
       flex-flow: row-reverse wrap-reverse;
       justify-content: flex-end;
+      justify-self: stretch;
     }
   }
 </style>

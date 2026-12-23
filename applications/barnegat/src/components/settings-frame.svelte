@@ -37,7 +37,9 @@
   >
     <TabList label="Settings sections" class="settings-tabs">
       {#each sections as section (section.name)}
-        <Tab value={section.name} class="settings-tab">{section.label}</Tab>
+        <Tab value={section.name} class="settings-tab">
+          <span class="tab-label" data-label={section.label}>{section.label}</span>
+        </Tab>
       {/each}
     </TabList>
     {#key open.name}
@@ -87,6 +89,7 @@
     font-weight: var(--cinder-font-normal);
     text-align: start;
     white-space: normal;
+    box-shadow: var(--tab-edge, none);
   }
 
   .settings :global(.settings-tab[aria-selected='true']) {
@@ -95,14 +98,31 @@
     font-weight: var(--cinder-font-semibold);
   }
 
+  /* Cinder's own mark for the open tab, moved inside its leading edge. The tint alone is too faint
+     to tell the open section by. */
   .settings :global(.settings-tab[aria-selected='true'])::after {
-    content: none;
+    inset: var(--cinder-space-2) auto var(--cinder-space-2) 0;
+    inline-size: 3px;
+    border-radius: var(--cinder-radius-full);
+  }
+
+  /* As wide as the name is when it is open, so opening a section moves none of the others. */
+  .tab-label {
+    display: inline-grid;
+    justify-items: start;
+  }
+
+  .tab-label::after {
+    content: attr(data-label);
+    block-size: 0;
+    overflow: hidden;
+    font-weight: var(--cinder-font-semibold);
+    visibility: hidden;
   }
 
   .settings :global(.settings-tab:focus-visible) {
     outline: var(--cinder-ring-width) solid var(--cinder-ring-color);
     outline-offset: 2px;
-    box-shadow: none;
   }
 
   @media (hover: hover) {
@@ -138,15 +158,25 @@
     }
 
     .settings :global(.settings-tab) {
+      --tab-edge: inset 0 0 0 1px var(--cinder-border);
+
       flex: none;
       padding: 6px var(--cinder-space-3);
       border-radius: var(--cinder-radius-full);
-      box-shadow: inset 0 0 0 1px var(--cinder-border);
       white-space: nowrap;
     }
 
+    /* A pill is marked by its whole edge. */
     .settings :global(.settings-tab[aria-selected='true']) {
-      box-shadow: none;
+      --tab-edge: inset 0 0 0 1px var(--cinder-accent-solid);
+    }
+
+    .settings :global(.settings-tab[aria-selected='true'])::after {
+      content: none;
+    }
+
+    .tab-label {
+      justify-items: center;
     }
   }
 </style>
