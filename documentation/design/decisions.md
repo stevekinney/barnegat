@@ -41,6 +41,7 @@ These settle what the boards leave open, and where they disagree with each other
 
 ## Every screen
 
+- The working app wins over the rows, the numbered boards, and any undated line below about a single screen (2026-12-22). It doesn't override the rules in this section: its middle dots, its "60 minutes" and its small touch targets aren't copied.
 - Durations are spelled out: "1 hour", never "60 minutes" or "min".
 - Copy never uses a middle dot as a separator, and never names a device a person may not be using: say "this device".
 - Long text is edited as rich text in place, with no Write and Preview tabs (2026-12-21).
@@ -51,8 +52,9 @@ These settle what the boards leave open, and where they disagree with each other
 
 ## Shell, capture and Inbox
 
-- **00**: Profile opens Settings. When several banners apply, the order is signed out, offline, back online.
-- **02**: no Done view. The offline callout sits in the Inbox only.
+- **00**: Profile opens its own page, as in the working app: the display name and the passkeys (2026-12-22). It ships with sign-in. When several banners apply, the order is signed out, offline, back online.
+- **00**: the Inbox item shows how many captures are unprocessed, and no other item has a count (2026-12-22).
+- **02**: "To do" and "Done" switch the Inbox, as in the working app (2026-12-22). Done lists what was ticked off or clarified, newest day first, and can't be edited there. The quick-add placeholder is "What’s on your mind?". The offline callout sits in the Inbox only.
 - **03**: offer to split a capture with two or more lines. "Add to Inbox" then saves one capture.
 - **29**: Add saves the note and photos with the capture, then clears them. Online success reads "Saved to Inbox"; a failure queues the capture. A photo over 4 MB is refused when it's attached.
 - **02**: ticking a capture off gives it a third outcome, done, beside clarified and discarded.
