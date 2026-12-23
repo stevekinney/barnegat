@@ -11,6 +11,11 @@
 </main>
 
 <style>
+  /* Keeps the page still when a scrollbar appears. */
+  :global(html) {
+    scrollbar-gutter: stable;
+  }
+
   .page {
     max-inline-size: 60rem;
     margin-inline: auto;

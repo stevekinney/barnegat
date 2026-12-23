@@ -188,6 +188,19 @@ describe('pages', () => {
     expect(page).toContain('Development sign-in');
   });
 
+  test('the home page gives its header the full width', async () => {
+    const page = await (await development.request('/')).text();
+    // A page header is a size container, so it has no width of its own. In a stack that lines its
+    // children up at the start it collapses, and its title breaks after every letter.
+    const count = (selector: string): number => {
+      let found = 0;
+      new HTMLRewriter().on(selector, { element: () => void (found += 1) }).transform(page);
+      return found;
+    };
+    expect(count('.cinder-page-header')).toBe(1);
+    expect(count('.cinder-stack[data-cinder-align="start"] > .cinder-page-header')).toBe(0);
+  });
+
   test('a built bundle and a stylesheet are served as static assets', async () => {
     const page = await (await development.request('/')).text();
     // Stylesheets are linked; the scripts are imported by the page's own inline module.
