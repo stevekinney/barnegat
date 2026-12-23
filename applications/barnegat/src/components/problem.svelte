@@ -43,7 +43,7 @@
 {/snippet}
 
 {#if framed}
-  <div class="column">{@render message()}</div>
+  <div class="column framed">{@render message()}</div>
 {:else}
   <div class="page">
     <header>
@@ -98,6 +98,12 @@
     max-inline-size: 480px;
     margin-inline: auto;
     padding: 64px var(--cinder-space-5);
+  }
+
+  /* The shell's page has the edges already. The words are as wide as they are without it. */
+  .framed {
+    max-inline-size: calc(480px - 2 * var(--cinder-space-5));
+    padding-inline: 0;
   }
 
   /* The heading takes the column's width. The button beside it keeps its own. */

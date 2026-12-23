@@ -578,6 +578,17 @@ test('a page has at most six styles of type, whatever it has to say (UI-024)', a
   }
 });
 
+test('a view that couldn’t load says so on the page’s own edge on a phone', async ({ page }) => {
+  await page.setViewportSize(WIDTHS.phone);
+  await draw(page, '/inbox?problem');
+  await expect(page.getByRole('main')).toHaveCount(1);
+  const heading = page.getByRole('heading', { level: 1, name: 'Something went wrong on our side' });
+  const step = page.getByRole('banner').locator('[aria-current="page"]');
+  const again = page.getByRole('main').getByRole('link', { name: 'Try again' });
+  await expect(again).toHaveAttribute('href', '/inbox');
+  for (const part of [heading, again]) expect((await box(part)).x).toBe((await box(step)).x);
+});
+
 test.describe('the More page', () => {
   test.beforeEach(({ page }) => page.setViewportSize(WIDTHS.phone));
 

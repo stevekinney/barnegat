@@ -1,7 +1,8 @@
 <script lang="ts">
   // The shell with every view and every section of Settings, though most have not shipped. The
   // browser tests check the design against this, so an issue that switches a view on finds its
-  // place already right. The address says what to draw, and `/problem/500` is the page for a failure.
+  // place already right. The address says what to draw: `/problem/500` is the page for a failure,
+  // and `?problem` is one inside the shell, where a view that couldn't load says so.
   import { Input, PageHeader, ThemeSwitch } from '@lostgradient/cinder';
 
   import MoreMenu from '../components/more-menu.svelte';
@@ -66,7 +67,9 @@
   <Problem status={Number(url.pathname.slice('/problem/'.length))} path={url.pathname} />
 {:else}
   <Shell {navigation} pathname={url.pathname} {unprocessed} {trail} banners={status}>
-    {#if url.pathname === '/more'}
+    {#if words.has('problem')}
+      <Problem status={500} path={url.pathname} />
+    {:else if url.pathname === '/more'}
       <MoreMenu {navigation} />
     {:else if section}
       <SettingsFrame sections={EVERY_SECTION} open={section} onOpen={open}>
