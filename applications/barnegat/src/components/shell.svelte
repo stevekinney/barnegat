@@ -58,11 +58,7 @@
   const place = $derived(placeIn(links, pathname));
   const steps = $derived([...(trail ?? trailFor(links, pathname))]);
   const count = $derived(
-    unprocessed === undefined || unprocessed === 0
-      ? undefined
-      : unprocessed > 999
-        ? '999+'
-        : String(unprocessed),
+    unprocessed === undefined ? undefined : unprocessed > 999 ? '999+' : String(unprocessed),
   );
 </script>
 

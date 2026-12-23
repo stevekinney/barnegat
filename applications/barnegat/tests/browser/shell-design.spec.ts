@@ -122,7 +122,7 @@ test.describe('the sidebar', () => {
     for (const [query, name] of [
       ['?count=3', 'Inbox 3 unprocessed'],
       ['?count=1000', 'Inbox 999+ unprocessed'],
-      ['?count=0', 'Inbox'],
+      ['?count=0', 'Inbox 0 unprocessed'],
       ['', 'Inbox'],
     ] as const) {
       await draw(page, `/${query}`);

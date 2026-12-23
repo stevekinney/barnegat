@@ -16,7 +16,9 @@ for (const [name, viewport] of Object.entries(WIDTHS)) {
     await expect(main(page)).toHaveCount(1);
     const links = main(page).getByRole('link');
     await expect(links).toHaveText(
-      name === 'phone' ? ['Home', 'Inbox', 'More'] : ['Barnegat', 'Home', 'Inbox', 'Settings'],
+      name === 'phone'
+        ? ['Home', 'Inbox', 'More']
+        : ['Barnegat', 'Home', /^\s*Inbox\s+0\s+unprocessed\s*$/, 'Settings'],
     );
     await expect(main(page).locator('[aria-current="page"]')).toHaveText('Home');
 
@@ -73,7 +75,7 @@ test('on a phone, Settings opens from the More page, and More stays the open tab
 test('a capture reaches the count, here and in another open tab', async ({ page, context }) => {
   await signIn(page);
   const inbox = main(page).getByRole('link', { name: 'Inbox' });
-  await expect(inbox).toHaveText('Inbox');
+  await expect(inbox).toHaveAccessibleName('Inbox 0 unprocessed');
   const other = await context.newPage();
   await open(other, '/');
   const waiting = other.getByRole('main').getByRole('link');
