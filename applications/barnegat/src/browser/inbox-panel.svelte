@@ -200,6 +200,7 @@
     {#snippet said()}{#if captured}Captured “{captured}”.{/if}{/snippet}
     <!-- A current list shows what was captured. Without one, these words are all that says so. -->
     <div role="status">
+      {#if saving}<VisuallyHidden>Saving…</VisuallyHidden>{/if}
       {#if items && !list.refreshError}<VisuallyHidden>{@render said()}</VisuallyHidden>
       {:else if captured}<p class="captured">{@render said()}</p>{/if}
     </div>

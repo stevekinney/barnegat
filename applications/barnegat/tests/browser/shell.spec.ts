@@ -195,6 +195,21 @@ test.describe('a page left open while the session changes in another tab', () =>
     await expect(page.getByText(`Signed in as ${second}.`)).toBeVisible();
   });
 
+  test('to someone else, changes none of their settings', async ({ page, context }) => {
+    await signIn(page);
+    await open(page, '/settings/general');
+    const other = await context.newPage();
+    await signIn(other);
+    await page.getByRole('radio', { name: 'Dark' }).click();
+    const alert = page.getByRole('alert').filter({ hasText: 'Someone else signed in' });
+    await expect(alert).toContainText('That change wasn’t saved. Nothing more can be saved here.');
+    await expect(page.getByRole('radio', { name: 'System' })).toBeChecked();
+    await alert.getByRole('button', { name: 'Reload the page' }).click();
+    await started(page);
+    await expect(page.getByRole('radio', { name: 'System' })).toBeChecked();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  });
+
   test('to nobody, says so on Settings when a pick can’t be saved', async ({ page }) => {
     await signIn(page);
     await open(page, '/settings/general');
@@ -279,6 +294,8 @@ test.describe('an Inbox that can’t be reached', () => {
     await expect(saving).toHaveAttribute('aria-busy', 'true');
     // A button that can't be pressed has to say why beside it. This one needs no reason.
     await expect(saving).toBeEnabled();
+    // The keyboard stays in the field, so the words are said as well as drawn.
+    await expect(page.getByRole('status').filter({ hasText: 'Saving…' })).toHaveCount(1);
     answer.resolve();
     await expect(captures(page)).toHaveText('Water the plants');
     await expect(saving).toHaveCount(0);
