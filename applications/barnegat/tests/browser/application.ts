@@ -19,20 +19,25 @@ export async function started(page: Page): Promise<void> {
   await expect(page.locator('#svelte-announcer')).toBeAttached();
 }
 
-/** Signs a new person in through the development sign-in, which only a development server has. */
-export async function signIn(page: Page): Promise<void> {
+/**
+ * Signs a new person in through the development sign-in, which only a development server has, and
+ * answers with their name.
+ */
+export async function signIn(page: Page): Promise<string> {
+  const name = `Browser test ${crypto.randomUUID()}`;
   const response = await page.goto('/development/sign-in');
   expect(
     response?.status(),
     'The browser tests need a development server, which has the development sign-in',
   ).toBe(200);
-  await page.locator('input[name="displayName"]').fill(`Browser test ${crypto.randomUUID()}`);
+  await page.locator('input[name="displayName"]').fill(name);
   await page
     .locator('form', { has: page.locator('input[name="displayName"]') })
     .getByRole('button')
     .click();
   await page.waitForURL('**/inbox');
   await started(page);
+  return name;
 }
 
 /** Captures through the Inbox page's own form. */

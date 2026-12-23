@@ -16,7 +16,7 @@
     if (count.data === undefined || count.refreshError) return 'Open the Inbox';
     const { unprocessed } = count.data;
     if (unprocessed === 0) return 'Inbox is clear';
-    return `${unprocessed.toLocaleString('en-US')} ${unprocessed === 1 ? 'capture' : 'captures'} to clarify`;
+    return `${unprocessed.toLocaleString('en-US')} ${unprocessed === 1 ? 'capture' : 'captures'} in the Inbox`;
   });
 </script>
 

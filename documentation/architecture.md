@@ -11,7 +11,7 @@ One Worker serves everything. `applications/barnegat/src/server/worker.ts` takes
 3. It answers `/health` with the commit the Worker was built from and the environment's name.
 4. It refuses a write whose `Origin` isn't this site, with 403.
 5. It lets the session provider answer its own routes, such as the development sign-in.
-6. It sends `/api/*` to the person router, or answers 401 when nobody is signed in.
+6. It sends `/api/*` to the person router, or answers 401 when nobody is signed in. A call from a page drawn for someone else gets 412.
 7. It renders a Velveteen page. A signed-out request gets the signed-out page at `/` and 401 anywhere else. A proxy that ends TLS, as Portless does, hands the Worker an `http` address, so it first puts back the scheme the browser used, which Velveteen checks.
 
 The **person router** (`applications/barnegat/src/person-router.ts`) is the only code that picks a person's object. It names the object by the person id in the verified session and calls it by RPC. Nothing in a URL, a header, a body or a cookie other than the session can name a person, so a request reaches its own person's records or none. Asking for a record id that belongs to someone else answers 404, the same answer as for an id nobody has.
@@ -51,6 +51,7 @@ A page reads through `applications/barnegat/src/browser/catalog.ts` and a server
 
 - **A view** ships by taking its place in `src/navigation/navigation.ts`. That file lists all nine in the design's order and says which have shipped. The sidebar, the tabs, the More page and the breadcrumb follow from it.
 - **A section of Settings** ships the same way, in `src/settings/sections.ts`, with its panel in `src/routes/settings/[section]/+page.svelte`. A section draws its settings with `setting-group.svelte` and `setting-row.svelte`, and saves them with `src/browser/setting-save.ts`, so every section says "Saved" or offers "Try again" in one way.
+- **The session** belongs to the browser, so another tab can end it or sign in as someone else while a page is open. Every link asks again who is signed in, and the frame is drawn anew for a new person. Every call from a page names the person it was drawn for in the `x-barnegat-page-person` header (`src/browser/session-change.ts`). That name can only refuse a call, never choose whose records it reaches. A refused page shows `session-alert.svelte`, and the Inbox keeps the words in its field in the tab's own storage until that person is back.
 - **The theme** is a setting of the person's. The Worker reads it with the page and writes it on the document it sends (`src/server/document.ts`), so the first frame is already right. With "System" the document says nothing and the browser follows the device.
 
 `src/testing/shell-fixture.svelte` draws the shell with everything the design has in it, shipped or not. `tests/browser/shell-design.spec.ts` checks the design's rows against that, and `tests/browser/shell.spec.ts` checks the application itself.

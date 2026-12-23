@@ -1,5 +1,6 @@
 // Who a request is from. The person is always the one its verified credentials prove; no URL,
-// form field or header is ever read for it.
+// form field or header is ever read for it. A page also says whom it was drawn for, and that can only
+// refuse a request: see `isDrawnFor`.
 import type { BarnegatEnvironment, WorkerBindings } from '../environment-configuration.ts';
 
 /** A verified person, for the length of one request. */
@@ -7,6 +8,14 @@ export interface Session {
   readonly personId: string;
   readonly displayName: string;
   readonly method: 'browser-session';
+}
+
+/**
+ * Whether the page that sent a request still belongs to the session. Another tab of the browser may
+ * have signed in as someone else since the page was drawn. A client that is not a page says nothing.
+ */
+export function isDrawnFor(session: Session, statedPerson: unknown): boolean {
+  return typeof statedPerson !== 'string' || statedPerson === session.personId;
 }
 
 /** A link to a way of signing in. The provider words it, so no page names a provider. */

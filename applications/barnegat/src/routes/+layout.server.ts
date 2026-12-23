@@ -4,7 +4,11 @@ import { catalog } from '@barnegat/protocol';
 
 import type { LayoutServerLoad } from './$types';
 
-export const load = (async ({ locals }) => {
+export const load = (async ({ locals, url }) => {
+  // A load runs again for a link only when something it read has changed. This one reads the
+  // address, so every link asks again who is signed in: another tab may have signed out, or signed
+  // in as someone else. The frame marks the open page by it.
+  const address = url.href;
   const { session, operations } = locals;
   if (session === undefined || operations === undefined) return { signedIn: undefined };
   const [settings, inboxCount] = await Promise.all([
@@ -13,6 +17,7 @@ export const load = (async ({ locals }) => {
   ]);
   return {
     signedIn: {
+      address,
       person: { id: session.personId, displayName: session.displayName },
       settings,
       inboxCount,

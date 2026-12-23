@@ -21,6 +21,7 @@ import {
   developmentSignInMarkersIn,
 } from '../scripts/build-worker.ts';
 import { catalogTransports, changeSubscription } from './browser/catalog.ts';
+import { sessionChangeIn } from './browser/session-change.ts';
 import { applyFeedEvent } from './browser/live-updates.ts';
 import { createPersonCaches } from './browser/person-cache.ts';
 import {
@@ -135,12 +136,12 @@ const inboxOf = async (person: SignedIn) =>
 const textsOf = async (person: SignedIn) => (await inboxOf(person)).items.map((item) => item.text);
 
 /** `fetch` for the page's own client modules, sent from a signed-in person's browser. */
-function browserFetch(person: SignedIn, seen: Headers[] = []): CatalogFetch {
+function browserFetch(person: SignedIn | null, seen: Headers[] = []): CatalogFetch {
   return (input, init) => {
     const url = new URL(input instanceof Request ? input.url : input);
     const headers = new Headers(init?.headers);
     seen.push(headers);
-    return from(person, `${url.pathname}${url.search}`, {
+    return from(person ?? { name: '', personId: '', cookie: '' }, `${url.pathname}${url.search}`, {
       method: init?.method ?? 'GET',
       headers: Object.fromEntries(headers),
       ...(typeof init?.body === 'string' ? { body: init.body } : {}),
@@ -149,11 +150,14 @@ function browserFetch(person: SignedIn, seen: Headers[] = []): CatalogFetch {
   };
 }
 
-/** The page's catalog host for one person, as the Inbox page makes it. */
-function pageFor(person: SignedIn, seen: Headers[] = []) {
-  const transports = catalogTransports({
+/**
+ * The catalog host of a page drawn for one person, as the layout makes it. The browser sends
+ * whichever session it has now, which is that person's unless `session` says otherwise: someone else's, or none.
+ */
+function pageFor(person: SignedIn, seen: Headers[] = [], session: SignedIn | null = person) {
+  const transports = catalogTransports(person.personId, {
     baseUrl: `${development.address}${API_PATH}`,
-    fetch: browserFetch(person, seen),
+    fetch: browserFetch(session, seen),
   });
   return createCatalogHost({
     scope: person.personId,
@@ -161,6 +165,13 @@ function pageFor(person: SignedIn, seen: Headers[] = []) {
     ...transports,
   });
 }
+
+/** What a page's call says has happened to its session. */
+const sessionChangeOf = (call: Promise<unknown>) =>
+  call.then(
+    () => 'answered',
+    (failure: unknown) => sessionChangeIn(failure),
+  );
 
 /** The theme a document names on its `<html>` tag. */
 async function themeOf(response: Response): Promise<string | undefined> {
@@ -666,6 +677,46 @@ describe('two people', () => {
 
     expect(await textsOf(ada)).toEqual(['Only Ada']);
     expect(await textsOf(grace)).toEqual(['From Grace', 'Also Grace']);
+  });
+
+  test('a page drawn for one person reads and writes nothing once another has signed in', async () => {
+    const ada = await signIn();
+    const grace = await signIn();
+    // Ada's page is still open. The browser's one session now belongs to Grace.
+    const left = pageFor(ada, [], grace);
+    expect(await sessionChangeOf(left.call('inbox.list', {}))).toBe('someone-else');
+    expect(
+      await sessionChangeOf(
+        left.call('inbox.capture', { id: newId(), text: 'Typed on Ada’s page' }),
+      ),
+    ).toBe('someone-else');
+    expect(await sessionChangeOf(left.call('settings.update', { appearance: 'dark' }))).toBe(
+      'someone-else',
+    );
+    expect(await sessionChangeOf(changeSubscription(left, 0).connect())).toBe('someone-else');
+    // The form the page has without its script, which carries the person it was drawn for.
+    const text = 'Typed on Ada’s page';
+    const form = await from(grace, '/inbox', {
+      method: 'POST',
+      headers: { 'content-type': FORM },
+      body: new URLSearchParams({ id: newId(), text, person: ada.personId }).toString(),
+    });
+    expect(form.status).toBe(409);
+    expect(await form.text()).toContain(`value="${text}"`);
+
+    for (const person of [ada, grace]) {
+      expect(await inboxOf(person)).toMatchObject({ items: [], version: 0 });
+    }
+  });
+
+  test('a page whose session has ended is told so, whatever it calls', async () => {
+    const left = pageFor(await signIn(), [], null);
+    for (const call of [
+      left.call('inbox.capture', { id: newId(), text: 'Typed after the end' }),
+      changeSubscription(left, 0).connect(),
+    ]) {
+      expect(await sessionChangeOf(call)).toBe('signed-out');
+    }
   });
 
   test("the first person's live feed never carries the second person's writes", async () => {

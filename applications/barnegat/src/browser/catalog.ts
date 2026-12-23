@@ -2,6 +2,7 @@
 // any other client uses, and bindings that take their types from the catalog entry they name.
 import { API_PATH, catalog } from '@barnegat/protocol';
 import {
+  CatalogClientError,
   httpJsonRpcTransport,
   sseSubscriptionTransport,
   type CatalogFetch,
@@ -13,9 +14,10 @@ import {
   createSubscription,
   type CatalogHost,
 } from '@lostgradient/backchannel-svelte';
-import type { z } from 'zod';
+import { z } from 'zod';
 
 import { applyFeedEvent, versionAfter, type FeedSubscription } from './live-updates.ts';
+import { fetchAsPagePerson } from './session-change.ts';
 
 /** The parts of a catalog entry a binding takes its types from. */
 interface ReadEntry<Input, Output> {
@@ -30,11 +32,18 @@ export interface Transports {
   readonly subscription: SubscriptionTransport;
 }
 
-/** The transports to the catalog. A test passes its own `fetch`; a page uses the browser's. */
+/**
+ * The transports to the catalog, for a page drawn for `personId`. A test passes its own `fetch`; a
+ * page uses the browser's.
+ */
 export function catalogTransports(
+  personId: string,
   options: { baseUrl?: string; fetch?: CatalogFetch } = {},
 ): Transports {
-  const connection = { baseUrl: options.baseUrl ?? API_PATH, fetch: options.fetch };
+  const connection = {
+    baseUrl: options.baseUrl ?? API_PATH,
+    fetch: fetchAsPagePerson(personId, options.fetch),
+  };
   return {
     transport: httpJsonRpcTransport(connection),
     subscription: sseSubscriptionTransport(connection),
@@ -131,4 +140,12 @@ export function changeSubscription(host: CatalogHost, version: number): ChangeSu
       return newest;
     },
   };
+}
+
+const faultData = z.object({ weftCode: z.string() });
+
+/** Whether a call failed with this fault, as the operation itself answered it. */
+export function isFault(failure: unknown, code: string): boolean {
+  if (!(failure instanceof CatalogClientError)) return false;
+  return faultData.safeParse(failure.data).data?.weftCode === code;
 }

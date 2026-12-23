@@ -11,21 +11,26 @@
     Input,
     PageHeader,
     StackedListItem,
+    VisuallyHidden,
   } from '@lostgradient/cinder';
-  import { getNavigation } from '@lostgradient/velveteen/navigation';
-  import { untrack } from 'svelte';
-  import { fromAction } from 'svelte/attachments';
+  import { onMount, untrack } from 'svelte';
 
   import {
+    CAPTURE_CONFLICT,
     afterConflict,
     afterSaving,
     afterSending,
     captureIdOf,
+    captureProblem,
+    keepDraft,
+    takeKeptDraft,
     type CaptureDraft,
   } from './capture-draft.ts';
   import ApplicationIcon from '../components/application-icon.svelte';
-  import { catalogRead, seedPageRead } from './catalog.ts';
+  import { catalogRead, isFault, seedPageRead } from './catalog.ts';
   import { getChanges } from './changes-context.ts';
+  import SessionAlert from './session-alert.svelte';
+  import { sessionChangeIn } from './session-change.ts';
 
   type Inbox = OperationOutput<'inbox.list'>;
   type CaptureResult =
@@ -37,24 +42,27 @@
     captureId,
     form,
   }: {
-    inbox: Inbox;
+    /** What the server read, unless it couldn't. */
+    inbox: Inbox | undefined;
     captureId: string;
+    /** What the form's action answered, when the page's script didn't send it. */
     form: CaptureResult | null | undefined;
   } = $props();
 
   const FIELD_ID = 'capture-text';
 
   const host = getCatalogHost();
-  const { enhance } = getNavigation();
 
   // What the server rendered with. The cache and the feed take over from here, so a later
   // render's props are not read again.
   const rendered = untrack(() => ({ inbox, form, captureId }));
 
   // The page starts with what the server read, and the frame's feed keeps it current.
-  seedPageRead(host, catalog['inbox.list'], {}, rendered.inbox, getChanges().version);
+  if (rendered.inbox) {
+    seedPageRead(host, catalog['inbox.list'], {}, rendered.inbox, getChanges().version);
+  }
   const list = catalogRead(host, catalog['inbox.list'], () => ({}));
-  const items = $derived((list.data ?? inbox).items);
+  const items = $derived((list.data ?? inbox)?.items);
 
   // A capture's id is made before it is sent, so sending it again saves it once.
   let draft = $state<CaptureDraft>({
@@ -62,36 +70,108 @@
     freshId: rendered.form?.nextCaptureId ?? rendered.captureId,
     sent: undefined,
   });
+  /** What is wrong with the words themselves. */
+  let problem = $state(rendered.form?.message);
+  /** Why the last save failed, when the words were fine. */
+  let failure: unknown = $state.raw();
+  let saving = $state(false);
+  let captured = $state('');
+
+  let page: HTMLElement | undefined = $state();
+  let refreshing = $state(false);
+
+  const sessionChange = $derived(
+    sessionChangeIn(failure) ?? sessionChangeIn(list.initialError ?? list.refreshError),
+  );
+  let kept = $state(false);
 
   function focusField(): void {
     document.getElementById(FIELD_ID)?.focus();
   }
+
+  /** Moves the keyboard to the field from a control that is going away, and from nowhere else. */
+  function keepKeyboard(): void {
+    const held = document.activeElement;
+    if (held === null || held === document.body || page?.contains(held) === true) focusField();
+  }
+
+  const tabStorage = () => sessionStorage;
+
+  onMount(() => {
+    const back = takeKeptDraft(tabStorage, host.scope);
+    if (back !== undefined && draft.text === '') draft = back;
+  });
+
+  // From the moment the session is gone, whatever is typed waits for this person to be back.
+  $effect(() => {
+    if (sessionChange === undefined) return;
+    kept = draft.text !== '' && keepDraft(tabStorage, host.scope, $state.snapshot(draft));
+  });
+
+  async function save(): Promise<void> {
+    if (saving) return;
+    problem = captureProblem(draft.text);
+    captured = '';
+    if (problem !== undefined) {
+      focusField();
+      return;
+    }
+    const input = { id: captureIdOf(draft), text: draft.text };
+    draft = afterSending(draft, crypto.randomUUID());
+    saving = true;
+    try {
+      await host.call(catalog['inbox.capture'].name, input);
+      failure = undefined;
+      draft = afterSaving(draft);
+      captured = input.text.length > 60 ? `${input.text.slice(0, 59)}…` : input.text;
+      // This tab shows its own capture without waiting for the feed to say so.
+      host.invalidate([catalog['inbox.list'].name, catalog['inbox.count'].name]);
+    } catch (reason) {
+      if (isFault(reason, 'Conflict')) {
+        failure = undefined;
+        draft = afterConflict(draft);
+        problem = CAPTURE_CONFLICT;
+      } else {
+        failure = reason;
+      }
+    } finally {
+      saving = false;
+    }
+    keepKeyboard();
+  }
+
+  async function refresh(): Promise<void> {
+    refreshing = true;
+    try {
+      await list.refresh();
+      keepKeyboard();
+    } catch {
+      // The alert that offered this says so for as long as it is true.
+    } finally {
+      refreshing = false;
+    }
+  }
 </script>
 
-<div class="inbox" {@attach activateResource(list)}>
+<div class="inbox" bind:this={page} {@attach activateResource(list)}>
   <PageHeader title="Inbox" />
 
+  {#if sessionChange}
+    <SessionAlert change={sessionChange} {kept} />
+  {/if}
+
+  <!-- Without the page's script the form goes to the page's action, which saves it the same way. -->
   <form
     method="post"
     novalidate
     aria-label="Capture"
-    onsubmit={() => {
-      draft = afterSending(draft, crypto.randomUUID());
+    onsubmit={(event) => {
+      event.preventDefault();
+      void save();
     }}
-    {@attach fromAction(enhance, () => ({
-      // Words typed while a capture is being saved stay, so the draft empties the field itself.
-      reset: false,
-      onResult: (result) => {
-        if (result.type !== 'success') {
-          if (result.status === 409) draft = afterConflict(draft);
-          return;
-        }
-        draft = afterSaving(draft);
-        // This tab shows its own capture without waiting for the feed to say so.
-        host.invalidate([catalog['inbox.list'].name, catalog['inbox.count'].name]);
-      },
-    }))}
   >
+    <!-- Whom the page was drawn for. It can only stop a save, never choose whose Inbox it is for. -->
+    <input type="hidden" name="person" value={host.scope} />
     <Input
       id={FIELD_ID}
       name="text"
@@ -99,41 +179,63 @@
       labelVisible={false}
       placeholder="What’s on your mind?"
       bind:value={draft.text}
-      error={form?.message}
+      error={problem}
       autocomplete="off"
       groupClassName="capture-field"
       trailingInteractive
     >
       {#snippet trailing()}
-        <!-- The button carries the capture's id, so the form sends it with or without JavaScript. -->
+        <!-- The button carries the capture's id, so the form sends it without the script too. -->
         <Button
           type="submit"
           variant="primary"
           label="Capture"
           name="id"
           value={captureIdOf(draft)}
+          loading={saving}
+          loadingStatus="Saving"
         />
       {/snippet}
     </Input>
+    {#snippet said()}{#if captured}Captured “{captured}”.{/if}{/snippet}
+    <!-- A current list shows what was captured. Without one, these words are all that says so. -->
+    <div role="status">
+      {#if items && !list.refreshError}<VisuallyHidden>{@render said()}</VisuallyHidden>
+      {:else if captured}<p class="captured">{@render said()}</p>{/if}
+    </div>
   </form>
 
-  {#if list.refreshError}
-    <Alert variant="warning">
-      The Inbox couldn’t be refreshed. It shows what was last read.
+  {#if failure && sessionChange === undefined}
+    <Alert variant="danger" heading="Couldn’t capture that">
+      Your text is still in the box. Nothing was added.
       {#snippet actions()}
-        <Button
-          size="sm"
-          variant="secondary"
-          label="Try again"
-          onclick={() => {
-            list.refresh().catch(() => undefined);
-          }}
-        />
+        <Button size="sm" variant="secondary" label="Try again" onclick={() => void save()} />
       {/snippet}
     </Alert>
   {/if}
 
-  {#if items.length === 0}
+  {#snippet readAgain()}
+    <Button
+      size="sm"
+      variant="secondary"
+      label="Try again"
+      loading={refreshing}
+      onclick={() => void refresh()}
+    />
+  {/snippet}
+  {#if sessionChange}
+    <!-- The alert above says what to do, and reading again can't help until then. -->
+  {:else if items === undefined}
+    <Alert variant="danger" heading="The Inbox didn’t load" actions={readAgain}>
+      Check your connection, then try again.
+    </Alert>
+  {:else if list.refreshError}
+    <Alert variant="warning" actions={readAgain}>
+      The Inbox couldn’t be refreshed. It shows what was last read.
+    </Alert>
+  {/if}
+
+  {#if items?.length === 0}
     <EmptyState class="inbox-clear" title="Your Inbox is clear" headingLevel={2}>
       {#snippet illustration()}<ApplicationIcon name="inbox" size={28} />{/snippet}
     </EmptyState>
@@ -141,7 +243,7 @@
       <Button variant="secondary" label="Capture something" onclick={focusField} />
       <Button variant="secondary" href="/" label="Go to Home" />
     </div>
-  {:else}
+  {:else if items}
     <div class="captures">
       <DataList {items} key={(item) => item.id} aria-label="Inbox tasks">
         {#snippet children(item)}
@@ -173,6 +275,11 @@
     background: var(--cinder-surface-raised);
   }
 
+  /* The field's own inset is round the button too, so it sits as far from every edge. */
+  .inbox :global(.capture-field > .cinder-input-group__trailing) {
+    padding-inline: 0;
+  }
+
   .inbox :global(.capture-field:focus-within) {
     box-shadow: 0 0 0 2px var(--cinder-accent-solid);
   }
@@ -190,6 +297,11 @@
     background: transparent;
     box-shadow: none;
     font-size: 1rem;
+  }
+
+  .captured {
+    margin: var(--cinder-space-2) 0 0;
+    overflow-wrap: anywhere;
   }
 
   .captures {

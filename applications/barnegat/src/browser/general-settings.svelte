@@ -10,6 +10,8 @@
   import type { Appearance } from '../settings/appearance.ts';
   import { getAppearancePreview } from './appearance-context.ts';
   import { catalogRead, keepAnswer } from './catalog.ts';
+  import SessionAlert from './session-alert.svelte';
+  import { sessionChangeIn, type SessionChange } from './session-change.ts';
   import { createSettingSave, shownSetting, type SettingSaveState } from './setting-save.ts';
 
   const host = getCatalogHost();
@@ -17,10 +19,22 @@
   const settings = catalogRead(host, catalog['settings.get'], () => ({}));
 
   let progress: SettingSaveState<Appearance> = $state.raw({ status: 'idle' });
+  /** The change in the session that the last save was refused for, if it was. */
+  let refusal: SessionChange | undefined = $state();
+  const change = $derived(
+    refusal ?? sessionChangeIn(settings.initialError ?? settings.refreshError),
+  );
   const appearance = createSettingSave<Appearance>({
     async save(value) {
       const update = catalog['settings.update'];
-      const saved = update.output.parse(await host.call(update.name, { appearance: value }));
+      const answer = await host
+        .call(update.name, { appearance: value })
+        .catch((reason: unknown) => {
+          refusal = sessionChangeIn(reason);
+          throw reason;
+        });
+      refusal = undefined;
+      const saved = update.output.parse(answer);
       await keepAnswer(host, catalog['settings.get'], {}, saved);
     },
     onChange(next) {
@@ -35,7 +49,8 @@
   });
 </script>
 
-<div {@attach activateResource(settings)}>
+<div class="general" {@attach activateResource(settings)}>
+  {#if change}<SessionAlert {change} kept={false} />{/if}
   {#if settings.data}
     {const shown = $derived(shownSetting(progress, settings.data.settings.appearance))}
     <SettingGroup>
@@ -59,7 +74,7 @@
         {/snippet}
       </SettingRow>
     </SettingGroup>
-  {:else if settings.initialError}
+  {:else if settings.initialError && change === undefined}
     <Alert variant="danger">
       Your settings couldn’t be loaded. Check your connection and try again.
       {#snippet actions()}
@@ -75,3 +90,11 @@
     </Alert>
   {/if}
 </div>
+
+<style>
+  .general {
+    display: flex;
+    flex-direction: column;
+    gap: var(--page-gap);
+  }
+</style>

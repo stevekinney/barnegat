@@ -9,6 +9,13 @@ import { z } from 'zod';
 /** Where the API sits under the public origin. */
 export const API_PATH = '/api';
 
+/**
+ * The header a page names its person in when it calls the API. A browser keeps one session for all
+ * of its tabs, so another tab can sign in as someone else while a page is open. The name never
+ * picks whose records are used: the session does, and a call that names someone else is refused.
+ */
+export const PAGE_PERSON_HEADER = 'x-barnegat-page-person';
+
 const LOOPBACK_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]']);
 
 /** Whether `hostname` only ever reaches this machine. */

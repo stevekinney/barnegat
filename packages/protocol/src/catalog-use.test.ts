@@ -44,13 +44,14 @@ describe('the catalog', () => {
 
   test('is what the pages take their operations from', () => {
     const pages = files.filter(
-      (path) => /^applications\/barnegat\/src\/(routes|browser)\//.test(path) && !isTest(path),
+      (path) =>
+        /^applications\/barnegat\/src\/(routes|browser|server)\//.test(path) && !isTest(path),
     );
     expect(pages.filter(importsCatalog).toSorted()).toEqual(
       expect.arrayContaining([
         'applications/barnegat/src/browser/catalog.ts',
         'applications/barnegat/src/browser/inbox-panel.svelte',
-        'applications/barnegat/src/routes/inbox/+page.server.ts',
+        'applications/barnegat/src/server/inbox-page.ts',
       ]),
     );
   });

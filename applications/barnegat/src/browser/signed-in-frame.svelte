@@ -3,7 +3,6 @@
   // one live feed that keeps all of it current. It stays in place as pages change.
   import { catalog, type OperationOutput } from '@barnegat/protocol';
   import { activateResource, getCatalogHost } from '@lostgradient/backchannel-svelte';
-  import { getNavigationState } from '@lostgradient/velveteen/navigation';
   import { onMount, untrack, type Snippet } from 'svelte';
 
   import Shell from '../components/shell.svelte';
@@ -15,10 +14,13 @@
   import { follow, waitInBrowser } from './live-updates.ts';
 
   let {
+    address,
     settings,
     inboxCount,
     children,
   }: {
+    /** The open page's address. */
+    address: string;
     settings: OperationOutput<'settings.get'> | undefined;
     inboxCount: OperationOutput<'inbox.count'> | undefined;
     children: Snippet;
@@ -26,8 +28,7 @@
 
   const navigation = navigationFor(SHIPPED_VIEWS);
   const host = getCatalogHost();
-  const application = getNavigationState();
-  const pathname = $derived(new URL(application.page.payload.url, 'http://page.invalid').pathname);
+  const pathname = $derived(new URL(address).pathname);
 
   // What the server rendered with. The cache and the feed take over from here, so a later
   // render's props are not read again.
@@ -46,6 +47,8 @@
     return () => {
       stop.abort();
       changes.dispose();
+      // The theme is this person's, and the next page may be someone else's or nobody's.
+      delete document.documentElement.dataset['theme'];
     };
   });
 

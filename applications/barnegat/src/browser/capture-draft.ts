@@ -1,5 +1,7 @@
 // What the capture form is holding. A capture's id belongs to its words: sending the same words
 // again names the same capture, so it is saved once, and different words always get their own id.
+import { CAPTURE_TEXT_MAXIMUM_LENGTH } from '@barnegat/protocol';
+import { z } from 'zod';
 
 export interface CaptureDraft {
   /** The words in the field. */
@@ -37,4 +39,61 @@ export function afterSaving(draft: Readonly<CaptureDraft>): CaptureDraft {
 /** The draft once its id turned out to belong to other words, so the next try gets a new one. */
 export function afterConflict(draft: Readonly<CaptureDraft>): CaptureDraft {
   return { text: draft.text, freshId: draft.freshId, sent: undefined };
+}
+
+/** Why these words can't be captured, if they can't. The page asks first, and the server again. */
+export function captureProblem(text: string): string | undefined {
+  if (text.trim() === '') return 'Enter something to capture.';
+  if (text.length > CAPTURE_TEXT_MAXIMUM_LENGTH) {
+    return `A capture is at most ${CAPTURE_TEXT_MAXIMUM_LENGTH.toLocaleString('en-US')} characters.`;
+  }
+  return undefined;
+}
+
+export const CAPTURE_CONFLICT =
+  'That was already saved with different words. Try again to save these words as a new capture.';
+
+const draftSchema = z.object({
+  text: z.string(),
+  freshId: z.string(),
+  sent: z.object({ id: z.string(), text: z.string() }).optional(),
+});
+
+/**
+ * Where a tab keeps what was typed when its session ends. It outlives the page, not the tab. A
+ * browser may refuse even to hand it over, so it is asked for only when it is needed.
+ */
+export type DraftStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
+/** Each person's own, so nobody who signs in next is handed it. */
+const storageKey = (personId: string): string => `barnegat.capture-draft.${personId}`;
+
+/** Keeps the draft for when this person is back, and says whether it could. */
+export function keepDraft(
+  storage: () => DraftStorage,
+  personId: string,
+  draft: Readonly<CaptureDraft>,
+): boolean {
+  try {
+    storage().setItem(storageKey(personId), JSON.stringify(draft));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The draft kept for this person, which is then no longer kept. */
+export function takeKeptDraft(
+  storage: () => DraftStorage,
+  personId: string,
+): CaptureDraft | undefined {
+  try {
+    const kept = storage().getItem(storageKey(personId));
+    if (kept === null) return undefined;
+    storage().removeItem(storageKey(personId));
+    const { sent, ...draft } = draftSchema.parse(JSON.parse(kept));
+    return { ...draft, sent };
+  } catch {
+    return undefined;
+  }
 }

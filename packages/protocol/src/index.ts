@@ -31,7 +31,13 @@ export {
   restFaultResponse,
   type RestFaultBody,
 } from './faults.ts';
-export { API_PATH, apiAddress, isLoopbackHostname, publicOriginSchema } from './public-origin.ts';
+export {
+  API_PATH,
+  PAGE_PERSON_HEADER,
+  apiAddress,
+  isLoopbackHostname,
+  publicOriginSchema,
+} from './public-origin.ts';
 export {
   APPEARANCES,
   CAPTURE_TEXT_MAXIMUM_LENGTH,

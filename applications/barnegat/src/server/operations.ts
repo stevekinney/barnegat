@@ -27,6 +27,8 @@ export interface ServerOperations {
     entry: CallableEntry<Input, Output>,
     input: Input,
   ): Promise<Output | undefined>;
+  /** Writes down a failed call that the page answers for itself. */
+  reportFailure(entry: Pick<CallableEntry<unknown, unknown>, 'name'>, failure: unknown): void;
   /**
    * The fault a call answered with, when `error` is one. It is asked of the object that made the
    * call: route code is built apart from the Worker entry, so the two have their own copy of
@@ -54,13 +56,17 @@ export function operationsFor(
   ): Promise<Output> {
     return entry.output.parse(await transport(entry.name, input));
   }
+  function reportFailure(entry: Pick<CallableEntry<unknown, unknown>, 'name'>, failure: unknown) {
+    logFailure(requestId, entry.name, failure);
+  }
   return {
     call,
+    reportFailure,
     async callIfPossible(entry, input) {
       try {
         return await call(entry, input);
       } catch (failure) {
-        logFailure(requestId, entry.name, failure);
+        reportFailure(entry, failure);
         return undefined;
       }
     },

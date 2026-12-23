@@ -1,0 +1,55 @@
+// What the Inbox page reads, and what its form does when the page's script doesn't send it. Both go
+// through the operation catalog, as the session's person, exactly as every other client does. A
+// failure here costs a part of the page, never the page or what was typed into it.
+import { catalog, type OperationOutput } from '@barnegat/protocol';
+import { fail } from '@lostgradient/velveteen/server';
+
+import { CAPTURE_CONFLICT, captureProblem } from '../browser/capture-draft.ts';
+import type { ServerOperations } from './operations.ts';
+import { isDrawnFor, type Session } from './session.ts';
+
+export interface SignedIn {
+  readonly session: Session;
+  readonly operations: ServerOperations;
+}
+
+export async function readInboxPage({ operations }: Pick<SignedIn, 'operations'>): Promise<{
+  /** The list, unless it couldn't be read. The page says so in its place. */
+  inbox: OperationOutput<'inbox.list'> | undefined;
+  /** The id of the capture this page will make. A form sent twice names it twice and saves it once. */
+  captureId: string;
+}> {
+  return {
+    inbox: await operations.callIfPossible(catalog['inbox.list'], {}),
+    captureId: crypto.randomUUID(),
+  };
+}
+
+/** Saves what the form holds. Whatever stops it, the answer hands the words back. */
+export async function captureFromForm(form: FormData, { session, operations }: SignedIn) {
+  const entered = form.get('text');
+  const text = typeof entered === 'string' ? entered : '';
+  const refuse = (status: number, message: string) => fail(status, { message, text });
+  if (!isDrawnFor(session, form.get('person'))) {
+    return refuse(
+      409,
+      `You’re signed in as ${session.displayName} now, so that wasn’t saved. Press Capture to save it to this Inbox.`,
+    );
+  }
+  const input = catalog['inbox.capture'].input.safeParse({ id: form.get('id'), text });
+  if (!input.success) {
+    return refuse(
+      422,
+      captureProblem(text) ?? 'That could not be saved. Reload the page and try again.',
+    );
+  }
+  try {
+    const saved = await operations.call(catalog['inbox.capture'], input.data);
+    // The next capture gets its own id.
+    return { savedId: saved.item.id, nextCaptureId: crypto.randomUUID() };
+  } catch (failure) {
+    if (operations.faultOf(failure) === 'Conflict') return refuse(409, CAPTURE_CONFLICT);
+    operations.reportFailure(catalog['inbox.capture'], failure);
+    return refuse(503, 'That couldn’t be saved. Try again in a moment.');
+  }
+}

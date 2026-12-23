@@ -2,7 +2,7 @@
 // been sent to an address this Worker answers at, a write must come from a page of ours, and then
 // it is the health check, a call on the operation catalog, or a page. A person's records are
 // reached only through the person router, with the person a verified session names.
-import { API_PATH, catalog, type OperationOutput } from '@barnegat/protocol';
+import { API_PATH, PAGE_PERSON_HEADER, catalog, type OperationOutput } from '@barnegat/protocol';
 import {
   createApplication,
   error,
@@ -17,7 +17,13 @@ import { DOCUMENT_TEMPLATE, isDocument, withTheme } from './document.ts';
 import { asBrowserSentIt, isRecognizedHost, isSameOriginWrite, isWrite } from './guards.ts';
 import { operationsFor, type ServerOperations } from './operations.ts';
 import { REQUEST_ID_HEADER, answerLogged, logFailure } from './request-log.ts';
-import type { Session, SessionContext, SessionProvider, SignInLink } from './session.ts';
+import {
+  isDrawnFor,
+  type Session,
+  type SessionContext,
+  type SessionProvider,
+  type SignInLink,
+} from './session.ts';
 
 type ApplicationOptions = Parameters<typeof createApplication>[0];
 
@@ -169,6 +175,10 @@ export function createWorker(options: WorkerOptions): ExportedHandler<WorkerBind
     if (isApiPath(url.pathname)) {
       const session = await options.session?.verify(request, context);
       if (session === undefined) return json(401, { error: 'unauthorized' });
+      // A page that was drawn for someone else reads and saves nothing as this person.
+      if (!isDrawnFor(session, request.headers.get(PAGE_PERSON_HEADER))) {
+        return json(412, { error: 'another_person' });
+      }
       // The person's object serves the catalog from its own root.
       const inner = new URL(url);
       inner.pathname = url.pathname.slice(API_PATH.length) || '/';
