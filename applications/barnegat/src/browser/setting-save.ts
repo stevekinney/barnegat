@@ -12,7 +12,7 @@ export interface SettingSave<Value> {
   pick(value: Value): void;
   /** Sends the pick that failed again. */
   retry(): void;
-  /** Stops telling anyone about the saves still under way. */
+  /** Takes no more picks and tells nobody anything more. The last pick is still sent. */
   dispose(): void;
 }
 
@@ -58,10 +58,11 @@ export function createSettingSave<Value>({
       status = 'failed';
     }
     sending = false;
-    if (disposed || state.status === 'idle') return;
-    // Another value was picked meanwhile. This save's outcome no longer matters; that value does.
+    if (state.status === 'idle') return;
+    // Another value was picked meanwhile. This save's outcome no longer matters; that value does,
+    // even when the person has left the setting since.
     if (state.chosen !== value) void send(state.chosen);
-    else become({ status, chosen: value });
+    else if (!disposed) become({ status, chosen: value });
   }
 
   function start(value: Value): void {

@@ -179,15 +179,32 @@ describe('saving a setting', () => {
     if (at.states.length > 0) expect(at.states.at(-1)).toEqual(ends);
   });
 
-  test('a save that ends after the setting is put away tells nobody', async () => {
+  test.each<[string, readonly Step[], readonly Appearance[], Appearance]>([
+    ['the pick being saved', [answer], ['dark', 'light'], 'dark'],
+    ['the pick that waited, once the first is saved', [answer, answer], ['dark', 'light'], 'light'],
+    ['the pick that waited, once the first fails', [fail, answer], ['dark', 'light'], 'light'],
+    ['nothing twice, when the pick that waited fails', [answer, fail], ['dark', 'light'], 'dark'],
+  ])(
+    'put away with a pick waiting, still saves %s, and tells nobody',
+    async (_name, steps, sent, stored) => {
+      const at = harness();
+      at.setting.pick('dark');
+      at.setting.pick('light');
+      at.setting.dispose();
+      const told = at.states.length;
+      for (const step of steps) await step(at);
+      expect(at.sent).toEqual([...sent]);
+      expect(at.stored).toBe(stored);
+      expect(at.states).toHaveLength(told);
+      expect(at.inFlight).toBeLessThanOrEqual(1);
+    },
+  );
+
+  test('put away, takes no more picks', () => {
     const at = harness();
-    at.setting.pick('dark');
-    at.setting.pick('light');
     at.setting.dispose();
-    const told = at.states.length;
-    await at.answer();
-    expect(at.states).toHaveLength(told);
-    expect(at.sent).toEqual(['dark']);
+    at.setting.pick('dark');
+    expect(at.sent).toEqual([]);
   });
 });
 
