@@ -3,6 +3,7 @@
 exact = true
 
 [test]
-# Only the workspace's own tests; Velveteen's build output and dependencies hold none of ours.
+# Only the workspace's own tests; Velveteen's build output and dependencies hold none of ours. The
+# browser tests are Playwright's, and `bun run test:browser` runs them.
 root = "."
-pathIgnorePatterns = ["**/node_modules/**", "**/.velveteen/**", "**/.wrangler/**", "**/dist/**"]
+pathIgnorePatterns = ["**/node_modules/**", "**/.velveteen/**", "**/.wrangler/**", "**/dist/**", "**/tests/browser/**"]

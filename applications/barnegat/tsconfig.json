@@ -17,6 +17,8 @@
   "include": [
     "worker.ts",
     "worker.development.ts",
+    "playwright.config.ts",
+    "tests/**/*.ts",
     "scripts/**/*.ts",
     "src/**/*.ts",
     "src/**/*.svelte",

@@ -16,7 +16,8 @@
     "format:check": "prettier --check .",
     "lint": "oxlint --deny-warnings --type-aware --tsconfig ./tsconfig.json",
     "typecheck": "tsc --noEmit --project tsconfig.json && bun run --filter '*' typecheck",
-    "test": "bun test"
+    "test": "bun test",
+    "test:browser": "bun applications/barnegat/scripts/test-browser.ts"
   },
   "devDependencies": {
     "@types/bun": "1.5.0",
