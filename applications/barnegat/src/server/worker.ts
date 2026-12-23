@@ -77,7 +77,7 @@ function isDocumentLoad(request: Request): boolean {
 /**
  * Answers a signed-out request for a page that needs a session. A page load gets the signed-out
  * page, and so does a link followed inside the application: its answer isn't page data, so the
- * browser loads the address instead. A form keeps the page it was sent from.
+ * browser loads the address instead. Anything else, such as a form, gets a 401.
  */
 async function refuse(
   event: RequestEvent,
