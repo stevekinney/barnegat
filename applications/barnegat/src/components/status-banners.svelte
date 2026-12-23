@@ -75,6 +75,8 @@
 <style>
   /* The design's strip: the page's own text on the status color, with a line under it. */
   :global(.cinder-banner.status-banner) {
+    --cinder-button-font-size-sm: var(--cinder-text-base);
+
     padding-block: var(--cinder-space-2);
     /* The top bar's own, so the words start where the trail below them does. */
     padding-inline: var(--cinder-space-6) var(--cinder-space-4);
@@ -82,6 +84,8 @@
     border-block-end-color: var(--cinder-status-warning-border);
     background: var(--cinder-status-warning-background);
     color: var(--cinder-text-default);
+    /* The page's own size, so a banner adds no style of type to the page under it. */
+    font-size: var(--cinder-text-base);
   }
 
   :global(.cinder-banner.status-banner[data-cinder-variant='success']) {

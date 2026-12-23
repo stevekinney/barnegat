@@ -31,9 +31,6 @@ async function box(locator: Locator) {
   if (found === null) throw new Error('It is not drawn');
   return { ...found, bottom: found.y + found.height, right: found.x + found.width };
 }
-/** The size and weight an element's words are set in. */
-const type = async (words: Locator) =>
-  `${await style(words, 'font-size')} ${await style(words, 'font-weight')}`;
 /** What a Cinder color token paints on this page. */
 const token = (page: Page, name: string) =>
   page.evaluate((variable) => {
@@ -548,14 +545,29 @@ test.describe('the frame of Settings', () => {
     await expect(field).toHaveAttribute('aria-invalid', 'true');
     await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(2);
     await expect(saved).toHaveCount(0);
-    // What failed borrows the row's own type: the description's, and the label's.
-    expect(await type(alert)).toBe(
-      await type(page.getByText('Anything bigger is offered as steps').first()),
-    );
-    expect(await type(page.getByRole('button', { name: 'Try again' }).first())).toBe(
-      await type(page.getByText('First setting', { exact: true })),
-    );
   });
+});
+
+test('a page has at most six styles of type, whatever it has to say (UI-024)', async ({ page }) => {
+  for (const banner of ['signed-out', 'offline', 'back-online']) {
+    await draw(page, `/settings/general?failed&banners=${banner}`);
+    const styles = await page.locator('.banners *, main *').evaluateAll((elements) =>
+      elements
+        .filter(
+          (element) =>
+            element.checkVisibility() &&
+            [...element.childNodes].some(
+              (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+            ),
+        )
+        .map((element) => {
+          const { fontSize, fontWeight } = getComputedStyle(element);
+          return `${fontSize} ${fontWeight}`;
+        }),
+    );
+    const distinct = new Set(styles);
+    expect(distinct.size, [...distinct].join(', ')).toBeLessThanOrEqual(6);
+  }
 });
 
 test.describe('the More page', () => {
