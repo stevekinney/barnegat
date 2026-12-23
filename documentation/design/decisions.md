@@ -129,6 +129,7 @@ These settle what the boards leave open, and where they disagree with each other
 - **25**: a revoked device loses its open live feed at once.
 - **25**: until the assistant ships, "Group available work into sessions" and a link "Edit How I work" sit in General.
 - **25**: the time zone comes from the browser on first use, or Los Angeles if it's unknown. The list holds every time zone. Contexts start as Calls, Home, Computer and Errands.
+- **25**: the shell ships before Cinder's theme switch has a 3:1 outline and a failed state (2026-12-22). Until BAR-5 finishes both, B25-081 waits and Loupe's UI-264 on the theme switch is the one failure allowed.
 - **25**: archiving an area moves everything in it that isn't finished, and the dialog counts it all.
 - **47**: an invite code lasts 7 days. The last passkey can never be removed, even with a recovery code on file.
 - **47**: recovery codes share the sign-in limit. Cancelling a new passkey shows the notice in B47-032.
