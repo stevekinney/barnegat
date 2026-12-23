@@ -560,20 +560,54 @@ test.describe('for a finger', () => {
   }
 });
 
-test('status banners cross the top of everything, in order, and are announced', async ({
-  page,
-}) => {
-  await draw(page, '/?banners=back-online,offline,signed-out');
-  const status = page.getByRole('status');
-  await expect(status.getByRole('region')).toHaveText([
-    'You’re signed out. Sign in again to keep working. What you were typing is still on this device. Sign in',
-    'You’re offline. Captures are saved on this device and sync when you’re back online. Clarifying and Sort it out need a connection.',
-    'Back online. Your captures are synced. Dismiss',
-  ]);
-  const { width, bottom } = await box(status);
-  expect(width).toBe(WIDTHS.desktop.width);
-  expect((await box(page.getByRole('banner'))).y).toBe(bottom);
-  await expect(status.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/sign-in');
-  await status.getByRole('button', { name: 'Dismiss' }).click();
-  await expect(status.getByRole('region')).toHaveCount(2);
+test.describe('status banners', () => {
+  const ALL = 'banners=back-online,offline,signed-out';
+
+  test('are in order, are announced, and can go away', async ({ page }) => {
+    await draw(page, `/?${ALL}`);
+    const status = page.getByRole('status');
+    await expect(status.getByRole('region')).toHaveText([
+      'You’re signed out. Sign in again to keep working. What you were typing is still on this device. Sign in',
+      'You’re offline. Captures are saved on this device and sync when you’re back online. Clarifying and Sort it out need a connection.',
+      'Back online. Your captures are synced. Dismiss',
+    ]);
+    const signIn = status.getByRole('link', { name: 'Sign in' });
+    await expect(signIn).toHaveAttribute('href', '/sign-in');
+    // The keyboard reaches a banner where the eye does, after the sidebar beside it.
+    await link(page, 'Settings').focus();
+    await page.keyboard.press('Tab');
+    await expect(signIn).toBeFocused();
+    await status.getByRole('button', { name: 'Dismiss' }).click();
+    await expect(status.getByRole('region')).toHaveCount(2);
+  });
+
+  test('sit above the top bar and never move the navigation', async ({ page }) => {
+    const banner = page.getByRole('banner');
+    for (const { width, height } of Object.values(WIDTHS)) {
+      await page.setViewportSize({ width, height });
+      await draw(page, '/');
+      const navigation = await box(main(page));
+      const last = main(page).getByRole('link').last();
+      const foot = await box(last);
+      await draw(page, `/?${ALL}`);
+      expect(await box(main(page)), `${width}`).toEqual(navigation);
+      expect(await box(last), `${width}`).toEqual(foot);
+      await expect(last).toBeInViewport({ ratio: 1 });
+
+      const status = await box(page.getByRole('status'));
+      const beside = width === WIDTHS.phone.width ? 0 : navigation.right;
+      // The sidebar's own edge is one pixel past the navigation inside it, at most.
+      expect(Math.abs(status.x - beside), `${width}`).toBeLessThanOrEqual(1);
+      expect([status.y, status.right]).toEqual([0, width]);
+      expect((await box(banner)).y).toBe(status.bottom);
+      // Their words start where the trail under them does.
+      const words = await box(page.getByText('You’re offline.', { exact: true }));
+      const step = await box(banner.locator('[aria-current="page"]'));
+      expect(Math.abs(words.x - step.x), `${width}`).toBeLessThanOrEqual(1);
+      // The banners leave with the page. The top bar and the navigation stay.
+      await page.evaluate(() => scrollTo(0, 600));
+      expect((await box(banner)).y).toBe(0);
+      expect(await box(main(page)), `${width}, scrolled`).toEqual(navigation);
+    }
+  });
 });

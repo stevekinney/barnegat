@@ -48,7 +48,7 @@
     unprocessed?: number | undefined;
     /** The breadcrumb of a page below a view. A view's own page needs none. */
     trail?: readonly TrailItem[] | undefined;
-    /** Status banners, across the top of everything. */
+    /** Status banners, above the top bar and beside the sidebar, which they never move. */
     banners?: Snippet | undefined;
     children: Snippet;
   } = $props();
@@ -79,11 +79,6 @@
 
 <div class="shell">
   <SkipLink target="main" class="shell-skip">Skip to your tasks</SkipLink>
-
-  {#if banners}
-    <!-- Always here, so a banner that appears is announced. -->
-    <div class="banners" role="status">{@render banners()}</div>
-  {/if}
 
   <!-- Cinder draws a sidebar as a complementary region and never as the navigation itself, and
        below a width of its own it would become a drawer. The tabs take over here instead, so that
@@ -129,6 +124,11 @@
       .join(', ')}
   </span>
 
+  {#if banners}
+    <!-- Always here, so a banner that appears is announced. -->
+    <div class="banners" role="status">{@render banners()}</div>
+  {/if}
+
   <header class="top-bar">
     <Breadcrumbs
       items={steps}
@@ -152,6 +152,7 @@
 
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
+    /* Banners, the top bar and the page. The sidebar is beside all three. */
     grid-template-rows: auto auto minmax(0, 1fr);
     min-block-size: 100dvh;
     background: var(--cinder-surface-canvas);
@@ -168,16 +169,11 @@
     border-radius: var(--cinder-radius-md);
   }
 
-  .banners {
-    grid-column: 1 / -1;
-    grid-row: 1;
-  }
-
   /* The sidebar. */
 
   .shell :global(.shell-sidebar) {
     grid-column: 1;
-    grid-row: 2 / -1;
+    grid-row: 1 / -1;
     position: sticky;
     inset-block-start: 0;
     z-index: 4;
@@ -283,7 +279,13 @@
     }
   }
 
-  /* The bar at the top. */
+  /* The bar at the top, and the banners above it. */
+
+  .banners {
+    grid-column: 2;
+    grid-row: 1;
+    min-inline-size: 0;
+  }
 
   .top-bar {
     grid-column: 2;
@@ -373,6 +375,10 @@
 
     .shell :global(.shell-sidebar) {
       display: none;
+    }
+
+    .banners {
+      grid-column: 1;
     }
 
     .top-bar {
