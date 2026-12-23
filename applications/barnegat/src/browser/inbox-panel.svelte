@@ -189,7 +189,7 @@
         <Button
           type="submit"
           variant="primary"
-          label={saving ? 'Saving…' : 'Capture'}
+          label="Capture"
           name="id"
           value={captureIdOf(draft)}
           loading={saving}

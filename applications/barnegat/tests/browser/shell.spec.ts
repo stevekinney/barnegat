@@ -290,16 +290,64 @@ test.describe('an Inbox that can’t be reached', () => {
     });
     await field(page).fill('Water the plants');
     await page.getByRole('button', { name: 'Capture', exact: true }).dblclick();
-    const saving = page.getByRole('button', { name: 'Saving…' });
-    await expect(saving).toHaveAttribute('aria-busy', 'true');
+    const button = page.getByRole('button', { name: 'Capture', exact: true });
+    await expect(button).toHaveAttribute('aria-busy', 'true');
     // A button that can't be pressed has to say why beside it. This one needs no reason.
-    await expect(saving).toBeEnabled();
-    // The keyboard stays in the field, so the words are said as well as drawn.
+    await expect(button).toBeEnabled();
+    // The button draws a spinner and keeps its word, so what it is doing is said.
     await expect(page.getByRole('status').filter({ hasText: 'Saving…' })).toHaveCount(1);
     answer.resolve();
     await expect(captures(page)).toHaveText('Water the plants');
-    await expect(saving).toHaveCount(0);
+    await expect(button).not.toHaveAttribute('aria-busy');
     expect(sent).toBe(1);
+  });
+
+  test('keeps Capture and its field where they are while it saves', async ({ page }) => {
+    await signIn(page);
+    let answer = Promise.withResolvers<void>();
+    await page.route('**/api/jsonrpc', async (route) => {
+      if (route.request().postData()?.includes('inbox.capture') === true) await answer.promise;
+      await route.continue();
+    });
+    /** Where the button, the field and the frame around them are. */
+    const places = () =>
+      page.locator('.capture-field').evaluate((frame) =>
+        [frame, ...frame.querySelectorAll('button, input')].map((element) => {
+          const { x, y, width, height } = element.getBoundingClientRect();
+          return [x, y, width, height];
+        }),
+      );
+    for (const { width, height } of Object.values(WIDTHS)) {
+      await page.setViewportSize({ width, height });
+      answer = Promise.withResolvers<void>();
+      await field(page).fill('Water the plants');
+      const resting = await places();
+      await send(page);
+      const saving = page.getByRole('button', { name: 'Capture', exact: true });
+      await expect(saving).toHaveAttribute('aria-busy', 'true');
+      // Cinder rounds the width it holds up to the next 1/64 px, which nobody can see.
+      const moved = (await places())
+        .flat()
+        .map((edge, index) => Math.abs(edge - resting.flat()[index]!));
+      expect(moved).toHaveLength(12);
+      expect(Math.max(...moved), `${width}`).toBeLessThan(0.1);
+      // The words and the ring before them are inside the button's own edge.
+      const room = await saving.evaluate((button) => {
+        const words = document.createRange();
+        words.selectNodeContents(
+          [...button.querySelectorAll('*')].find((part) => part.textContent.trim() === 'Capture')!,
+        );
+        const [edge, ink] = [button.getBoundingClientRect(), words.getBoundingClientRect()];
+        const ring = Number.parseFloat(getComputedStyle(button, '::after').width);
+        const gap = Number.parseFloat(getComputedStyle(button).columnGap);
+        return { before: ink.left - ring - gap - edge.left, after: edge.right - ink.right };
+      });
+      expect(room.before, `${width}`).toBeGreaterThanOrEqual(6);
+      expect(room.after, `${width}`).toBeGreaterThanOrEqual(6);
+      answer.resolve();
+      await expect(field(page)).toHaveValue('');
+      await expect(saving).not.toHaveAttribute('aria-busy');
+    }
   });
 
   test('says a capture was saved when the list can’t be read again to show it', async ({
