@@ -72,6 +72,22 @@ function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (character) => ESCAPES[character] ?? character);
 }
 
+/** The page carries its own few styles, since the application's belong to the routes. */
+const STYLES = `
+      :root { color-scheme: light dark; scrollbar-gutter: stable; font: 14px/1.5 system-ui, sans-serif; }
+      body { margin: 0; }
+      main { box-sizing: border-box; max-width: 440px; margin: 0 auto; padding: 40px 16px; }
+      h1 { margin: 0; font-size: 24px; line-height: 1.25; }
+      h2 { margin: 32px 0 8px; font-size: 16px; }
+      p { margin: 4px 0 0; }
+      ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+      label { display: block; margin-bottom: 4px; font-weight: 500; }
+      input, button { box-sizing: border-box; width: 100%; min-height: 44px; padding: 8px 16px; border: 1px solid GrayText; font: inherit; }
+      input { border-radius: 8px; font-size: 16px; }
+      button { border-radius: 22px; font-weight: 500; overflow-wrap: anywhere; cursor: pointer; }
+      input + button { margin-top: 8px; }
+    `;
+
 /** A plain page, since a route under `src/routes` would be built into production. */
 function signInPage(people: readonly DirectoryPerson[], problem?: string): Response {
   const choices = people
@@ -91,6 +107,7 @@ function signInPage(people: readonly DirectoryPerson[], problem?: string): Respo
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>Development sign-in</title>
+    <style>${STYLES}</style>
   </head>
   <body>
     <main>

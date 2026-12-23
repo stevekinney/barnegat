@@ -46,6 +46,15 @@ async function drop(host: FeedHost, queryKey: readonly unknown[]): Promise<void>
   await host.cache.invalidateQueries({ queryKey });
 }
 
+/**
+ * The person's version a page has heard of, once `message` arrives. After a message it can't read
+ * the page can't tell, so every answer it is given from then on counts as older.
+ */
+export function versionAfter(version: number, message: unknown): number {
+  const event = feedEventSchema.safeParse(message);
+  return event.success ? Math.max(version, event.data.sequence) : Infinity;
+}
+
 const FIRST_RETRY_MILLISECONDS = 1000;
 const LONGEST_RETRY_MILLISECONDS = 30_000;
 

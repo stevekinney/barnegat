@@ -5,6 +5,7 @@ import { CatalogClientError, httpJsonRpcTransport } from '@lostgradient/backchan
 import { z } from 'zod';
 
 import type { PersonRouter } from '../person-router.ts';
+import { logFailure } from './request-log.ts';
 import type { Session } from './session.ts';
 
 /** The parts of a catalog entry a call needs. */
@@ -18,6 +19,14 @@ interface CallableEntry<Input, Output> {
 export interface ServerOperations {
   /** Calls `entry` as the session's person, and reads the answer through the entry's schema. */
   call<Input, Output>(entry: CallableEntry<Input, Output>, input: Input): Promise<Output>;
+  /**
+   * Calls `entry` for something a page can do without. A failure is logged and answered with
+   * nothing.
+   */
+  callIfPossible<Input, Output>(
+    entry: CallableEntry<Input, Output>,
+    input: Input,
+  ): Promise<Output | undefined>;
   /**
    * The fault a call answered with, when `error` is one. It is asked of the object that made the
    * call: route code is built apart from the Worker entry, so the two have their own copy of
@@ -39,9 +48,21 @@ export function operationsFor(
     requestId,
     fetch: (input, init) => router(session, new Request(input, init), requestId),
   });
+  async function call<Input, Output>(
+    entry: CallableEntry<Input, Output>,
+    input: Input,
+  ): Promise<Output> {
+    return entry.output.parse(await transport(entry.name, input));
+  }
   return {
-    async call(entry, input) {
-      return entry.output.parse(await transport(entry.name, input));
+    call,
+    async callIfPossible(entry, input) {
+      try {
+        return await call(entry, input);
+      } catch (failure) {
+        logFailure(requestId, entry.name, failure);
+        return undefined;
+      }
     },
     faultOf(error) {
       if (!(error instanceof CatalogClientError)) return undefined;

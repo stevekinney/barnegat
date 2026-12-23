@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 
-import { isLocalRequest, isRecognizedHost, isSameOriginWrite, isWrite } from './guards.ts';
+import {
+  asBrowserSentIt,
+  isLocalRequest,
+  isRecognizedHost,
+  isSameOriginWrite,
+  isWrite,
+} from './guards.ts';
 
 const production = {
   environment: 'production',
@@ -128,6 +134,39 @@ describe('isSameOriginWrite', () => {
     ],
   ])('a write from %s', (_label, settings, address, origin, expected) => {
     expect(isSameOriginWrite(write(address, origin), settings)).toBe(expected);
+  });
+});
+
+describe('asBrowserSentIt', () => {
+  test.each([
+    [
+      'a write through the proxy that rewrote its origin',
+      development,
+      ['http://main.barnegat.localhost/inbox?page=2', 'http://main.barnegat.localhost'],
+      ['https://main.barnegat.localhost/inbox?page=2', 'https://main.barnegat.localhost'],
+    ],
+    [
+      'a write through the proxy that left its origin alone',
+      development,
+      ['http://main.barnegat.localhost/inbox', 'https://main.barnegat.localhost'],
+      ['https://main.barnegat.localhost/inbox', 'https://main.barnegat.localhost'],
+    ],
+    [
+      'loopback, which has no proxy',
+      development,
+      ['http://127.0.0.1:6368/inbox', 'http://127.0.0.1:6368'],
+      ['http://127.0.0.1:6368/inbox', 'http://127.0.0.1:6368'],
+    ],
+    [
+      'the deployed address',
+      production,
+      ['https://tasks.example.test/inbox', 'https://tasks.example.test'],
+      ['https://tasks.example.test/inbox', 'https://tasks.example.test'],
+    ],
+  ])('%s', (_label, settings, [address = '', origin], expected) => {
+    const sent = asBrowserSentIt(write(address, origin), settings);
+    expect([sent.url, sent.headers.get('origin')]).toEqual([...expected]);
+    expect(sent.method).toBe('POST');
   });
 });
 

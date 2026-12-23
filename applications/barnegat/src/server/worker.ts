@@ -2,17 +2,19 @@
 // been sent to an address this Worker answers at, a write must come from a page of ours, and then
 // it is the health check, a call on the operation catalog, or a page. A person's records are
 // reached only through the person router, with the person a verified session names.
-import { API_PATH } from '@barnegat/protocol';
+import { API_PATH, catalog, type OperationOutput } from '@barnegat/protocol';
 import {
   createApplication,
   error,
   fetchAssetSource,
+  type RequestEvent,
   type ServerHooks,
 } from '@lostgradient/velveteen/server';
 
 import { resolveEnvironment, type WorkerBindings } from '../environment-configuration.ts';
 import { createPersonRouter } from '../person-router.ts';
-import { isRecognizedHost, isSameOriginWrite, isWrite } from './guards.ts';
+import { DOCUMENT_TEMPLATE, isDocument, withTheme } from './document.ts';
+import { asBrowserSentIt, isRecognizedHost, isSameOriginWrite, isWrite } from './guards.ts';
 import { operationsFor, type ServerOperations } from './operations.ts';
 import { REQUEST_ID_HEADER, answerLogged, logFailure } from './request-log.ts';
 import type { Session, SessionContext, SessionProvider, SignInLink } from './session.ts';
@@ -34,6 +36,11 @@ declare global {
     session?: Session;
     /** The operation catalog, called as that person. */
     operations?: ServerOperations;
+    /**
+     * The person's settings, read once for a request however often they are asked for. Every page
+     * needs the theme, so a failed read answers with nothing instead of refusing the page.
+     */
+    settings?: () => Promise<OperationOutput<'settings.get'> | undefined>;
     /** Where a signed-out person can sign in, if anywhere. */
     signIn?: SignInLink;
     /** Where a signed-in person signs out. */
@@ -46,6 +53,9 @@ export const HEALTH_PATH = '/health';
 /** The page routes a signed-out person may see. Every other route needs a session. */
 const PUBLIC_ROUTES = new Set(['/']);
 
+/** Where a signed-out person is told that they are, and how to sign in. */
+const SIGNED_OUT_PATH = '/';
+
 function json(status: number, body: Record<string, unknown>, headers?: HeadersInit): Response {
   const response = Response.json(body, { status, headers });
   response.headers.set('cache-control', 'no-store');
@@ -54,6 +64,29 @@ function json(status: number, body: Record<string, unknown>, headers?: HeadersIn
 
 function isApiPath(pathname: string): boolean {
   return pathname === API_PATH || pathname.startsWith(`${API_PATH}/`);
+}
+
+/** Whether a browser is loading a whole page, not fetching the data for one or sending a form. */
+function isDocumentLoad(request: Request): boolean {
+  return (
+    (request.method === 'GET' || request.method === 'HEAD') &&
+    (request.headers.get('accept') ?? '*/*').includes('text/html')
+  );
+}
+
+/**
+ * Answers a signed-out request for a page that needs a session. A page load gets the signed-out
+ * page, and so does a link followed inside the application: its answer isn't page data, so the
+ * browser loads the address instead. A form keeps the page it was sent from.
+ */
+async function refuse(
+  event: RequestEvent,
+  resolve: (event?: RequestEvent) => Promise<Response>,
+): Promise<Response> {
+  if (isWrite(event.request.method)) throw error(401, 'Sign in to see this page.');
+  if (!isDocumentLoad(event.request)) return json(401, { error: 'unauthorized' });
+  const page = await resolve({ ...event, url: new URL(SIGNED_OUT_PATH, event.url) });
+  return new Response(page.body, { status: 401, headers: page.headers });
 }
 
 export function createWorker(options: WorkerOptions): ExportedHandler<WorkerBindings> {
@@ -69,18 +102,22 @@ export function createWorker(options: WorkerOptions): ExportedHandler<WorkerBind
         if (session === undefined) {
           const signIn = options.session?.signIn(event.request, context);
           if (signIn !== undefined) event.locals.signIn = signIn;
+          if (event.route.id === null || PUBLIC_ROUTES.has(event.route.id)) return resolve(event);
           // A route that exists and is not public is refused here, before any of its code runs.
-          if (event.route.id !== null && !PUBLIC_ROUTES.has(event.route.id)) {
-            throw error(401, 'Sign in to see this page.');
-          }
-        } else {
-          const requestId = event.request.headers.get(REQUEST_ID_HEADER) ?? '';
-          event.locals.session = session;
-          event.locals.operations = operationsFor(router, session, requestId);
-          const signOutPath = options.session?.signOutPath(event.request, context);
-          if (signOutPath !== undefined) event.locals.signOutPath = signOutPath;
+          return refuse(event, resolve);
         }
-        return resolve(event);
+        const requestId = event.request.headers.get(REQUEST_ID_HEADER) ?? '';
+        const operations = operationsFor(router, session, requestId);
+        event.locals.session = session;
+        event.locals.operations = operations;
+        const signOutPath = options.session?.signOutPath(event.request, context);
+        if (signOutPath !== undefined) event.locals.signOutPath = signOutPath;
+        let settings: Promise<OperationOutput<'settings.get'> | undefined> | undefined;
+        event.locals.settings = () =>
+          (settings ??= operations.callIfPossible(catalog['settings.get'], {}));
+        const response = await resolve(event);
+        if (!isDocument(response)) return response;
+        return withTheme(response, (await event.locals.settings())?.settings.appearance);
       },
       handleError({ event, error: failure }) {
         logFailure(event.request.headers.get(REQUEST_ID_HEADER) ?? '', event.url.pathname, failure);
@@ -93,6 +130,9 @@ export function createWorker(options: WorkerOptions): ExportedHandler<WorkerBind
       assets: fetchAssetSource(bindings.ASSETS),
       platform: bindings,
       hooks,
+      template: DOCUMENT_TEMPLATE,
+      // A link that can't be followed inside the page is followed by the browser instead.
+      documentFallback: true,
     });
     return application;
   }
@@ -136,7 +176,7 @@ export function createWorker(options: WorkerOptions): ExportedHandler<WorkerBind
     }
 
     // Page code reads the id from this header, so a caller's own value never reaches it.
-    const page = new Request(request);
+    const page = new Request(asBrowserSentIt(request, settings));
     page.headers.set(REQUEST_ID_HEADER, requestId);
     return (await pages(bindings)).fetch(page);
   }

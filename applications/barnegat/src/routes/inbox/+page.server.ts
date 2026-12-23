@@ -6,28 +6,25 @@ import { error, fail, type RequestEvent } from '@lostgradient/velveteen/server';
 import type { PageServerLoad } from './$types';
 
 function signedIn(locals: RequestEvent['locals']) {
-  const { session, operations } = locals;
+  const { operations } = locals;
   // The Worker refuses a signed-out request before this runs; this keeps the types honest.
-  if (session === undefined || operations === undefined)
-    throw error(401, 'Sign in to see this page.');
-  return { session, operations };
+  if (operations === undefined) throw error(401, 'Sign in to see this page.');
+  return operations;
 }
 
 export const load = (async ({ locals }) => {
-  const { session, operations } = signedIn(locals);
+  const operations = signedIn(locals);
   return {
-    person: { id: session.personId, displayName: session.displayName },
     inbox: await operations.call(catalog['inbox.list'], {}),
     // The id of the capture this page will make. A form sent twice names the same capture, so
     // it is saved once.
     captureId: crypto.randomUUID(),
-    signOutPath: locals.signOutPath,
   };
 }) satisfies PageServerLoad;
 
 export const actions = {
   default: async ({ request, locals }: RequestEvent) => {
-    const { operations } = signedIn(locals);
+    const operations = signedIn(locals);
     const form = await request.formData();
     const entered = form.get('text');
     const text = typeof entered === 'string' ? entered : '';
@@ -35,7 +32,7 @@ export const actions = {
     if (!input.success) {
       const message =
         text.trim() === ''
-          ? 'Write something first.'
+          ? 'Enter something to capture.'
           : text.length > CAPTURE_TEXT_MAXIMUM_LENGTH
             ? `A capture is at most ${CAPTURE_TEXT_MAXIMUM_LENGTH.toLocaleString('en-US')} characters.`
             : 'That could not be saved. Reload the page and try again.';

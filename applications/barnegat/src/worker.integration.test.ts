@@ -162,6 +162,12 @@ function pageFor(person: SignedIn, seen: Headers[] = []) {
   });
 }
 
+/** The theme a document names on its `<html>` tag. */
+async function themeOf(response: Response): Promise<string | undefined> {
+  const opening = /<html[^>]*>/.exec(await response.text())?.[0] ?? '';
+  return /data-theme="([^"]*)"/.exec(opening)?.[1];
+}
+
 /** Waits for `condition`, and says how long it took. Gives up after a second. */
 async function within<Value>(
   condition: () => Value | undefined,
@@ -287,9 +293,9 @@ describe('the development sign-in', () => {
         ada.personId,
       ),
     ).toEqual([{ id: ada.personId, display_name: 'Ada, found at once', status: 'active' }]);
-    const inbox = await from(ada, '/inbox');
-    expect(inbox.status).toBe(200);
-    expect(await inbox.text()).toContain('Signed in as Ada, found at once.');
+    const home = await from(ada, '/');
+    expect(home.status).toBe(200);
+    expect(await home.text()).toContain('Signed in as Ada, found at once.');
   });
 
   test('signs an existing person in again by their id', async () => {
@@ -374,8 +380,65 @@ describe('a signed-in person', () => {
     expect(response.status).toBe(200);
     const page = await response.text();
     expect(page).toContain('<title>Inbox</title>');
-    expect(page).toContain('Signed in as Ada with a list.');
     expect(page).toContain('Renew the passport');
+  });
+
+  test('gets the shell around every page, linked only to pages that answer', async () => {
+    const ada = await signIn();
+    await capture(ada, 'One to count');
+    const linked = new Set<string>();
+    for (const path of ['/', '/inbox', '/settings/general', '/more']) {
+      const response = await from(ada, path);
+      expect(response.status).toBe(200);
+      const page = await response.text();
+      expect(page).toContain('<main id="main"');
+      expect(page).toMatch(/<nav[^>]*aria-label="Main"/);
+      // The Inbox's count is there before any script runs.
+      expect(page.replaceAll(/<!--.*?-->|&nbsp;/g, ' ')).toMatch(/>\s*1\s*<[^>]*>\s*unprocessed/);
+      for (const [, href = ''] of page.matchAll(/<a[^>]*\shref="(\/[^"]*)"/g)) linked.add(href);
+    }
+    expect([...linked].toSorted()).toEqual(['/', '/inbox', '/more', '/settings']);
+    const settings = await from(ada, '/settings');
+    expect([settings.status, settings.headers.get('location')]).toEqual([
+      307,
+      'https://main.barnegat.localhost/settings/general',
+    ]);
+  });
+
+  test.each([
+    ['a section nobody has', '/settings/nothing'],
+    ['a section that has not shipped', '/settings/data'],
+    ['a view that has not shipped', '/projects'],
+  ])('is told that %s could not be found', async (_label, path) => {
+    const response = await from(await signIn(), path);
+    expect(response.status).toBe(404);
+    const page = await response.text();
+    expect(page).toContain('We couldn’t find that');
+    expect(page).toContain('href="/inbox"');
+  });
+
+  test.each([
+    ['light', 'light'],
+    ['dark', 'dark'],
+    ['system', undefined],
+  ])('who picked the %s appearance gets it in the document itself', async (appearance, theme) => {
+    const ada = await signIn();
+    expect(await themeOf(await from(ada, '/'))).toBeUndefined();
+    // Another one first, so that following the system is a pick and not the starting point.
+    await rpc(ada, 'settings.update', { appearance: 'dark' });
+    await rpc(ada, 'settings.update', { appearance });
+    for (const path of ['/', '/inbox', '/settings/general', '/more', '/nowhere']) {
+      expect(await themeOf(await from(ada, path))).toBe(theme);
+    }
+  });
+
+  test('is given page data at the address the browser used, behind a proxy that ends TLS', async () => {
+    // The browser drops data that names another origin, and with it every link and form.
+    const response = await from(await signIn(), '/inbox', {
+      headers: { accept: 'application/x-velveteen-data' },
+    });
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain('https://main.barnegat.localhost/inbox');
   });
 
   test('captures through the page’s action, and the Inbox then shows it', async () => {
@@ -409,7 +472,7 @@ describe('a signed-in person', () => {
   });
 
   test.each([
-    ['blank words', () => ({ id: newId(), text: '   ' }), 422, 'Write something first.'],
+    ['blank words', () => ({ id: newId(), text: '   ' }), 422, 'Enter something to capture.'],
     ['no id', () => ({ text: 'No id' }), 422, 'could not be saved'],
     [
       'too many words',
@@ -477,6 +540,24 @@ describe('a signed-in person', () => {
 });
 
 describe('a request with no session', () => {
+  test('for a page is answered with the signed-out page, and a link inside the application is not', async () => {
+    for (const path of ['/inbox', '/more', '/settings', '/settings/general']) {
+      const loaded = await development.request(path, { headers: { accept: 'text/html' } });
+      expect(loaded.status).toBe(401);
+      const page = await loaded.text();
+      expect(page).toContain('You’re signed out.');
+      expect(page).toContain(`href="${DEVELOPMENT_SIGN_IN_PATH}"`);
+      expect(page).not.toContain('aria-label="Main"');
+      expect(await themeOf(new Response(page))).toBeUndefined();
+      // Anything that isn't page data makes the browser load the address itself.
+      const followed = await development.request(path, {
+        headers: { accept: 'application/x-velveteen-data' },
+      });
+      expect(followed.status).toBe(401);
+      expect(await followed.json()).toEqual({ error: 'unauthorized' });
+    }
+  });
+
   test('is refused before the operation runs', async () => {
     const ada = await signIn();
     const id = newId();
@@ -839,6 +920,9 @@ describe('a write from another site', () => {
 const privateRoutes: Array<[string, string]> = [
   ['GET', '/inbox'],
   ['POST', '/inbox'],
+  ['GET', '/more'],
+  ['GET', '/settings'],
+  ['GET', '/settings/general'],
   ['GET', API_PATH],
   ['POST', `${API_PATH}/jsonrpc`],
   ['GET', `${API_PATH}/openapi.json`],

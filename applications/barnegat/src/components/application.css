@@ -1,0 +1,27 @@
+/* What every page has around it, whether or not it draws the shell. */
+html {
+  /* A heading or field scrolled into view stops clear of the bar at the top. */
+  scroll-padding-top: 72px;
+  /* A page that scrolls is as wide as one that does not. */
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  background-color: var(--cinder-surface-canvas);
+  /* A pasted web address is often one word wider than a phone. */
+  overflow-wrap: break-word;
+}
+
+/* Cinder shortens motion to a hundredth of a millisecond for someone who asked for less of it. The
+   design asks for none in the shell's links and controls. An important rule in an earlier layer
+   wins, and this is the layer before the one that rule is in. */
+@layer cinder.tokens {
+  @media (prefers-reduced-motion: reduce) {
+    .shell :is(a, button, input, [role='radiogroup']),
+    .shell :is(a, button, input, [role='radiogroup']) :is(*, *::before, *::after) {
+      transition-duration: 0s !important;
+      animation-duration: 0s !important;
+    }
+  }
+}

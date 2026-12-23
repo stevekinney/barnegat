@@ -1,19 +1,24 @@
 <script lang="ts">
   // Cinder's root entry brings its base stylesheet: cascade layers, tokens and foundation rules.
   import '@lostgradient/cinder';
-  import type { Snippet } from 'svelte';
+  import Provider from '@lostgradient/backchannel-svelte/provider';
+  import type { LayoutProps } from './$types';
 
-  let { children }: { children: Snippet } = $props();
+  import { catalogTransports } from '../browser/catalog.ts';
+  import { personCache } from '../browser/person-cache.ts';
+  import SignedInFrame from '../browser/signed-in-frame.svelte';
+
+  let { data, children }: LayoutProps = $props();
+
+  const { transport, subscription } = catalogTransports();
 </script>
 
-<main class="page">
+{#if data.signedIn}
+  {const { person, settings, inboxCount } = $derived(data.signedIn)}
+  <!-- Everything inside reads and listens as this person, in this person's own cache. -->
+  <Provider scope={person.id} cache={personCache(person.id)} {transport} {subscription}>
+    <SignedInFrame {settings} {inboxCount} {children} />
+  </Provider>
+{:else}
   {@render children()}
-</main>
-
-<style>
-  .page {
-    max-inline-size: 60rem;
-    margin-inline: auto;
-    padding: var(--cinder-space-8) var(--cinder-space-6);
-  }
-</style>
+{/if}

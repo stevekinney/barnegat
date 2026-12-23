@@ -3,7 +3,13 @@ import { changeEventSchema, reloadEventSchema } from '@barnegat/protocol';
 import { createCatalogHost } from '@lostgradient/backchannel-svelte';
 import { QueryObserver, type QueryClient } from '@tanstack/svelte-query';
 
-import { applyFeedEvent, follow, readsChangedBy, retryDelay } from './live-updates.ts';
+import {
+  applyFeedEvent,
+  follow,
+  readsChangedBy,
+  retryDelay,
+  versionAfter,
+} from './live-updates.ts';
 import { createPersonCaches } from './person-cache.ts';
 
 const CAPTURE_ID = '8d6a3c1e-6f0e-4c53-9d1b-0c4f3e2b7a10';
@@ -192,9 +198,20 @@ describe('a reload message', () => {
   });
 });
 
+describe('versionAfter', () => {
+  test.each([
+    ['a change', captureChange, 41, 42],
+    ['a change the page already had', captureChange, 50, 50],
+    ['a reload message', reload, 3, 4],
+    ['a message from a newer server', { type: 'something-new' }, 41, Infinity],
+  ])('%s', (_name, message, before, after) => {
+    expect(versionAfter(before, message)).toBe(after);
+  });
+});
+
 describe('readsChangedBy', () => {
   test.each([
-    ['capture', ['inbox.list', 'inbox.get']],
+    ['capture', ['inbox.list', 'inbox.get', 'inbox.count']],
     ['settings', ['settings.get']],
     ['project', []],
     ['constructor', []],

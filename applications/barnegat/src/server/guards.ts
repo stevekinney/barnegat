@@ -39,6 +39,22 @@ export function isSameOriginWrite(request: Request, settings: GuardSettings): bo
 }
 
 /**
+ * The request as the browser made it. A proxy that ends TLS in front of this Worker passes the
+ * request on over plain HTTP, so its address and its `Origin` lose the scheme the browser used.
+ * A page is told its own address, and one that isn't at the browser's origin can't be followed.
+ */
+export function asBrowserSentIt(request: Request, settings: GuardSettings): Request {
+  const publicOrigin = new URL(settings.publicOrigin);
+  const url = new URL(request.url);
+  if (url.host !== publicOrigin.host || url.protocol === publicOrigin.protocol) return request;
+  const arrivedAt = url.origin;
+  url.protocol = publicOrigin.protocol;
+  const sent = new Request(url, request);
+  if (sent.headers.get('origin') === arrivedAt) sent.headers.set('origin', settings.publicOrigin);
+  return sent;
+}
+
+/**
  * Whether a request reached a development machine at one of its own names. The development
  * sign-in answers only these.
  */

@@ -15,7 +15,7 @@ import {
 } from '@lostgradient/backchannel-svelte';
 import type { z } from 'zod';
 
-import { applyFeedEvent, type FeedSubscription } from './live-updates.ts';
+import { applyFeedEvent, versionAfter, type FeedSubscription } from './live-updates.ts';
 
 /** The parts of a catalog entry a binding takes its types from. */
 interface ReadEntry<Input, Output> {
@@ -53,6 +53,22 @@ export function seedRead<Input, Output>(
   });
 }
 
+/**
+ * Seeds the cache with an answer that came with a page. Following a link reads the next page's
+ * answers while the feed goes on, so a change can arrive between the read and the page: an answer
+ * older than `known`, the newest version the feed has reported, is shown and then read again.
+ */
+export function seedPageRead<Input, Output extends { readonly version: number }>(
+  host: CatalogHost,
+  entry: ReadEntry<Input, Output>,
+  input: Input,
+  answer: Output,
+  known: number,
+): void {
+  seedRead(host, entry, input, answer);
+  if (answer.version < known) host.invalidate([entry.name]);
+}
+
 /** A read of one catalog operation, typed by its entry. */
 export function catalogRead<Input, Output>(
   host: CatalogHost,
@@ -63,21 +79,43 @@ export function catalogRead<Input, Output>(
 }
 
 /**
+ * Puts what a write answered with into the cache. A read already on its way may have been answered
+ * before the write, so it is dropped first, and the query is read again in case that read had news
+ * the write didn't.
+ */
+export async function keepAnswer<Input, Output>(
+  host: CatalogHost,
+  entry: ReadEntry<Input, Output>,
+  input: Input,
+  answer: Output,
+): Promise<void> {
+  await host.cache.cancelQueries({ queryKey: host.key(entry.name, input) });
+  seedRead(host, entry, input, answer);
+  host.invalidate([entry.name]);
+}
+
+/** The person's change feed. */
+export interface ChangeSubscription extends FeedSubscription {
+  /** The person's newest version this page knows of. */
+  readonly version: number;
+  dispose(): void;
+}
+
+/**
  * The person's change feed, applied to their cache as it arrives. It starts after `version`, the
  * version the page was rendered at, so nothing written between the render and the subscription
  * is missed.
  */
-export function changeSubscription(
-  host: CatalogHost,
-  version: number,
-): FeedSubscription & { dispose(): void } {
+export function changeSubscription(host: CatalogHost, version: number): ChangeSubscription {
   let received = 0;
+  let newest = version;
   const subscription = createSubscription<unknown>(
     host,
     catalog['changes.subscribe'].name,
     { fromCursor: String(version) },
     (message) => {
       received += 1;
+      newest = versionAfter(newest, message);
       void applyFeedEvent(host, message);
     },
   );
@@ -88,6 +126,9 @@ export function changeSubscription(
     },
     get received() {
       return received;
+    },
+    get version() {
+      return newest;
     },
   };
 }
