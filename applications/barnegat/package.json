@@ -13,7 +13,7 @@
     "@barnegat/protocol": "workspace:*",
     "@lostgradient/backchannel": "0.3.0",
     "@lostgradient/backchannel-svelte": "0.1.3",
-    "@lostgradient/cinder": "0.37.0",
+    "@lostgradient/cinder": "0.39.0",
     "@lostgradient/environmentalist": "0.2.2",
     "@lostgradient/velveteen": "0.7.0",
     "@tanstack/svelte-query": "6.4.12",

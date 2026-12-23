@@ -185,22 +185,21 @@
       trailingInteractive
     >
       {#snippet trailing()}
-        <!-- The button carries the capture's id, so the form sends it without the script too. It
-             stays enabled while it saves, and a press then does nothing. -->
+        <!-- The button carries the capture's id, so the form sends it without the script too. -->
         <Button
           type="submit"
           variant="primary"
           label={saving ? 'Saving…' : 'Capture'}
           name="id"
           value={captureIdOf(draft)}
-          aria-busy={saving}
+          loading={saving}
+          loadingStatus="Saving…"
         />
       {/snippet}
     </Input>
     {#snippet said()}{#if captured}Captured “{captured}”.{/if}{/snippet}
     <!-- A current list shows what was captured. Without one, these words are all that says so. -->
     <div role="status">
-      {#if saving}<VisuallyHidden>Saving…</VisuallyHidden>{/if}
       {#if items && !list.refreshError}<VisuallyHidden>{@render said()}</VisuallyHidden>
       {:else if captured}<p class="captured">{@render said()}</p>{/if}
     </div>
