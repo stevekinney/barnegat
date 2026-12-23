@@ -76,13 +76,15 @@ test('a capture reaches the count, here and in another open tab', async ({ page,
   await expect(inbox).toHaveText('Inbox');
   const other = await context.newPage();
   await open(other, '/');
+  const waiting = other.getByRole('main').getByRole('link');
+  await expect(waiting).toHaveText('Inbox is clear');
   await capture(page, 'Return the library books');
   await capture(page, 'Call the dentist');
   await expect(inbox).toHaveAccessibleName('Inbox 2 unprocessed');
   await expect(main(other).getByRole('link', { name: 'Inbox' })).toHaveAccessibleName(
     'Inbox 2 unprocessed',
   );
-  await expect(other.getByRole('main').getByRole('link')).toHaveText('2 captures to clarify');
+  await expect(waiting).toHaveText('2 captures to clarify');
 });
 
 test('a capture works without JavaScript, once for one form', async ({ page, browser }) => {

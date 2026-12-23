@@ -27,7 +27,9 @@
   const trail = $derived.by((): TrailItem[] | undefined => {
     const labels = words.get('trail')?.split(',');
     return labels?.map((label, index) =>
-      index === labels.length - 1 ? { label } : { label, href: `/projects?level=${index}` },
+      index === labels.length - 1
+        ? { label }
+        : { label, href: index === 0 ? '/projects' : `/projects?level=${index}` },
     );
   });
   const banners = $derived(words.get('banners')?.split(',') ?? []);

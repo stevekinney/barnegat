@@ -15,7 +15,7 @@
   const label = $derived.by(() => {
     if (count.data === undefined || count.refreshError) return 'Open the Inbox';
     const { unprocessed } = count.data;
-    if (unprocessed === 0) return 'Your Inbox is clear';
+    if (unprocessed === 0) return 'Inbox is clear';
     return `${unprocessed.toLocaleString('en-US')} ${unprocessed === 1 ? 'capture' : 'captures'} to clarify`;
   });
 </script>
