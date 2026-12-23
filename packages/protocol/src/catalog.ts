@@ -19,6 +19,8 @@ import {
   feedEventSchema,
   inboxCaptureInputSchema,
   inboxCaptureOutputSchema,
+  inboxCountInputSchema,
+  inboxCountOutputSchema,
   inboxGetInputSchema,
   inboxGetOutputSchema,
   inboxListInputSchema,
@@ -147,6 +149,20 @@ export const catalog = {
       },
     },
   }),
+  'inbox.count': unary({
+    name: 'inbox.count',
+    summary: 'Count the Inbox',
+    description:
+      'Returns how many captures nobody has decided on yet. A page of the list says only how many it holds, so a badge asks this.',
+    input: inboxCountInputSchema,
+    output: inboxCountOutputSchema,
+    permission: { kind: 'scope', scope: 'lists:read' },
+    faults: [],
+    behavior: 'read',
+    destructive: false,
+    // Not under `/v1/inbox/`, where the next part of the path is a capture's id.
+    rest: { method: 'GET', path: '/v1/inbox-count', sources: {} },
+  }),
   'settings.get': unary({
     name: 'settings.get',
     summary: 'Read the settings',
@@ -252,6 +268,6 @@ export type ClientOperationTypes = {
 
 /** The operations a write of each kind makes stale, so a cache knows what to read again. */
 export const READS_BY_CHANGE_KIND = {
-  capture: ['inbox.list', 'inbox.get'],
+  capture: ['inbox.list', 'inbox.get', 'inbox.count'],
   settings: ['settings.get'],
 } as const satisfies Partial<Record<string, readonly UnaryOperationName[]>>;

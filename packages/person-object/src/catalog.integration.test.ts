@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { startWorker, type RunningWorker } from '@lostgradient/workerd-testing';
 import {
   OPERATION_NAMES,
+  PAGE_SIZE,
   SCOPES,
   catalog,
   requiredScope,
@@ -149,6 +150,12 @@ const cases: Record<OperationName, OperationCase> = {
     // Ids belong to a person: the same id is a new record of the second person's own.
     secondPerson: (reply) => expect(reply.result?.['version']).toBe(1),
     faults: { Conflict: (captureId) => ({ id: captureId, text: 'Different words' }) },
+  },
+  'inbox.count': {
+    valid: () => ({}),
+    invalid: [{ limit: 1 }, { person: 'someone' }],
+    secondPerson: (reply) => expect(reply.result).toEqual({ unprocessed: 0, version: 0 }),
+    faults: {},
   },
   'inbox.get': {
     valid: (captureId) => ({ id: captureId }),
@@ -316,6 +323,29 @@ describe("a second person asking for the first person's record", () => {
   });
 });
 
+describe('the count of the Inbox', () => {
+  it('counts every unprocessed capture, past the end of the first page of the list', async () => {
+    const person = somebody();
+    const total = PAGE_SIZE + 2;
+    for (let made = 0; made < total; made += 1) {
+      await rpc({ person }, 'inbox.capture', { id: newId(), text: `Capture ${String(made)}` });
+    }
+    const listed = await rpc({ person }, 'inbox.list', {});
+    expect(listed.result?.['items']).toHaveLength(PAGE_SIZE);
+    const counted = await rpc({ person }, 'inbox.count', {});
+    expect(counted.result).toEqual({ unprocessed: total, version: total });
+  });
+
+  it('counts a capture sent twice once', async () => {
+    const person = somebody();
+    const capture = { id: newId(), text: 'Sent twice' };
+    await rpc({ person }, 'inbox.capture', capture);
+    await rpc({ person }, 'inbox.capture', capture);
+    const counted = await rpc({ person }, 'inbox.count', {});
+    expect(counted.result).toEqual({ unprocessed: 1, version: 1 });
+  });
+});
+
 describe('one operation over each transport', () => {
   it('saves a capture over REST and reads it back over JSON-RPC and SSE', async () => {
     const person = somebody();
@@ -354,6 +384,7 @@ describe('one operation over each transport', () => {
     await rpc({ person }, 'settings.update', { timeZone: 'Europe/London' });
     for (const [name, input] of [
       ['inbox.list', {}],
+      ['inbox.count', {}],
       ['settings.get', {}],
       ['changes.list', { after: '0' }],
     ] as const) {

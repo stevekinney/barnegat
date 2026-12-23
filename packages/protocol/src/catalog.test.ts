@@ -28,6 +28,7 @@ describe('the catalog', () => {
       'changes.list',
       'changes.subscribe',
       'inbox.capture',
+      'inbox.count',
       'inbox.get',
       'inbox.list',
       'settings.get',
@@ -56,6 +57,7 @@ describe('the catalog', () => {
     );
     expect(permissions).toEqual({
       'inbox.capture': 'inbox:capture',
+      'inbox.count': 'lists:read',
       'inbox.get': 'lists:read',
       'inbox.list': 'lists:read',
       'settings.get': SESSION_SCOPE,
@@ -72,6 +74,7 @@ describe('the catalog', () => {
     expect(routes.toSorted()).toEqual([
       'GET /v1/changes',
       'GET /v1/inbox',
+      'GET /v1/inbox-count',
       'GET /v1/inbox/:id',
       'GET /v1/settings',
       'PATCH /v1/settings',
@@ -127,6 +130,7 @@ const inputCases: Record<OperationName, readonly Case[]> = {
     ['an uppercase id', { id: id.toUpperCase(), text: 'Call the dentist' }, false],
     ['words that are not text', { id, text: 7 }, false],
   ],
+  'inbox.count': [['nothing', {}, true]],
   'inbox.get': [
     ['an id', { id }, true],
     ['no id', {}, false],
@@ -186,6 +190,14 @@ describe('outputs', () => {
     expect(output.safeParse({ item: { ...capture, kind: 'action' }, version: 42 }).success).toBe(
       false,
     );
+  });
+
+  it('counts in whole captures, with the version the count was read at', () => {
+    const output = catalog['inbox.count'].output;
+    expect(output.safeParse({ unprocessed: 0, version: 0 }).success).toBe(true);
+    expect(output.safeParse({ unprocessed: -1, version: 0 }).success).toBe(false);
+    expect(output.safeParse({ unprocessed: 1.5, version: 0 }).success).toBe(false);
+    expect(output.safeParse({ unprocessed: 3 }).success).toBe(false);
   });
 
   it('answers a list of changes with the changes or with a reload, never both', () => {

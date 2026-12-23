@@ -179,6 +179,8 @@ export function bindOperations(): OperationHandlerOptions<PersonHost>['operation
       }),
     ),
 
+    unary(catalog['inbox.count'], async ({ host }) => host.store.countInbox()),
+
     unary(catalog['settings.get'], async ({ host }) => host.store.settings()),
 
     unary(catalog['settings.update'], async ({ input, host }) => {

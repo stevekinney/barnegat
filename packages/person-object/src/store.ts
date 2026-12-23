@@ -250,6 +250,17 @@ export function createStore(storage: StoreStorage, now: () => number = Date.now)
       };
     },
 
+    /** How many captures are unprocessed, however many pages they fill. */
+    countInbox(): { unprocessed: number; version: number } {
+      const [row] = sql
+        .exec<{ unprocessed: number }>(
+          `SELECT COUNT(*) AS unprocessed FROM items
+           WHERE kind = 'capture' AND state = 'unprocessed'`,
+        )
+        .toArray();
+      return { unprocessed: row?.unprocessed ?? 0, version: version() };
+    },
+
     settings(): { settings: Settings; version: number } {
       return { settings: toSettings(readSettingsRow()), version: version() };
     },

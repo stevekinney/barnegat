@@ -182,6 +182,16 @@ export const inboxListOutputSchema = z.object({
   version: versionSchema.meta({ description: "The person's version when the page was read." }),
 });
 
+export const inboxCountInputSchema = z.object({});
+export const inboxCountOutputSchema = z.object({
+  unprocessed: z
+    .number()
+    .int()
+    .nonnegative()
+    .meta({ description: 'How many captures nobody has decided on yet.' }),
+  version: versionSchema.meta({ description: "The person's version when they were counted." }),
+});
+
 export const settingsGetInputSchema = z.object({});
 export const settingsOutputSchema = z.object({
   settings: settingsSchema,
