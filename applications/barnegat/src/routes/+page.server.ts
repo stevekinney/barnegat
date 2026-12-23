@@ -1,8 +1,9 @@
 import type { PageServerLoad } from './$types';
 
-import { resolveEnvironment } from '../environment-configuration.ts';
-
-export const load = (({ platform }) => {
-  const { environment } = resolveEnvironment(platform);
-  return { environment };
+export const load = (({ locals }) => {
+  return {
+    person: locals.session === undefined ? undefined : { displayName: locals.session.displayName },
+    signIn: locals.signIn,
+    signOutPath: locals.signOutPath,
+  };
 }) satisfies PageServerLoad;

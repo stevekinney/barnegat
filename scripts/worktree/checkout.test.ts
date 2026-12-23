@@ -7,7 +7,7 @@ import {
   portForPath,
   taskLabelFor,
 } from './checkout.ts';
-import { launchCommand } from './supervisor.ts';
+import { DataDirectoryError, dataDirectory, launchCommand, migrateCommand } from './supervisor.ts';
 
 describe('branchSlug', () => {
   it('keeps a branch that is already a DNS label', () => {
@@ -89,6 +89,77 @@ describe('launchCommand', () => {
       port,
       '--ip',
       '127.0.0.1',
+      '--',
+      '--var',
+      'PUBLIC_ORIGIN:https://main.barnegat.localhost',
     ]);
+  });
+
+  it("tells the Worker each checkout's own named address", () => {
+    const identity = identityFor('/work/barnegat', 'steve/development-stack');
+    expect(launchCommand(identity, '/bin/bun').at(-1)).toBe(
+      `PUBLIC_ORIGIN:https://${identity.hostname}`,
+    );
+  });
+});
+
+describe('migrateCommand', () => {
+  it("applies the DIRECTORY migrations to this checkout's local database, never a remote one", () => {
+    const command = migrateCommand('/bin/bun');
+    expect(command).toEqual([
+      '/bin/bun',
+      'x',
+      'wrangler',
+      'd1',
+      'migrations',
+      'apply',
+      'DIRECTORY',
+      '--local',
+    ]);
+    expect(command).not.toContain('--remote');
+    expect(command).not.toContain('--env');
+  });
+});
+
+describe('dataDirectory', () => {
+  const identity = identityFor('/work/barnegat', 'main');
+
+  it("leaves the records in the checkout's own state when nothing is configured", () => {
+    expect(dataDirectory(identity, undefined)).toBeUndefined();
+    expect(dataDirectory(identity, '')).toBeUndefined();
+    expect(migrateCommand('/bin/bun')).not.toContain('--persist-to');
+    expect(launchCommand(identity, '/bin/bun')).not.toContain('--persist-to');
+  });
+
+  it('keeps each branch in a folder of its own inside the configured directory', () => {
+    expect(dataDirectory(identity, '/data/barnegat')).toBe('/data/barnegat/main');
+    const worktree = identityFor('/work/barnegat-worktree', 'steve/development-stack');
+    expect(dataDirectory(worktree, '/data/barnegat')).toBe(`/data/barnegat/${worktree.slug}`);
+  });
+
+  it('gives the migration and the server the same directory', () => {
+    const directory = dataDirectory(identity, '/data/barnegat');
+    expect(migrateCommand('/bin/bun', directory).slice(-2)).toEqual([
+      '--persist-to',
+      '/data/barnegat/main',
+    ]);
+    expect(launchCommand(identity, '/bin/bun', directory).slice(-2)).toEqual([
+      '--persist-to',
+      '/data/barnegat/main',
+    ]);
+  });
+
+  it.each([
+    ['a relative path', 'data'],
+    ['the checkout itself', '/work/barnegat'],
+    ['a folder in the checkout', '/work/barnegat/tmp/data'],
+    ['a path that leaves the checkout and comes back', '/work/other/../barnegat/tmp'],
+    ['a folder in the checkout whose name starts with two dots', '/work/barnegat/..data'],
+  ])('refuses %s', (_label, configured) => {
+    expect(() => dataDirectory(identity, configured)).toThrow(DataDirectoryError);
+  });
+
+  it('takes a sibling of the checkout whose name starts the same way', () => {
+    expect(dataDirectory(identity, '/work/barnegat-data')).toBe('/work/barnegat-data/main');
   });
 });

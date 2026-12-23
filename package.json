@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "bun scripts/worktree/dev.ts start --wait",
     "build": "bun run --filter @barnegat/application build",
+    "deploy": "bun applications/barnegat/scripts/deploy.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "oxlint --deny-warnings --type-aware --tsconfig ./tsconfig.json",

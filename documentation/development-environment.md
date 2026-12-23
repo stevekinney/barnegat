@@ -53,11 +53,21 @@ Every command takes `--json`. `status` reports one of these states:
 
 `bun run dev` runs `scripts/worktree/dev.ts start --wait`. That adds one task to the `barnegat-dev` Pueue group, which allows unlimited parallel tasks. The task is `exec <bun> scripts/worktree/supervisor.ts`, so the task's process is the supervisor itself. A package manager or `sh -c` in between would swallow the stop signal.
 
-The supervisor starts `portless <name> --app-port <port>` around `velveteen dev --port <port> --ip 127.0.0.1`, Velveteen's development server, run from `applications/barnegat`. It records itself in `tmp/worktree-dev/instance.json`, forwards SIGTERM to the server, and removes the record when the server exits. `dev.ts` counts a server as this checkout's only when the record's supervisor is alive, the process listening on the port descends from it, and the port answers.
+The supervisor first applies the directory's migrations to this checkout's local database with `wrangler d1 migrations apply DIRECTORY --local`, which does nothing when they are already applied. Then it starts `portless <name> --app-port <port>` around `velveteen dev --port <port> --ip 127.0.0.1 -- --var PUBLIC_ORIGIN:https://<name>.localhost`, Velveteen's development server, run from `applications/barnegat`. The Worker answers only at its public origin, so the supervisor passes this checkout's named address in place of the one in `wrangler.jsonc`. It records itself in `tmp/worktree-dev/instance.json`, forwards SIGTERM to the server, and removes the record when the server exits. `dev.ts` counts a server as this checkout's only when the record's supervisor is alive, the process listening on the port descends from it, and the port answers.
 
 Since Velveteen 0.6.0, `velveteen dev` builds server code for Workers, so packages resolve to their Workers builds without a wrapper (COR-3144). Velveteen picks its own ports for Wrangler and the inspector. Only the front port is derived.
 
 `pueue add` records the adding shell's environment in Pueue's state file. `dev.ts` unsets credential-named variables (keys, tokens, secrets, passwords) before adding the task. Don't print raw `pueue status --json`, which includes every task's environment.
+
+## Local data and signing in
+
+`velveteen dev` serves `worker.development.ts`, the Worker entry with the development sign-in. The signed-out page links to it at `/development/sign-in`: pick a person, or add one by name, and the Worker sets a session cookie for them. The sign-in answers only when `ENVIRONMENT` is `development` and the request came from this machine, and the deployed entry, `worker.ts`, doesn't contain it.
+
+Each checkout keeps its own data in `applications/barnegat/.wrangler/state`, which Git ignores: one SQLite file for each person's object and one for the `DIRECTORY` database. It survives a restart, and it goes when the checkout does. Delete the folder to start with nobody.
+
+To keep records you care about, set `BARNEGAT_DATA_DIRECTORY` to an absolute path outside the checkout before `bun run dev`. The server then keeps its data in a folder there named for the branch, such as `main`, so a worktree started with the same setting never opens the main checkout's files. A path inside the checkout is refused, and the task fails with the reason in its log.
+
+The Worker also answers at `http://127.0.0.1:<port>` and `http://localhost:<port>` in development, which is how a tool that doesn't trust Portless's certificate reaches it.
 
 ## Worktrees
 
@@ -76,4 +86,5 @@ bun scripts/worktree/dev.ts stop && wt remove --no-hooks
 
 ## Known limits
 
-- Velveteen 0.7.0 doesn't forward WebSocket upgrades from its front server to the Worker, so Backchannel's live feed can't be exercised through the development server yet.
+- Velveteen 0.7.0 doesn't forward WebSocket upgrades from its front server to the Worker. The live feed runs over server-sent events, which it does forward.
+- Wrangler runs on Node.js, so the development server and `bun run deploy` need `node` on the path.
