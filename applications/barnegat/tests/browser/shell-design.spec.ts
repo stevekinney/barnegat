@@ -313,6 +313,12 @@ test.describe('for a keyboard and a screen reader', () => {
     const skip = page.getByRole('link', { name: 'Skip to your tasks' });
     await expect(skip).toBeFocused();
     await expect(skip).toBeInViewport({ ratio: 1 });
+    // The working app draws it flat, 12 pixels in from both edges, with only the focus ring around it.
+    const { x, y } = await box(skip);
+    const words = await ink(skip);
+    expect({ x, y, inset: words.left - x }).toEqual({ x: 12, y: 12, inset: 16 });
+    expect(await style(skip, 'box-shadow')).toBe('none');
+    expect(await style(skip, 'outline-width')).toBe('2px');
     const order = [];
     for (let step = 0; step < 11; step += 1) {
       await page.keyboard.press('Tab');

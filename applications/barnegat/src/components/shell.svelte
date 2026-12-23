@@ -159,14 +159,19 @@
     color: var(--cinder-text-default);
   }
 
-  .shell :global(.shell-skip) {
+  /* Only while it is shown: until then Cinder keeps it to one hidden pixel. */
+  .shell :global(.shell-skip:focus-within) {
     z-index: 5;
+    inset-block-start: var(--cinder-space-3);
     inset-inline-start: var(--cinder-space-3);
+    padding: var(--cinder-space-2) var(--cinder-space-4);
     background: var(--cinder-surface-inverse);
     color: var(--cinder-text-inverse);
     font-weight: var(--cinder-font-semibold);
     text-decoration: none;
+    border: 0;
     border-radius: var(--cinder-radius-md);
+    box-shadow: none;
   }
 
   /* The sidebar. */
