@@ -47,11 +47,6 @@
 
   li {
     margin: 0;
-    border-block-start: 1px solid var(--cinder-border-muted);
-  }
-
-  li:last-child {
-    border-block-end: 1px solid var(--cinder-border-muted);
   }
 
   .row {
@@ -61,7 +56,7 @@
     align-items: center;
     min-block-size: 52px;
     padding-inline: var(--cinder-space-1);
-    border-radius: var(--cinder-radius-sm);
+    border-block: 1px solid var(--cinder-border-muted);
     color: var(--cinder-text-default);
     font-size: 1rem;
     text-decoration: none;

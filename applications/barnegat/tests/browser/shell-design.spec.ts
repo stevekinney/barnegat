@@ -606,9 +606,10 @@ test.describe('the More page', () => {
       await expect(icons).toHaveCount(2);
       for (const icon of await icons.all()) await expect(icon).toHaveAttribute('aria-hidden');
     }
-    expect(Math.min(...boxes.map(({ height }) => height))).toBeGreaterThanOrEqual(52);
-    // The rule below Library, the gap, and the rule above Settings.
-    expect((boxes[4]?.y ?? 0) - (boxes[3]?.bottom ?? 0)).toBe(26);
+    // Each row holds its own hairlines, so the next starts where it ends.
+    expect(boxes.map(({ height }) => height)).toEqual(boxes.map(() => 52));
+    const gaps = boxes.slice(1).map(({ y }, index) => y - (boxes[index]?.bottom ?? 0));
+    expect(gaps).toEqual([0, 0, 0, 24]);
     for (const name of NOT_A_TAB) {
       await draw(page, '/more');
       await rows.getByText(name).click();
