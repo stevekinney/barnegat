@@ -55,7 +55,7 @@ These settle what the boards leave open, and where they disagree with each other
 
 - **00**: Profile opens its own page, as in the working app: the display name and the passkeys (2026-12-22). It ships with sign-in. When several banners apply, the order is signed out, offline, back online.
 - **00**: the Inbox item shows how many captures are unprocessed, 0 included, and no other item has a count (2026-12-22).
-- **00**: status banners sit at the top of the main column, so the sidebar never moves or loses its last item (2026-12-22). Narrows B00-047 to B00-049.
+- **00**: status banners sit at the top of the main column, and the page below moves down to make room (2026-12-22). The sidebar and the phone's tab bar never move. Narrows B00-047 to B00-049. The owner chose this over a banner along the bottom.
 - **00**: the page for a missing address links to the home page from its brand mark, and to the Inbox from its button (2026-12-22).
 - **02**: "To do" and "Done" switch the Inbox, as in the working app (2026-12-22). Done lists what was ticked off or clarified, newest day first, and can't be edited there. The quick-add placeholder is "What’s on your mind?". The offline callout sits in the Inbox only.
 - **03**: offer to split a capture with two or more lines. "Add to Inbox" then saves one capture.
