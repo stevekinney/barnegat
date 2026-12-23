@@ -141,7 +141,13 @@ describe('dates', () => {
   it.each([
     ['America/Los_Angeles', true],
     ['UTC', true],
+    ['Asia/Kolkata', true],
+    ['Asia/Calcutta', true],
+    ['Etc/GMT+5', true],
     ['Mars/Olympus_Mons', false],
+    ['+05:00', false],
+    ['-0800', false],
+    ['america/los_angeles', false],
     ['', false],
   ])('knows whether %j is a time zone: %j', (timeZone, known) => {
     expect(isTimeZone(timeZone)).toBe(known);

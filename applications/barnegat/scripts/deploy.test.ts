@@ -93,13 +93,14 @@ describe('a deploy', () => {
     ['production', 'git rev-parse origin/main'],
     ['preview', `git branch --remotes --contains ${COMMIT}`],
   ] as const)(
-    'to %s checks, builds, migrates, deploys and confirms, in that order',
+    'to %s checks, installs, builds, migrates, deploys and confirms, in that order',
     async (environment, pushed) => {
       const { tools, commands, asked, reports, waits } = machine();
       const result = await deploy(environment, tools);
       expect(commands).toEqual([
         ...CHECKS,
         pushed,
+        'bun install --frozen-lockfile',
         `bun scripts/build.ts --commit ${COMMIT}`,
         `bun x wrangler d1 migrations apply DIRECTORY --remote --config wrangler.jsonc --env ${environment}`,
         `bun x wrangler deploy --config dist/wrangler.json --env ${environment}`,
@@ -191,14 +192,15 @@ describe('a deploy is refused, and runs nothing more,', () => {
 
 describe('a deploy stops at the step that fails:', () => {
   test.each([
-    ['the build', 'bun scripts/build.ts', /Could not build the Worker/, 0],
+    ['the install', 'bun install', /Could not install the packages/, 0],
+    ['the build', 'bun scripts/build.ts', /Could not build the Worker/, 1],
     [
       'the migrations',
       'bun x wrangler d1 migrations',
       /Could not apply the DIRECTORY migrations/,
-      1,
+      2,
     ],
-    ['the upload', 'bun x wrangler deploy', /Could not deploy the Worker/, 2],
+    ['the upload', 'bun x wrangler deploy', /Could not deploy the Worker/, 3],
   ])('%s', async (_label, failing, message, completed) => {
     const { tools, commands, asked } = machine({ failing });
     const failure = await deploy('production', tools).catch((error: unknown) => error);

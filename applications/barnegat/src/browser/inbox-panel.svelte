@@ -16,7 +16,15 @@
   } from '@lostgradient/cinder';
   import { getNavigation } from '@lostgradient/velveteen/navigation';
   import { onMount, untrack } from 'svelte';
+  import { fromAction } from 'svelte/attachments';
 
+  import {
+    afterConflict,
+    afterSaving,
+    afterSending,
+    captureIdOf,
+    type CaptureDraft,
+  } from './capture-draft.ts';
   import { catalogRead, changeSubscription, seedRead } from './catalog.ts';
   import { follow, waitInBrowser } from './live-updates.ts';
 
@@ -51,9 +59,12 @@
   const list = catalogRead(host, catalog['inbox.list'], () => ({}));
   const items = $derived((list.data ?? inbox).items);
 
-  let text = $state(rendered.form?.text ?? '');
   // A capture's id is made before it is sent, so sending it again saves it once.
-  let nextId = $state(rendered.form?.nextCaptureId ?? rendered.captureId);
+  let draft = $state<CaptureDraft>({
+    text: rendered.form?.text ?? '',
+    freshId: rendered.form?.nextCaptureId ?? rendered.captureId,
+    sent: undefined,
+  });
 
   onMount(() => {
     const stop = new AbortController();
@@ -72,23 +83,30 @@
 
   <form
     method="post"
-    use:enhance={{
+    onsubmit={() => {
+      draft = afterSending(draft, crypto.randomUUID());
+    }}
+    {@attach fromAction(enhance, () => ({
+      // Words typed while a capture is being saved stay, so the draft empties the field itself.
+      reset: false,
       onResult: (result) => {
-        if (result.type !== 'success') return;
-        text = '';
-        nextId = crypto.randomUUID();
+        if (result.type !== 'success') {
+          if (result.status === 409) draft = afterConflict(draft);
+          return;
+        }
+        draft = afterSaving(draft);
         // This tab shows its own capture without waiting for the feed to say so.
         host.invalidate([catalog['inbox.list'].name]);
       },
-    }}
+    }))}
   >
     <Stack gap="var(--cinder-space-3)" align="start">
-      <input type="hidden" name="id" value={nextId} />
+      <input type="hidden" name="id" value={captureIdOf(draft)} />
       <Input
         id="capture-text"
         name="text"
         label="Capture"
-        bind:value={text}
+        bind:value={draft.text}
         error={form?.message}
         autocomplete="off"
         required

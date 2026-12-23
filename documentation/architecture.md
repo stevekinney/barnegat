@@ -83,9 +83,10 @@ There are two Worker entries. `worker.development.ts` adds the development sign-
 
 1. The working tree has no uncommitted changes.
 2. The commit is pushed. Production takes only the commit at `origin/main`; preview takes any commit on a pushed branch.
-3. The Worker is built with that commit as its `COMMIT` setting.
-4. The directory's migrations are applied to the environment's database.
-5. Wrangler deploys the built Worker.
-6. The environment's `/health` reports that commit. The deploy asks for up to five minutes, which a first deploy needs while its domain's certificate is issued.
+3. The packages in that commit's `bun.lock` are installed.
+4. The Worker is built with that commit as its `COMMIT` setting.
+5. The directory's migrations are applied to the environment's database.
+6. Wrangler deploys the built Worker.
+7. The environment's `/health` reports that commit. The deploy asks for up to five minutes, which a first deploy needs while its domain's certificate is issued.
 
 Don't request a new domain before its first deploy: a resolver that is asked for a name with no record remembers that answer for a while.

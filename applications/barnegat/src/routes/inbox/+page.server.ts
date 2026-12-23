@@ -48,7 +48,8 @@ export const actions = {
     } catch (failure) {
       if (operations.faultOf(failure) !== 'Conflict') throw failure;
       return fail(409, {
-        message: 'That was already saved with different words. Reload the page and try again.',
+        message:
+          'That was already saved with different words. Try again to save these words as a new capture.',
         text,
       });
     }

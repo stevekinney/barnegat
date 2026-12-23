@@ -57,6 +57,14 @@ export function retryDelay(failures: number): number {
   );
 }
 
+/** A subscription to the feed that can connect again from where it stopped. */
+export interface FeedSubscription {
+  /** Settles when the connection is over: resolves if the server ended it, rejects if it broke. */
+  connect(): Promise<void>;
+  /** How many messages it has received, over every connection. */
+  readonly received: number;
+}
+
 export interface FollowOptions {
   /** Stops following. */
   readonly signal: AbortSignal;
@@ -67,19 +75,21 @@ export interface FollowOptions {
 /**
  * Keeps a subscription connected until the signal fires. A stream ends when the server closes it,
  * the network drops or the tab sleeps; each time the subscription connects again from the last
- * event it saw, so nothing in between is missed.
+ * event it saw, so nothing in between is missed. A connection that delivered something worked,
+ * however it ended, so only connections that delivered nothing make the next wait longer.
  */
 export async function follow(
-  subscription: { connect(): Promise<void> },
+  subscription: FeedSubscription,
   { signal, wait }: FollowOptions,
 ): Promise<void> {
   let failures = 0;
   while (!signal.aborted) {
+    const before = subscription.received;
     try {
       await subscription.connect();
       failures = 0;
     } catch {
-      failures += 1;
+      failures = subscription.received > before ? 0 : failures + 1;
     }
     if (signal.aborted) return;
     await wait(retryDelay(failures), signal);

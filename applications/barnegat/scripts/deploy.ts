@@ -3,11 +3,11 @@
 //   bun run deploy            production, from the commit at `origin/main`
 //   bun run deploy preview    the preview environment, from any pushed commit
 //
-// In order: the working tree is clean, the commit is pushed, the Worker is built with that commit,
-// the environment's `DIRECTORY` migrations are applied, the Worker is deployed, and its health
-// check reports that commit. Any step that fails stops the deploy, and nothing after it runs.
-// Migrations only add, so the Worker already deployed keeps working against the new schema while
-// the new one goes out.
+// In order: the working tree is clean, the commit is pushed, the packages in its `bun.lock` are
+// installed, the Worker is built with that commit, the environment's `DIRECTORY` migrations are
+// applied, the Worker is deployed, and its health check reports that commit. Any step that fails
+// stops the deploy, and nothing after it runs. Migrations only add, so the Worker already deployed
+// keeps working against the new schema while the new one goes out.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
@@ -68,6 +68,8 @@ export function deployCommands(environment: DeployEnvironment, commit: string): 
   const configuration = ['--config', 'wrangler.jsonc'];
   const target = ['--env', environment];
   return [
+    // Git doesn't see `node_modules`, so a clean tree can still hold another commit's packages.
+    ['bun', 'install', '--frozen-lockfile'],
     ['bun', 'scripts/build.ts', '--commit', commit],
     // The source configuration names where the migrations are. The built one carries none.
     wrangler('d1', 'migrations', 'apply', 'DIRECTORY', '--remote', ...configuration, ...target),
@@ -154,10 +156,16 @@ export async function deploy(
 ): Promise<Deployed> {
   const commit = await pushedCommit(environment, tools);
   tools.report(`Deploying ${commit} to ${environment}.`);
-  const [build, migrate, upload] = deployCommands(environment, commit);
-  if (build === undefined || migrate === undefined || upload === undefined) {
+  const [install, build, migrate, upload] = deployCommands(environment, commit);
+  if (
+    install === undefined ||
+    build === undefined ||
+    migrate === undefined ||
+    upload === undefined
+  ) {
     throw new DeployError('The deploy has no commands to run.');
   }
+  await read(tools, install, 'install the packages in bun.lock');
   await read(tools, build, 'build the Worker');
   await read(tools, migrate, 'apply the DIRECTORY migrations');
   await read(tools, upload, 'deploy the Worker');

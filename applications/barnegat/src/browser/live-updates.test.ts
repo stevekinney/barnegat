@@ -225,20 +225,25 @@ describe('person caches', () => {
 });
 
 describe('follow', () => {
-  type Outcome = 'ends' | 'fails';
+  type Outcome = 'ends' | 'fails' | 'delivers, then fails';
 
   /** Runs `follow` over a scripted run of connections, stopping when the script runs out. */
   async function run(script: readonly Outcome[]) {
     const stop = new AbortController();
     const waits: number[] = [];
     let connections = 0;
+    let received = 0;
     await follow(
       {
+        get received() {
+          return received;
+        },
         connect() {
           const outcome = script[connections];
           connections += 1;
           if (connections === script.length) stop.abort();
-          return outcome === 'fails' ? Promise.reject(new Error('dropped')) : Promise.resolve();
+          if (outcome === 'delivers, then fails') received += 1;
+          return outcome === 'ends' ? Promise.resolve() : Promise.reject(new Error('dropped'));
         },
       },
       {
@@ -264,6 +269,11 @@ describe('follow', () => {
       ['fails', 'fails', 'ends', 'fails', 'ends'],
       [2000, 4000, 1000, 2000],
     ],
+    [
+      'starts over once a connection has delivered something, even if it then drops',
+      ['fails', 'fails', 'delivers, then fails', 'delivers, then fails', 'fails', 'ends'],
+      [2000, 4000, 1000, 1000, 2000],
+    ],
   ])('%s', async (_label, script, waits) => {
     const result = await run(script);
     expect(result.connections).toBe(script.length);
@@ -275,7 +285,7 @@ describe('follow', () => {
     stop.abort();
     let connections = 0;
     await follow(
-      { connect: () => Promise.resolve(void (connections += 1)) },
+      { received: 0, connect: () => Promise.resolve(void (connections += 1)) },
       { signal: stop.signal, wait: () => Promise.resolve() },
     );
     expect(connections).toBe(0);

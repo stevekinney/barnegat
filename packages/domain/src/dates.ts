@@ -71,11 +71,17 @@ export function parseWholeDay(value: string): WholeDay | undefined {
   return isWholeDay(value) ? value : undefined;
 }
 
-/** Whether the runtime knows `timeZone` as an IANA name. */
+/**
+ * Whether `timeZone` is an IANA name the runtime knows, written as IANA writes it. The runtime also
+ * takes a fixed offset such as `+05:00`, which has no daylight saving, and a name in any case,
+ * which would match nothing in a list of zones.
+ */
 export function isTimeZone(timeZone: string): boolean {
-  if (timeZone.length === 0) return false;
+  if (timeZone.length === 0 || /^[+-]/.test(timeZone)) return false;
   try {
-    return new Intl.DateTimeFormat('en-US', { timeZone }).resolvedOptions().timeZone.length > 0;
+    const known = new Intl.DateTimeFormat('en-US', { timeZone }).resolvedOptions().timeZone;
+    // An older name may resolve to its newer one, so only a difference in case alone is refused.
+    return known === timeZone || known.toLowerCase() !== timeZone.toLowerCase();
   } catch {
     return false;
   }

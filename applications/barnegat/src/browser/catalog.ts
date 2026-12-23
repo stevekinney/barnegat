@@ -15,7 +15,7 @@ import {
 } from '@lostgradient/backchannel-svelte';
 import type { z } from 'zod';
 
-import { applyFeedEvent } from './live-updates.ts';
+import { applyFeedEvent, type FeedSubscription } from './live-updates.ts';
 
 /** The parts of a catalog entry a binding takes its types from. */
 interface ReadEntry<Input, Output> {
@@ -70,13 +70,24 @@ export function catalogRead<Input, Output>(
 export function changeSubscription(
   host: CatalogHost,
   version: number,
-): ReturnType<typeof createSubscription> {
-  return createSubscription<unknown>(
+): FeedSubscription & { dispose(): void } {
+  let received = 0;
+  const subscription = createSubscription<unknown>(
     host,
     catalog['changes.subscribe'].name,
     { fromCursor: String(version) },
     (message) => {
+      received += 1;
       void applyFeedEvent(host, message);
     },
   );
+  return {
+    connect: () => subscription.connect(),
+    dispose: () => {
+      subscription.dispose();
+    },
+    get received() {
+      return received;
+    },
+  };
 }
