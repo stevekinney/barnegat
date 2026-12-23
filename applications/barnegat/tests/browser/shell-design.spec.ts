@@ -31,6 +31,14 @@ async function box(locator: Locator) {
   if (found === null) throw new Error('It is not drawn');
   return { ...found, bottom: found.y + found.height, right: found.x + found.width };
 }
+/** Where the words themselves are, without the space their element keeps around them. */
+const ink = (locator: Locator) =>
+  locator.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const { left, top, bottom } = range.getBoundingClientRect();
+    return { left, top, bottom };
+  });
 /** What a Cinder color token paints on this page. */
 const token = (page: Page, name: string) =>
   page.evaluate((variable) => {
@@ -668,6 +676,29 @@ test.describe('status banners', () => {
     await expect(signIn).toBeFocused();
     await status.getByRole('button', { name: 'Dismiss' }).click();
     await expect(status.getByRole('region')).toHaveCount(2);
+  });
+
+  test('line Dismiss up with the words above it, and end it beside them when wide', async ({
+    page,
+  }) => {
+    // Dismiss has no edge of its own, so its word is what lines up, not the button's box.
+    for (const { width, height } of Object.values(WIDTHS)) {
+      await page.setViewportSize({ width, height });
+      await draw(page, '/?banners=back-online');
+      const banner = page.getByRole('region', { name: 'Back online' });
+      const dismiss = banner.getByRole('button', { name: 'Dismiss' });
+      const [words, label] = [
+        await ink(banner.getByText('Back online.', { exact: true })),
+        await ink(dismiss.getByText('Dismiss', { exact: true })),
+      ];
+      if (width === WIDTHS.phone.width) {
+        expect(label.top).toBeGreaterThan(words.bottom);
+        expect(Math.abs(label.left - words.left)).toBeLessThanOrEqual(1);
+      } else {
+        expect(label.left, `${width}`).toBeGreaterThan(words.left);
+        expect((await box(dismiss)).right, `${width}`).toBe(width - 16);
+      }
+    }
   });
 
   test('sit above the top bar and never move the navigation', async ({ page }) => {
