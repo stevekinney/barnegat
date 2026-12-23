@@ -26,6 +26,14 @@
     /** The control. It is told whether its value could not be saved, to mark itself invalid. */
     control: Snippet<[{ invalid: boolean }]>;
   } = $props();
+
+  let held: HTMLElement | undefined;
+
+  function retry(): void {
+    // The button goes away as it is pressed, so the keyboard moves to the control it was for.
+    held?.querySelector<HTMLElement>('input, select, textarea, [tabindex="0"]')?.focus();
+    onRetry?.();
+  }
 </script>
 
 <div class="row">
@@ -46,9 +54,9 @@
     <!-- Always here, so that what it comes to say is announced. -->
     <span class="status" role="status">{saved ? 'Saved' : ''}</span>
     {#if failed && onRetry}
-      <Button size="sm" variant="secondary" label="Try again" onclick={() => onRetry()} />
+      <Button size="sm" variant="secondary" label="Try again" onclick={retry} />
     {/if}
-    {@render control({ invalid: failed })}
+    <div class="held" bind:this={held}>{@render control({ invalid: failed })}</div>
   </div>
 </div>
 
@@ -70,6 +78,7 @@
   }
 
   .label {
+    font-size: var(--cinder-text-base);
     font-weight: var(--cinder-font-medium);
   }
 
@@ -93,6 +102,10 @@
     gap: 6px;
     align-items: center;
     justify-content: flex-end;
+  }
+
+  .held {
+    display: contents;
   }
 
   .status {

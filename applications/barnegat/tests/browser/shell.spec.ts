@@ -230,6 +230,8 @@ test.describe('Settings that could not be saved', () => {
 
     await page.unroute('**/api/jsonrpc');
     await page.getByRole('button', { name: 'Try again' }).press('Enter');
+    // The button goes away, and the keyboard stays with the setting.
+    await expect(dark).toBeFocused();
     await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
     await expect(page.getByRole('alert')).toHaveCount(0);
     await open(page, '/settings/general');

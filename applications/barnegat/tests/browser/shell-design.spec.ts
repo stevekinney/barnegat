@@ -440,6 +440,13 @@ test.describe('the frame of Settings', () => {
     const control = page.getByRole('radiogroup', { name: 'Appearance' });
     await expect(control.getByRole('radio')).toHaveCount(3);
     expect((await box(control)).x).toBeGreaterThan((await box(words)).right);
+    for (const label of ['First setting', 'Second setting']) {
+      const name = page.getByText(label, { exact: true });
+      expect([await style(name, 'font-size'), await style(name, 'font-weight')]).toEqual([
+        '14px',
+        '500',
+      ]);
+    }
     const description = page.getByText('Anything bigger is offered as steps').first();
     expect(await style(description, 'font-size')).toBe('13px');
     expect(await style(description, 'max-width')).not.toBe('none');
