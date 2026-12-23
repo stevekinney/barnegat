@@ -201,8 +201,13 @@ test.describe('a page left open while the session changes in another tab', () =>
     await signOutElsewhere(page);
     await page.getByRole('radio', { name: 'Dark' }).click();
     const alert = page.getByRole('alert').filter({ hasText: 'Your session ended' });
-    await expect(alert).toContainText('Sign in again to keep working.');
+    await expect(alert).toContainText('That change wasn’t saved. Sign in again to keep working.');
     await expect(alert.getByRole('link', { name: 'Sign in again' })).toBeVisible();
+    // The connection is fine and another try can't help, so the row says neither. It shows what
+    // is saved.
+    await expect(page.getByRole('radio', { name: 'System' })).toBeChecked();
+    await expect(page.getByText('Couldn’t save this')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0);
   });
 
   test('to nobody, keeps what was typed until the person is back', async ({ page }) => {
