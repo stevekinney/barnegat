@@ -73,7 +73,7 @@ Each workspace that reads a setting has one `environment-configuration.ts`, with
 | --- | --- | --- | --- |
 | `development` | `barnegat-development` | The checkout's own, never deployed | A local SQLite file |
 | `preview` | `barnegat-preview` | Its `workers.dev` address | `barnegat-directory-preview` |
-| `production` | `barnegat` | `tasks.stevekinney.com`, and no other | `barnegat-directory` |
+| `production` | `barnegat` | `barnegat.lostgradient.com`, and no other | `barnegat-directory` |
 
 Each deployed Worker has its own `PEOPLE` namespace, because a namespace belongs to its Worker.
 

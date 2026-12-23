@@ -4,7 +4,7 @@ These settle what the boards leave open, and where they disagree with each other
 
 ## Platform
 
-- **Address**: production is `https://tasks.stevekinney.com`, and that hostname is the passkey relying party. Replaces A2-011 and A9-022, and the address in A2-037 and A9-047.
+- **Address**: production is `https://barnegat.lostgradient.com`, and that hostname is the passkey relying party. Replaces A2-011 and A9-022, and the address in A2-037 and A9-047.
 - **Delivery**: no pull requests. An agent merges into local `main`, pushes `main`, deploys and confirms the live page. Replaces A2-013, A2-016, A9-021, A9-042 and A9-043.
 - **Preview**: one Wrangler environment named `preview`, deployed by command when an issue needs it, with its own databases and bucket. Replaces the preview for each branch in A1-029 and A9-036.
 - **Before sign-in ships**: production answers its health check and a signed-out page, and refuses every request for a person's records. Until then the application is used locally with the development sign-in.
