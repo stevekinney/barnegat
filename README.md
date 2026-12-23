@@ -16,7 +16,7 @@ Each checkout, worktrees included, gets its own address, such as `https://main.b
 
 The signed-out page links to a development sign-in, which adds a person to the local directory and signs you in as them. It is not part of the deployed Worker.
 
-Before delivering a change, run `bun run format:check`, `bun run lint`, `bun run typecheck`, `bun test` and `bun run build`.
+Before delivering a change, run `bun run format:check`, `bun run lint`, `bun run typecheck`, `bun test` and `bun run build`. With the development server running, `bun run test:browser` runs the browser tests.
 
 ## Deploying
 

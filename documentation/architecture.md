@@ -12,7 +12,7 @@ One Worker serves everything. `applications/barnegat/src/server/worker.ts` takes
 4. It refuses a write whose `Origin` isn't this site, with 403.
 5. It lets the session provider answer its own routes, such as the development sign-in.
 6. It sends `/api/*` to the person router, or answers 401 when nobody is signed in.
-7. It renders a Velveteen page. A signed-out request gets the signed-out page at `/` and 401 anywhere else.
+7. It renders a Velveteen page. A signed-out request gets the signed-out page at `/` and 401 anywhere else. A proxy that ends TLS, as Portless does, hands the Worker an `http` address, so it first puts back the scheme the browser used, which Velveteen checks.
 
 The **person router** (`applications/barnegat/src/person-router.ts`) is the only code that picks a person's object. It names the object by the person id in the verified session and calls it by RPC. Nothing in a URL, a header, a body or a cookie other than the session can name a person, so a request reaches its own person's records or none. Asking for a record id that belongs to someone else answers 404, the same answer as for an id nobody has.
 
@@ -44,6 +44,16 @@ Two failures show only in the object's line. A live feed that fails after its re
 To add an operation, add its entry to the catalog and its handler to `packages/person-object/src/operations.ts`. `packages/person-object/src/catalog.integration.test.ts` runs its checks against every entry, so a new one is tested for its schema, its scope, each fault it declares and a second person's record before it has a test of its own. Add tests for what is particular to it.
 
 A page reads through `applications/barnegat/src/browser/catalog.ts` and a server load or action through `locals.operations`. Both take their types from the catalog entry.
+
+## Pages and the shell
+
+`applications/barnegat/src/routes/+layout.svelte` draws the shell around every page a signed-in person opens: the sidebar or the phone's tabs, the breadcrumb and one live feed for the whole application. The shell itself is `src/components/shell.svelte`, which knows nothing about data. `src/browser/signed-in-frame.svelte` gives it the Inbox count and the theme.
+
+- **A view** ships by taking its place in `src/navigation/navigation.ts`. That file lists all nine in the design's order and says which have shipped. The sidebar, the tabs, the More page and the breadcrumb follow from it.
+- **A section of Settings** ships the same way, in `src/settings/sections.ts`, with its panel in `src/routes/settings/[section]/+page.svelte`. A section draws its settings with `setting-group.svelte` and `setting-row.svelte`, and saves them with `src/browser/setting-save.ts`, so every section says "Saved" or offers "Try again" in one way.
+- **The theme** is a setting of the person's. The Worker reads it with the page and writes it on the document it sends (`src/server/document.ts`), so the first frame is already right. With "System" the document says nothing and the browser follows the device.
+
+`src/testing/shell-fixture.svelte` draws the shell with everything the design has in it, shipped or not. `tests/browser/shell-design.spec.ts` checks the design's rows against that, and `tests/browser/shell.spec.ts` checks the application itself.
 
 ## Writes, versions and the change feed
 

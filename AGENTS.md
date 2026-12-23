@@ -57,6 +57,7 @@ Before changing sign-in, authorization, storage, error handling, MCP, live updat
 - Bun 1.5.0, pinned in `packageManager`, with every dependency at an exact version (`bunfig.toml` sets `exact = true`). Install with `bun install --frozen-lockfile`.
 - Checks, from the root, each by its exit code: `bun run format:check`, `bun run lint` (oxlint, warnings fail), `bun run typecheck` (tsc and svelte-check), `bun test` and `bun run build`.
 - Tests use `bun test`. Code that needs a real Worker runtime uses `@lostgradient/workerd-testing`.
+- Browser tests run headless in Playwright's own Chromium with `bun run test:browser`, against this checkout's running server or an address you pass. Run the ones for what you changed, such as `bun run test:browser settings` or `bun run test:browser -g "the theme"`.
 - Settings come from `@lostgradient/environmentalist` through the `environment-configuration.ts` of the workspace that reads them, never from `process.env` or a binding read directly.
 - Only `applications/barnegat/src/person-router.ts` picks a person's object, and only from a verified session. `scripts/repository-rules.test.ts` fails when another module does.
 - `bun run deploy` deploys production from the commit at `origin/main`, and `bun run deploy preview` deploys the preview environment from any pushed commit. Neither runs from a tree with uncommitted changes.
