@@ -702,6 +702,8 @@ test.describe('status banners', () => {
         await ink(banner.getByText('Back online.', { exact: true })),
         await ink(dismiss.getByText('Dismiss', { exact: true })),
       ];
+      // The word is whole, on one line.
+      expect(label.bottom - label.top, `${width}`).toBeLessThanOrEqual(words.bottom - words.top);
       if (width === WIDTHS.phone.width) {
         expect(label.top).toBeGreaterThan(words.bottom);
         expect(Math.abs(label.left - words.left)).toBeLessThanOrEqual(1);

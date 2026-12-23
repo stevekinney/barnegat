@@ -67,13 +67,7 @@
   >
     Your captures are synced.
     {#snippet actions()}
-      <Button
-        size="sm"
-        variant="ghost"
-        flush
-        label="Dismiss"
-        onclick={() => onDismissBackOnline?.()}
-      />
+      <Button size="sm" variant="ghost" label="Dismiss" onclick={() => onDismissBackOnline?.()} />
     {/snippet}
   </Banner>
 {/if}
@@ -104,11 +98,11 @@
     max-inline-size: none;
   }
 
-  /* "Dismiss" has no edge, so on a phone, where it is under the words, `flush` starts its own word
-     at theirs. Beside them it ends at the banner's edge instead. */
-  @container cinder-banner (min-width: 35rem) {
-    :global(.cinder-banner.status-banner .cinder-button[data-cinder-flush]) {
-      margin-inline-start: 0;
+  /* "Dismiss" has no edge, so where Cinder puts it under the words, on a phone, its row moves back by
+     the button's own padding and border and the word starts where the ones above it do. */
+  @container cinder-banner (max-width: 34.99rem) {
+    :global(.status-banner > .cinder-banner__actions:has(> .button-variant-ghost)) {
+      margin-inline-start: calc(-1 * (var(--cinder-button-padding-x-sm) + 1px));
     }
   }
 
