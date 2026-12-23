@@ -13,11 +13,14 @@ When two of these disagree, the first one in this list wins:
 
 1. The issue you're building.
 2. `decisions.md`.
-3. The working app, `boards/App.dc.html`.
-4. The row.
-5. The numbered board.
+3. Loupe's rules, wherever a check fails.
+4. The working app, `boards/App.dc.html`.
+5. The row.
+6. The numbered board.
 
 Before building a screen, use the working app at the same width and compare. Where a row differs from it, build what the app does and correct the row in the same change, naming the owner's decision of 2026-12-22.
+
+Where the working app fails a Loupe check, follow Loupe and change the row (the owner, 2026-12-22). If the rule itself is wrong, fix and release Loupe first, then build the screen. Never record the failure as accepted instead.
 
 ## Seeing the boards
 
