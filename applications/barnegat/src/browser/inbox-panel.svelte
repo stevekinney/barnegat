@@ -289,11 +289,8 @@
         : undefined}
   />
 
-  {#if sessionChange}
-    <SessionAlert change={sessionChange} address={inboxAddress(address)} {kept} />
-  {/if}
-
   {#if address.show === 'done'}
+    {@render session()}
     {#key address.after}
       <InboxDone
         after={address.after}
@@ -307,6 +304,12 @@
     {@render toDo(address.show)}
   {/if}
 </div>
+
+{#snippet session()}
+  {#if sessionChange}
+    <SessionAlert change={sessionChange} address={inboxAddress(address)} {kept} />
+  {/if}
+{/snippet}
 
 {#snippet toDo(filter: InboxFilter)}
   <!-- Without the page's script the form goes to the page's action, which saves it the same way. -->
@@ -351,15 +354,30 @@
         />
       {/snippet}
     </Input>
-    {#if problem}<p class="problem" id={PROBLEM_ID} role="alert">{problem}</p>{/if}
-    {#if counted}<p class="counted">{counted}</p>{/if}
     {#snippet said()}{#if captured}Captured “{captured.text}”.{/if}{/snippet}
-    <div role="status">
-      {#if saidInFull}<p class="captured">{@render said()}</p>
-      {:else}<VisuallyHidden>{@render said()}</VisuallyHidden>{/if}
+    <div class="notes">
+      {#if problem}<p class="problem" id={PROBLEM_ID} role="alert">{problem}</p>{/if}
+      <div role="status">
+        {#if saidInFull}
+          <p>{@render said()}</p>
+        {:else}
+          <VisuallyHidden>{@render said()}</VisuallyHidden>
+        {/if}
+      </div>
+      {#if counted}<p class="counted">{counted}</p>{/if}
     </div>
   </form>
 
+  <Tabs value={filter} onValueChangeRequest={pick} collapseOnOverflow={false} class="filters">
+    <TabList label="Inbox filter">
+      {@render tab('all', 'All', count?.unprocessed)}
+      {@render tab('drafts', 'Drafts', count?.drafts)}
+      {@render tab('skipped', 'Skipped', count?.skipped)}
+    </TabList>
+  </Tabs>
+
+  <!-- What went wrong is said below the filters, so they stay where they were. -->
+  {@render session()}
   {#if failure && sessionChange === undefined}
     <Alert variant="danger" heading="Couldn’t capture that">
       Your text is still in the box. Nothing was added.
@@ -388,13 +406,6 @@
     </Alert>
   {/if}
 
-  <Tabs value={filter} onValueChangeRequest={pick} collapseOnOverflow={false} class="filters">
-    <TabList label="Inbox filter">
-      {@render tab('all', 'All', count?.unprocessed)}
-      {@render tab('drafts', 'Drafts', count?.drafts)}
-      {@render tab('skipped', 'Skipped', count?.skipped)}
-    </TabList>
-  </Tabs>
   <div id={LIST_ID} role="tabpanel" aria-labelledby={`inbox-tab-${filter}`} tabindex="-1">
     {#key `${filter} ${address.after}`}
       <InboxWaiting
@@ -484,17 +495,28 @@
     color: var(--cinder-accent-contrast);
   }
 
-  .captured {
-    margin: var(--cinder-space-2) 0 0;
+  /* What the field has to say fits the gap below it, so nothing under the form moves for it. */
+  .notes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--cinder-space-3);
+    justify-content: space-between;
+    min-block-size: max(var(--page-gap), calc(var(--cinder-space-1) + 1.25em));
+    margin-block-end: calc(-1 * var(--page-gap));
+    padding-block-start: var(--cinder-space-1);
+    font-size: var(--cinder-text-sm);
+    line-height: 1.25;
+  }
+
+  .notes p {
+    margin: 0;
     overflow-wrap: anywhere;
   }
 
-  .counted {
-    margin: var(--cinder-space-2) 0 0;
+  .notes .counted {
+    margin-inline-start: auto;
     color: var(--cinder-text-subtle);
-    font-size: var(--cinder-text-sm);
     font-variant-numeric: tabular-nums;
-    text-align: end;
   }
 
   [role='tabpanel']:focus {
@@ -523,9 +545,7 @@
   }
 
   .problem {
-    margin: var(--page-gap) 0 0;
     color: var(--cinder-status-danger-text);
-    font-size: var(--cinder-text-sm);
     font-weight: var(--cinder-font-medium);
   }
 </style>

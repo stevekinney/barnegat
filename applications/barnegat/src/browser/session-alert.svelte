@@ -74,7 +74,7 @@
   }
 
   strong {
-    font-weight: var(--cinder-font-semibold);
+    font-weight: var(--cinder-font-medium);
   }
 
   /* No line of one word at the end. */

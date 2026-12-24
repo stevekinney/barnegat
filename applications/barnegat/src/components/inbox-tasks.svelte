@@ -41,15 +41,19 @@
           <Checkbox
             id={`inbox-box-${item.id}`}
             aria-labelledby={`inbox-title-${item.id}`}
+            aria-describedby={`inbox-captured-${item.id} inbox-source-${item.id}`}
             bind:checked={() => isTicked(item), () => onTick(item)}
             onValueChangeRequest={() => true}
             {...stopped}
           />
-          <!-- A press anywhere on the words checks the box. Only the first line names it. -->
+          <!-- A press anywhere on the words checks the box. The first line names it, and the others
+               describe it. -->
           <label class="words" for={`inbox-box-${item.id}`}>
             <span class="title" id={`inbox-title-${item.id}`}>{captureLine(item.text)}</span>
-            <span class="detail">{capturedLabel(item.capturedAt, clock)}</span>
-            <span class="detail source">
+            <span class="detail" id={`inbox-captured-${item.id}`}>
+              {capturedLabel(item.capturedAt, clock)}
+            </span>
+            <span class="detail source" id={`inbox-source-${item.id}`}>
               {sourceLabel(item.source)}
               {#if item.draft}
                 <Badge variant="info" appearance="outlined" size="sm">

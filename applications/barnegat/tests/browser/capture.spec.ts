@@ -62,7 +62,12 @@ const LEFT: readonly Seed[] = [
 /** Signs a new person in, gives them captures, and opens an address of theirs. */
 async function withCaptures(page: Page, captures: readonly Seed[], path = '/inbox') {
   const name = await signIn(page);
-  if (captures.length > 0) await seed(page, captures);
+  if (captures.length > 0) {
+    // Seeding saves one change after another, and an open Inbox reads itself again for each. This
+    // page has no Inbox.
+    await page.goto('/development/sign-in');
+    await seed(page, captures);
+  }
   await open(page, path);
   return name;
 }
@@ -186,6 +191,22 @@ test.describe('the Inbox', () => {
     await expect(field(page)).toBeFocused();
   });
 
+  test('keeps its filters still, whatever it has to say (UI-290)', async ({ page }) => {
+    for (const viewport of [WIDTHS.desktop, WIDTHS.phone]) {
+      await page.setViewportSize(viewport);
+      await withCaptures(page, FIVE.slice(0, 2));
+      const filters = page.getByRole('tablist', { name: 'Inbox filter' });
+      const place = async () => (await filters.boundingBox())?.y ?? 0;
+      const rest = await place();
+      await field(page).press('Enter');
+      await expect(page.getByText('Enter something to capture.')).toBeVisible();
+      expect(Math.abs((await place()) - rest)).toBeLessThanOrEqual(1);
+      await field(page).fill('word '.repeat(92));
+      await expect(page.getByText('/ 500')).toBeVisible();
+      expect(Math.abs((await place()) - rest)).toBeLessThanOrEqual(1);
+    }
+  });
+
   test('checks one off, and puts it back where it was (B02-016, 038, 050)', async ({ page }) => {
     await withCaptures(page, FIVE);
     const second = page.getByRole('checkbox', { name: 'Second of five' });
@@ -268,8 +289,10 @@ test.describe('the Inbox', () => {
     await expect(titles(page).last()).toHaveAccessibleName('Task 54');
     await expect(page.locator('#inbox-list')).toBeFocused();
     await expect(pages).toContainText('51 to 54 of 54');
-    await pages.getByRole('link', { name: 'Oldest' }).click();
+    await expect(pages.locator('[aria-current="page"]')).toHaveText('2');
+    await pages.getByRole('link', { name: 'Page 1' }).click();
     await expect(titles(page).first()).toHaveAccessibleName('Task 1');
+    await expect(page).toHaveURL('/inbox');
   });
 
   test('is reached by the keyboard in the order it is read (B02-026)', async ({ page }) => {
@@ -676,20 +699,25 @@ test.describe('Capture history', () => {
   });
 
   test('goes through a long history a page at a time', async ({ page }) => {
-    const many = Array.from({ length: 52 }, (_, index) => ({
+    const many = Array.from({ length: 102 }, (_, index) => ({
       text: `Old task ${index + 1}`,
-      closed: { state: 'done', at: daysAgo(60 - index) },
+      closed: { state: 'done', at: daysAgo(110 - index) },
     })) satisfies Seed[];
     await withCaptures(page, many, '/history');
     await expect(records(page)).toHaveCount(50);
     const pages = page.getByRole('navigation', { name: 'Pages' });
-    await expect(pages).toContainText('1 to 50 of 52');
+    await expect(pages).toContainText('1 to 50 of 102');
     await pages.getByRole('link', { name: 'Older' }).press('Enter');
-    await expect(records(page)).toHaveCount(2);
+    await expect(pages).toContainText('51 to 100 of 102');
     await expect(page.locator('#history-list')).toBeFocused();
-    await expect(pages).toContainText('51 to 52 of 52');
-    await pages.getByRole('link', { name: 'Newest' }).click();
+    await pages.getByRole('link', { name: 'Page 3' }).click();
+    await expect(records(page)).toHaveCount(2);
+    await expect(pages).toContainText('101 to 102 of 102');
+    // Back one page at a time, or straight to the start.
+    await pages.getByRole('link', { name: 'Newer' }).click();
     await expect(records(page).first()).toContainText('Old task 52');
+    await pages.getByRole('link', { name: 'Page 1' }).click();
+    await expect(records(page).first()).toContainText('Old task 102');
   });
 
   test('is one column on a phone (B59-011)', async ({ page }) => {

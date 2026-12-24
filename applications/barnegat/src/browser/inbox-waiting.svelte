@@ -114,12 +114,11 @@
       before={list.before}
       shown={items.length}
       {total}
-      first={after === undefined
-        ? undefined
-        : { href: inboxAddress({ show: filter }), label: 'Oldest' }}
-      next={more === undefined
-        ? undefined
-        : { href: inboxAddress({ show: filter, after: more }), label: 'Newer tasks' }}
+      previous={list.previousCursor}
+      next={list.nextCursor}
+      hrefOf={(place) => inboxAddress({ show: filter, after: place })}
+      previousLabel="Older tasks"
+      nextLabel="Newer tasks"
     />
   {/if}
 </div>
@@ -135,6 +134,10 @@
     margin: 0;
     color: var(--cinder-text-muted);
     font-size: var(--cinder-text-base);
+  }
+
+  .hint {
+    font-size: var(--cinder-text-sm);
   }
 
   .narrow {
