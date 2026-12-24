@@ -76,4 +76,9 @@
   strong {
     font-weight: var(--cinder-font-semibold);
   }
+
+  /* No line of one word at the end. */
+  span {
+    text-wrap: pretty;
+  }
 </style>
