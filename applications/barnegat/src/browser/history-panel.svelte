@@ -32,6 +32,7 @@
   } from '../captures/addresses.ts';
   import { changeCapture } from './capture-change.ts';
   import HistoryList from './history-list.svelte';
+  import { intoView } from './into-view.ts';
   import SessionAlert from './session-alert.svelte';
   import { SESSION_ALERT_ID, sessionChangeIn } from './session-change.ts';
 
@@ -220,17 +221,19 @@
 
   {#if unrestored && !blocked}
     {const item = $derived(unrestored)}
-    <Alert variant="danger" heading={`Couldn’t restore “${lineOf(item)}”`}>
-      Check your connection, then try again.
-      {#snippet actions()}
-        <Button
-          size="sm"
-          variant="secondary"
-          label="Try again"
-          onclick={() => void restore(item)}
-        />
-      {/snippet}
-    </Alert>
+    <div {@attach intoView}>
+      <Alert variant="danger" heading={`Couldn’t restore “${lineOf(item)}”`}>
+        Check your connection, then try again.
+        {#snippet actions()}
+          <Button
+            size="sm"
+            variant="secondary"
+            label="Try again"
+            onclick={() => void restore(item)}
+          />
+        {/snippet}
+      </Alert>
+    </div>
   {/if}
 
   <div id={LIST_ID} tabindex="-1">

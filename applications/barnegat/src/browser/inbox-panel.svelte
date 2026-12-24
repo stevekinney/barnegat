@@ -34,6 +34,7 @@
   import { getClock } from './clock-context.ts';
   import InboxDone from './inbox-done.svelte';
   import InboxWaiting from './inbox-waiting.svelte';
+  import { intoView } from './into-view.ts';
   import { readsChangedBy } from './live-updates.ts';
   import SessionAlert from './session-alert.svelte';
   import { SESSION_ALERT_ID, sessionChangeIn } from './session-change.ts';
@@ -389,21 +390,23 @@
 
   {#if unticked && !blocked}
     {const { item, beside } = $derived(unticked)}
-    <Alert variant="danger" heading={`Couldn’t check off “${lineOf(item)}”`}>
-      Check your connection, then try again.
-      {#snippet actions()}
-        <Button
-          size="sm"
-          variant="secondary"
-          label="Try again"
-          onclick={() => {
-            // The button is going away with the message, and the box is what it was for.
-            document.getElementById(`inbox-box-${item.id}`)?.focus();
-            void checkOff(item, beside);
-          }}
-        />
-      {/snippet}
-    </Alert>
+    <div {@attach intoView}>
+      <Alert variant="danger" heading={`Couldn’t check off “${lineOf(item)}”`}>
+        Check your connection, then try again.
+        {#snippet actions()}
+          <Button
+            size="sm"
+            variant="secondary"
+            label="Try again"
+            onclick={() => {
+              // The button is going away with the message, and the box is what it was for.
+              document.getElementById(`inbox-box-${item.id}`)?.focus();
+              void checkOff(item, beside);
+            }}
+          />
+        {/snippet}
+      </Alert>
+    </div>
   {/if}
 
   <div id={LIST_ID} role="tabpanel" aria-labelledby={`inbox-tab-${filter}`} tabindex="-1">

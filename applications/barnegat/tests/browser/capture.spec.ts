@@ -364,8 +364,12 @@ test.describe('an Inbox that can’t be read or changed', () => {
   test('keeps a task that couldn’t be checked off, for another try', async ({ page }) => {
     await withCaptures(page, FIVE);
     await refuse(page, 'inbox.complete');
-    await titles(page).first().click();
+    await page.setViewportSize({ width: 390, height: 500 });
+    await titles(page).last().click();
     const alert = pageAlert(page);
+    await expect(alert).toContainText('Couldn’t check off “Fifth of five”');
+    await expect(alert).toBeInViewport({ ratio: 1 });
+    await titles(page).first().click();
     await expect(alert).toContainText('Couldn’t check off “First of five”');
     await expect(titles(page).first()).not.toBeChecked();
     await page.unroute('**/api/jsonrpc');
@@ -764,9 +768,11 @@ test.describe('Capture history that can’t be read or changed', () => {
   test('keeps one that couldn’t be restored, for another try', async ({ page }) => {
     await withCaptures(page, LEFT, '/history');
     await refuse(page, 'inbox.restore');
+    await page.setViewportSize({ width: 390, height: 500 });
     await page.getByRole('button', { name: /^Restore/ }).click();
     const alert = pageAlert(page);
     await expect(alert).toContainText('Couldn’t restore “That podcast about sleep”');
+    await expect(alert).toBeInViewport({ ratio: 1 });
     await expect(records(page)).toHaveCount(3);
     await page.unroute('**/api/jsonrpc');
     await alert.getByRole('button', { name: 'Try again' }).click();
