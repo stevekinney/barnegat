@@ -51,7 +51,7 @@ function dateLabel(day: WholeDay, today: WholeDay): string {
   return year === today.slice(0, 4) ? label : `${label}, ${year}`;
 }
 
-/** `4:10 pm`. */
+/** `4:10 pm`, which no line breaks inside. */
 export function timeLabel(time: string, timeZone: string): string {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone,
@@ -61,7 +61,7 @@ export function timeLabel(time: string, timeZone: string): string {
   }).formatToParts(new Date(instantOf(time)));
   const read = (type: Intl.DateTimeFormatPartTypes): string =>
     parts.find((part) => part.type === type)?.value ?? '';
-  return `${read('hour')}:${read('minute')} ${read('dayPeriod').toLowerCase()}`;
+  return `${read('hour')}:${read('minute')}\u00a0${read('dayPeriod').toLowerCase()}`;
 }
 
 /** The day something happened: `Today`, `Yesterday` or `Nov 6`. */

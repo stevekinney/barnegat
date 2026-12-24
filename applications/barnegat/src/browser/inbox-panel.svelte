@@ -234,8 +234,10 @@
   function moveOn(item: Capture, beside: Capture | undefined): void {
     const row = document.getElementById(`inbox-box-${item.id}`)?.closest('li');
     if (!row?.contains(document.activeElement)) return;
-    if (beside === undefined) focusField();
-    else document.getElementById(`inbox-box-${beside.id}`)?.focus();
+    // The one beside it may have been checked off too, and be gone already.
+    const next = beside && document.getElementById(`inbox-box-${beside.id}`);
+    if (next) next.focus();
+    else focusField();
   }
 
   function sayOvertaken(item: Capture): void {

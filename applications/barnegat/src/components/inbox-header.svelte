@@ -59,6 +59,15 @@
     flex: 1 1 124px;
     flex-direction: column;
     gap: var(--cinder-space-2);
+    min-inline-size: 0;
+  }
+
+  @media (min-width: 761px) {
+    /* The title shrinks in a column of 288px, meant for long ones. This one has room to spare, and
+       is the same size as the title of Done. */
+    .open > :global(.cinder-page-header) {
+      min-inline-size: 289px;
+    }
   }
 
   .open > :global(.inbox-view) {

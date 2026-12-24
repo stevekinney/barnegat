@@ -181,7 +181,7 @@ test.describe('the Inbox', () => {
     await expect(tab(page, 'All 6')).toHaveAttribute('aria-selected', 'true');
     await expect(titles(page).last()).toHaveAccessibleName('Buy stamps');
     const row = tasks(page).getByRole('listitem').last();
-    await expect(row).toContainText(/Captured today, \d+:\d\d [ap]m\s*Typed on desktop/);
+    await expect(row).toContainText(/Captured today, \d+:\d\d\s[ap]m\s*Typed on desktop/);
     await expect(field(page)).toHaveValue('');
     await expect(field(page)).toBeFocused();
   });
@@ -218,7 +218,7 @@ test.describe('the Inbox', () => {
       /^\w{3} \d+$/,
     ]);
     await expect(page.getByRole('list', { name: 'Completed tasks' }).first()).toHaveText(
-      /First of five\s*Checked off \d+:\d\d [ap]m/,
+      /First of five\s*Checked off \d+:\d\d\s[ap]m/,
     );
     await expect(page.getByText('That podcast about sleep')).toHaveCount(0);
     await expect(field(page)).toHaveCount(0);
@@ -237,7 +237,7 @@ test.describe('the Inbox', () => {
     await expect(page.getByText('Last capture clarified')).toHaveCount(0);
     await seed(page, LEFT);
     await page.reload();
-    await expect(page.getByText(/^Last capture clarified .+, \d+:\d\d [ap]m\.$/)).toBeVisible();
+    await expect(page.getByText(/^Last capture clarified .+, \d+:\d\d\s[ap]m\.$/)).toBeVisible();
     await expect(page.getByRole('tab')).toHaveText(['All 0', 'Drafts 0', 'Skipped 0']);
     await expect(summary(page)).not.toContainText(/unprocessed|waiting/i);
     await expect(page.getByRole('link', { name: 'Capture history' })).toBeVisible();
@@ -257,7 +257,7 @@ test.describe('the Inbox', () => {
     await withCaptures(page, many);
     await expect(titles(page)).toHaveCount(50);
     const pages = page.getByRole('navigation', { name: 'Pages' });
-    await expect(pages).toContainText('Oldest 50 of 53');
+    await expect(pages).toContainText('1 to 50 of 53');
     // A capture joins the end, which this page doesn't show, so the page says it was saved.
     await field(page).fill('Task 54');
     await field(page).press('Enter');
@@ -267,7 +267,7 @@ test.describe('the Inbox', () => {
     await expect(titles(page)).toHaveCount(4);
     await expect(titles(page).last()).toHaveAccessibleName('Task 54');
     await expect(page.locator('#inbox-list')).toBeFocused();
-    await expect(pages).toContainText('Newer tasks, 54 in all');
+    await expect(pages).toContainText('51 to 54 of 54');
     await pages.getByRole('link', { name: 'Oldest' }).click();
     await expect(titles(page).first()).toHaveAccessibleName('Task 1');
   });
@@ -536,7 +536,7 @@ test.describe('the palette', () => {
       }
       await trigger(page).click();
       await query(page).fill('Buy milk');
-      await expect(palette(page)).toHaveCSS('opacity', '1');
+      await expect(palette(page).locator('.palette')).toHaveCSS('opacity', '1');
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     });
   }
@@ -683,10 +683,11 @@ test.describe('Capture history', () => {
     await withCaptures(page, many, '/history');
     await expect(records(page)).toHaveCount(50);
     const pages = page.getByRole('navigation', { name: 'Pages' });
-    await expect(pages).toContainText('Newest 50 of 52');
+    await expect(pages).toContainText('1 to 50 of 52');
     await pages.getByRole('link', { name: 'Older' }).press('Enter');
     await expect(records(page)).toHaveCount(2);
     await expect(page.locator('#history-list')).toBeFocused();
+    await expect(pages).toContainText('51 to 52 of 52');
     await pages.getByRole('link', { name: 'Newest' }).click();
     await expect(records(page).first()).toContainText('Old task 52');
   });

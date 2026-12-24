@@ -42,7 +42,7 @@
 
   ul {
     margin: 0;
-    padding: 6px var(--cinder-space-4);
+    padding: 6px 0;
     border: 1px solid var(--cinder-border);
     border-radius: var(--cinder-radius-lg);
     background: var(--cinder-surface-raised);
@@ -82,6 +82,7 @@
     flex-direction: column;
     gap: 2px;
     min-inline-size: 0;
+    padding-inline-end: var(--cinder-space-4);
     overflow-wrap: anywhere;
   }
 

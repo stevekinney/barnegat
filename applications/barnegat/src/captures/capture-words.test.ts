@@ -46,9 +46,9 @@ function closed(id: string, closedAt: string, state: Capture['state'] = 'done'):
 
 describe('a capture’s times', () => {
   it.each([
-    ['2026-11-09T17:12:00.000Z', losAngeles, 'Captured today, 9:12 am'],
+    ['2026-11-09T17:12:00.000Z', losAngeles, 'Captured today, 9:12\u00a0am'],
     ['2026-11-09T07:30:00.000Z', losAngeles, 'Captured Nov 8'],
-    ['2026-11-09T17:12:00.000Z', tokyo, 'Captured today, 2:12 am'],
+    ['2026-11-09T17:12:00.000Z', tokyo, 'Captured today, 2:12\u00a0am'],
     ['2026-11-07T18:00:00.000Z', losAngeles, 'Captured Nov 7'],
     ['2025-11-07T18:00:00.000Z', losAngeles, 'Captured Nov 7, 2025'],
   ])('reads %s as %#', (time, clock, words) => {
@@ -56,9 +56,9 @@ describe('a capture’s times', () => {
   });
 
   it.each([
-    ['2026-11-09T08:05:00.000Z', '12:05 am'],
-    ['2026-11-09T20:00:00.000Z', '12:00 pm'],
-    ['2026-11-10T00:10:00.000Z', '4:10 pm'],
+    ['2026-11-09T08:05:00.000Z', '12:05\u00a0am'],
+    ['2026-11-09T20:00:00.000Z', '12:00\u00a0pm'],
+    ['2026-11-10T00:10:00.000Z', '4:10\u00a0pm'],
   ])('writes the clock time of %s in the person’s zone', (time, words) => {
     expect(timeLabel(time, 'America/Los_Angeles')).toBe(words);
   });
@@ -74,7 +74,7 @@ describe('a capture’s times', () => {
   });
 
   it('gives a closed capture’s time only on the day itself', () => {
-    expect(closedLabel('2026-11-09T17:12:00.000Z', losAngeles)).toBe('Today, 9:12 am');
+    expect(closedLabel('2026-11-09T17:12:00.000Z', losAngeles)).toBe('Today, 9:12\u00a0am');
     expect(closedLabel('2026-11-08T17:12:00.000Z', losAngeles)).toBe('Yesterday');
     expect(closedLabel('2026-11-06T17:12:00.000Z', losAngeles)).toBe('Nov 6');
   });
@@ -82,7 +82,7 @@ describe('a capture’s times', () => {
   it('says when a capture was skipped and last clarified', () => {
     expect(skippedLabel('2026-11-08T17:12:00.000Z', losAngeles)).toBe('Skipped Nov 8');
     expect(lastClarifiedLabel('2026-11-09T00:10:00.000Z', losAngeles)).toBe(
-      'Last capture clarified Nov 8, 4:10 pm.',
+      'Last capture clarified Nov 8, 4:10\u00a0pm.',
     );
   });
 });
@@ -118,9 +118,9 @@ describe('done captures by day', () => {
       ['Nov 6', ['c']],
     ]);
     expect(items.map((item) => finishedLabel(item, 'America/Los_Angeles'))).toEqual([
-      'Checked off 4:10 pm',
-      'Clarified 9:02 am',
-      'Checked off 6:30 pm',
+      'Checked off 4:10\u00a0pm',
+      'Clarified 9:02\u00a0am',
+      'Checked off 6:30\u00a0pm',
     ]);
   });
 });

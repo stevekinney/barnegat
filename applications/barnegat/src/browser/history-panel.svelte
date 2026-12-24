@@ -283,7 +283,8 @@
   }
 
   form > :global(.history-search) {
-    flex: 1 1 260px;
+    /* The 260px the design gives the words, and its field's own padding and edges. */
+    flex: 1 1 286px;
   }
 
   #history-list:focus {
