@@ -21,6 +21,7 @@ const NOT_A_TAB = ['Projects', 'People', 'Calendar', 'Library', 'Settings'];
 const main = (page: Page) => page.getByRole('navigation', { name: 'Main' });
 const link = (page: Page, name: string) =>
   main(page).getByRole('link', { name: new RegExp(`^${name}`) });
+const tasks = (page: Page) => page.getByRole('group', { name: 'Inbox tasks' });
 const style = (locator: Locator, property: string, pseudo?: string) =>
   locator.evaluate(
     (element, [name, part]) => getComputedStyle(element, part).getPropertyValue(name),
@@ -673,6 +674,53 @@ test.describe('for a finger', () => {
       }
     });
   }
+});
+
+test.describe('the way from the Inbox into Clarify, which ships with Clarify', () => {
+  test('is a button on every row and one for the oldest (B02-004, 012, 015, 018)', async ({
+    page,
+  }) => {
+    await draw(page, '/inbox?rows');
+    const top = page.getByRole('link', { name: 'Clarify from the top' });
+    await expect(top).toHaveAttribute('href', '/clarify/first');
+    // One thing on the page is primary, and that is capturing.
+    expect(await style(top, 'background-color')).not.toBe(
+      await token(page, '--cinder-accent-solid'),
+    );
+    await expect(tasks(page).getByRole('link')).toHaveText(['Resume', 'Clarify', 'Clarify']);
+    const rows = tasks(page).getByRole('listitem');
+    await expect(rows.first()).toContainText('Draft, at Details');
+    await expect(rows.nth(1).getByRole('link')).toHaveAttribute('href', '/clarify/second');
+    // A word too long for the row wraps in its column, and never pushes the button out.
+    const row = await box(rows.nth(2));
+    const button = await box(rows.nth(2).getByRole('link'));
+    expect(Math.abs(button.right - row.right)).toBeLessThan(1);
+    expect(Math.abs((button.y + button.bottom) / 2 - (row.y + row.bottom) / 2)).toBeLessThan(1);
+    await rows.first().getByRole('checkbox').focus();
+    await page.keyboard.press('Tab');
+    await expect(rows.first().getByRole('link')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(rows.nth(1).getByRole('checkbox')).toBeFocused();
+  });
+
+  test('fits a phone, with the button for the oldest full width (B02-044, 051)', async ({
+    page,
+  }) => {
+    await page.setViewportSize(WIDTHS.phone);
+    await draw(page, '/inbox?rows');
+    const header = await box(page.locator('main header'));
+    const top = await box(page.getByRole('link', { name: 'Clarify from the top' }));
+    expect([top.x, top.width]).toEqual([16, header.width]);
+    for (const row of await tasks(page).getByRole('listitem').all()) {
+      const button = await box(row.getByRole('link'));
+      expect(button.right).toBeLessThanOrEqual(WIDTHS.phone.width - 16);
+    }
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    ).toBe(0);
+  });
 });
 
 test.describe('status banners', () => {

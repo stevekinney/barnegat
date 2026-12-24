@@ -2,12 +2,21 @@
 import type { Browser, Locator, Page } from '@playwright/test';
 
 import { CAPTURE_ID_AND_PERSON_FIELD } from '../../src/browser/capture-form.ts';
-import { WIDTHS, capture, expect, open, signIn, started, test } from './application.ts';
+import {
+  WIDTHS,
+  capture,
+  captureButton,
+  expect,
+  inboxTitles,
+  open,
+  pageAlert,
+  signIn,
+  started,
+  test,
+} from './application.ts';
 
 const main = (page: Page) => page.getByRole('navigation', { name: 'Main' });
 const field = (page: Page) => page.getByRole('textbox', { name: 'Capture a task' });
-const captures = (page: Page) => page.getByRole('list', { name: 'Inbox tasks' });
-const captureButton = (page: Page) => page.getByRole('button', { name: 'Capture', exact: true });
 const send = (page: Page) => captureButton(page).click();
 
 /** Signs out in a tab of its own, which ends the browser's one session. */
@@ -66,7 +75,7 @@ for (const [name, viewport] of Object.entries(WIDTHS)) {
     await expect(main(page).locator('[aria-current="page"]')).toHaveText('Home');
 
     const addresses = new Set<string>();
-    for (const path of ['/', '/inbox', '/more', '/settings/general']) {
+    for (const path of ['/', '/inbox', '/history', '/more', '/settings/general']) {
       await open(page, path);
       for (const href of await page
         .locator('a[href]')
@@ -74,7 +83,14 @@ for (const [name, viewport] of Object.entries(WIDTHS)) {
         if (href.startsWith('/')) addresses.add(href);
       }
     }
-    expect([...addresses].toSorted()).toEqual(['/', '/inbox', '/more', '/settings']);
+    expect([...addresses].toSorted()).toEqual([
+      '/',
+      '/history',
+      '/inbox',
+      '/inbox?show=done',
+      '/more',
+      '/settings',
+    ]);
     for (const address of addresses) {
       expect((await page.request.get(address)).status(), address).toBe(200);
     }
@@ -161,10 +177,10 @@ test.describe('the capture form without JavaScript', () => {
       const { form, sent, close } = await withoutScripts(page, browser);
       await field(form).fill(words);
       await submit(form);
-      await expect(captures(form)).toHaveText(words);
+      await expect(inboxTitles(form)).toHaveText(words);
       // The browser sends the same form again.
       await form.reload();
-      await expect(captures(form)).toHaveText(words);
+      await expect(inboxTitles(form)).toHaveText(words);
       expect(sent).toHaveLength(2);
       expect(sent[1]?.toString()).toBe(sent[0]?.toString());
       // The words, and the one value the button carries.
@@ -195,7 +211,7 @@ test.describe('the capture form without JavaScript', () => {
       await expect(form.getByRole('heading', { name: 'Your Inbox is clear' })).toBeVisible();
       // The page is the second person's now, so sending it again is their own choice.
       await submit(form);
-      await expect(captures(form)).toHaveText(words);
+      await expect(inboxTitles(form)).toHaveText(words);
       await open(page, '/inbox');
       await expect(page.getByRole('heading', { name: 'Your Inbox is clear' })).toBeVisible();
       await close();
@@ -231,7 +247,7 @@ test.describe('a page left open while the session changes in another tab', () =>
     await capture(page, 'From the second person');
     await expect(inbox).toHaveAccessibleName('Inbox 1 unprocessed');
     await open(other, '/inbox');
-    await expect(captures(other)).toHaveText('From the second person');
+    await expect(inboxTitles(other)).toHaveText('From the second person');
   });
 
   test('to nobody, shows the signed-out page from the next link on', async ({ page }) => {
@@ -252,15 +268,11 @@ test.describe('a page left open while the session changes in another tab', () =>
     const second = await signIn(other);
     await field(page).fill('Typed by the first person');
     await send(page);
-    await expect(page.getByRole('alert')).toContainText('Someone else signed in');
+    await expect(pageAlert(page)).toContainText('Someone else signed in');
     // Another press could only be refused again, so there is nothing left to press but the way on.
     await expect(field(page)).toHaveValue('Typed by the first person');
     await expectStopped(field(page), 'Nothing more can be saved here.');
     await expectStopped(captureButton(page), 'Nothing more can be saved here.');
-    await expectStopped(
-      page.getByRole('button', { name: 'Capture something' }),
-      'Nothing more can be saved here.',
-    );
     await expect(page.getByRole('link', { name: 'Reload the page' })).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { name: 'Your Inbox is clear' })).toBeVisible();
@@ -276,14 +288,14 @@ test.describe('a page left open while the session changes in another tab', () =>
     const other = await context.newPage();
     await signIn(other);
     await page.getByRole('radio', { name: 'Dark' }).click();
-    const alert = page.getByRole('alert').filter({ hasText: 'Someone else signed in' });
+    const alert = pageAlert(page).filter({ hasText: 'Someone else signed in' });
     await expect(alert).toContainText('That change wasn’t saved. Nothing more can be saved here.');
     await expect(page.getByRole('radio', { name: 'System' })).toBeChecked();
     for (const position of await page.getByRole('radio').all()) await expectDimmed(position);
     await alert.getByRole('link', { name: 'Reload the page' }).click();
     await started(page);
     await expect(page.getByRole('radio', { name: 'System' })).toBeChecked();
-    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(pageAlert(page)).toHaveCount(0);
   });
 
   test('to nobody, says so on Settings when a pick can’t be saved', async ({ page }) => {
@@ -291,7 +303,7 @@ test.describe('a page left open while the session changes in another tab', () =>
     await open(page, '/settings/general');
     await signOutElsewhere(page);
     await page.getByRole('radio', { name: 'Dark' }).click();
-    const alert = page.getByRole('alert').filter({ hasText: 'Your session ended' });
+    const alert = pageAlert(page).filter({ hasText: 'Your session ended' });
     await expect(alert).toContainText('That change wasn’t saved. Sign in again to keep working.');
     await expect(alert.getByRole('link', { name: 'Sign in again' })).toBeFocused();
     await expect(page.getByRole('radiogroup')).toHaveAccessibleDescription(/Sign in again/);
@@ -323,7 +335,7 @@ test.describe('a page left open while the session changes in another tab', () =>
     await page.getByRole('button', { name: 'Try again' }).focus();
     await other.getByRole('radio', { name: 'Light' }).click();
 
-    const alert = page.getByRole('alert');
+    const alert = pageAlert(page);
     await expect(alert).toContainText('Your session ended');
     await expect(alert).toContainText('That change wasn’t saved. Sign in again to keep working.');
     await expect(page.getByText('Couldn’t save this')).toHaveCount(0);
@@ -338,7 +350,7 @@ test.describe('a page left open while the session changes in another tab', () =>
     await signOutElsewhere(page);
     await field(page).fill('Water the plants');
     await field(page).press('Enter');
-    const alert = page.getByRole('alert');
+    const alert = pageAlert(page);
     await expect(alert).toContainText('Your session ended');
     await expect(alert).toContainText('What you typed is kept on this device until you’re back.');
     await expect(field(page)).toHaveValue('Water the plants');
@@ -352,7 +364,7 @@ test.describe('a page left open while the session changes in another tab', () =>
     await started(page);
     await expect(field(page)).toHaveValue('Water the plants');
     await send(page);
-    await expect(captures(page)).toHaveText('Water the plants');
+    await expect(inboxTitles(page)).toHaveText('Water the plants');
   });
 
   test('to nobody and back, stops the form only for as long as that lasts', async ({
@@ -370,20 +382,20 @@ test.describe('a page left open while the session changes in another tab', () =>
     );
     await field(page).fill('Half a thought');
     await capture(other, 'From another tab');
-    await expect(page.getByRole('alert')).toContainText('What you typed is kept on this device');
+    await expect(pageAlert(page)).toContainText('What you typed is kept on this device');
     await expect(field(page)).toBeDisabled();
     await expect(page.getByRole('link', { name: 'Sign in again' })).toBeFocused();
 
     await page.unroute('**/api/jsonrpc');
     await capture(other, 'And another');
-    await expect(captures(page)).toContainText('And another');
-    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(inboxTitles(page).filter({ hasText: 'And another' })).toBeVisible();
+    await expect(pageAlert(page)).toHaveCount(0);
     await expect(field(page)).toHaveValue('Half a thought');
     await send(page);
-    await expect(captures(page)).toContainText('Half a thought');
+    await expect(inboxTitles(page).filter({ hasText: 'Half a thought' })).toBeVisible();
     // It is saved, so it isn't handed back as if it had been lost.
     await open(page, '/inbox');
-    await expect(captures(page)).toContainText('Half a thought');
+    await expect(inboxTitles(page).filter({ hasText: 'Half a thought' })).toBeVisible();
     await expect(field(page)).toHaveValue('');
   });
 
@@ -402,16 +414,16 @@ test.describe('a page left open while the session changes in another tab', () =>
     );
     await field(page).fill('Half a thought');
     await field(page).press('Enter');
-    await expect(page.getByRole('alert')).toContainText('Your session ended');
+    await expect(pageAlert(page)).toContainText('Your session ended');
     await expect(field(page)).toBeDisabled();
 
     await page.unroute('**/api/jsonrpc');
     await capture(other, 'From another tab');
-    await expect(captures(page)).toContainText('From another tab');
-    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(inboxTitles(page).filter({ hasText: 'From another tab' })).toBeVisible();
+    await expect(pageAlert(page)).toHaveCount(0);
     await expect(field(page)).toHaveValue('Half a thought');
     await send(page);
-    await expect(captures(page)).toContainText('Half a thought');
+    await expect(inboxTitles(page).filter({ hasText: 'Half a thought' })).toBeVisible();
   });
 
   test('to nobody, says so in one bordered line on a wide page, as the design does', async ({
@@ -421,7 +433,7 @@ test.describe('a page left open while the session changes in another tab', () =>
     await signOutElsewhere(page);
     await field(page).fill('Water the plants');
     await send(page);
-    const alert = page.getByRole('alert');
+    const alert = pageAlert(page);
     const link = alert.getByRole('link', { name: 'Sign in again' });
     await expect(alert).toContainText('Your session ended');
     for (const [viewport, lines] of [
@@ -475,18 +487,18 @@ test.describe('an Inbox that can’t be reached', () => {
     });
     await field(page).fill('Water the plants');
     await field(page).press('Enter');
-    const alert = page.getByRole('alert');
+    const alert = pageAlert(page);
     await expect(alert).toContainText('Couldn’t capture that');
     await expect(alert).toContainText('Your text is still in the box. Nothing was added.');
     await expect(field(page)).toHaveValue('Water the plants');
     await expect(field(page)).toBeFocused();
     await page.unroute('**/api/jsonrpc');
     await page.getByRole('button', { name: 'Try again' }).press('Enter');
-    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(pageAlert(page)).toHaveCount(0);
     await expect(field(page)).toHaveValue('');
     await expect(field(page)).toBeFocused();
     await open(page, '/inbox');
-    await expect(captures(page)).toHaveText('Water the plants');
+    await expect(inboxTitles(page)).toHaveText('Water the plants');
   });
 
   test('hands back a capture that failed after the person left the page', async ({ page }) => {
@@ -511,7 +523,7 @@ test.describe('an Inbox that can’t be reached', () => {
       .click();
     await expect(field(page)).toHaveValue('Water the plants');
     await send(page);
-    await expect(captures(page)).toHaveText('Water the plants');
+    await expect(inboxTitles(page)).toHaveText('Water the plants');
     await open(page, '/inbox');
     await expect(field(page)).toHaveValue('');
   });
@@ -528,15 +540,15 @@ test.describe('an Inbox that can’t be reached', () => {
       await route.continue();
     });
     await field(page).fill('Water the plants');
-    await page.getByRole('button', { name: 'Capture', exact: true }).dblclick();
-    const button = page.getByRole('button', { name: 'Capture', exact: true });
+    await captureButton(page).dblclick();
+    const button = captureButton(page);
     await expect(button).toHaveAttribute('aria-busy', 'true');
     // A button that can't be pressed has to say why beside it. This one needs no reason.
     await expect(button).toBeEnabled();
     // The button draws a spinner and keeps its word, so what it is doing is said.
     await expect(page.getByRole('status').filter({ hasText: 'Saving…' })).toHaveCount(1);
     answer.resolve();
-    await expect(captures(page)).toHaveText('Water the plants');
+    await expect(inboxTitles(page)).toHaveText('Water the plants');
     await expect(button).not.toHaveAttribute('aria-busy');
     expect(sent).toBe(1);
   });
@@ -562,7 +574,7 @@ test.describe('an Inbox that can’t be reached', () => {
       await field(page).fill('Water the plants');
       const resting = await places();
       await send(page);
-      const saving = page.getByRole('button', { name: 'Capture', exact: true });
+      const saving = captureButton(page);
       await expect(saving).toHaveAttribute('aria-busy', 'true');
       // Cinder rounds the width it holds up to the next 1/64 px, which nobody can see.
       const moved = (await places())
@@ -597,7 +609,7 @@ test.describe('an Inbox that can’t be reached', () => {
     await refuseTheList(page);
     await field(page).fill('Water the plants');
     await field(page).press('Enter');
-    await expect(page.getByRole('alert')).toContainText('The Inbox couldn’t be refreshed.');
+    await expect(pageAlert(page)).toContainText('The Inbox couldn’t be refreshed.');
     await expectCapturedToBeSeen(page);
   });
 
@@ -610,12 +622,12 @@ test.describe('an Inbox that can’t be reached', () => {
     await page.route('**/inbox', async (route) => {
       const response = await route.fetch();
       const body = await response.text();
-      const without = body.replace(/(\\"inbox\\":)\d+/, '$1-1');
+      const without = body.replace(/(\\"waiting\\":)\d+/, '$1-1');
       expect(without).not.toBe(body);
       await route.fulfill({ response, body: without });
     });
     await main(page).getByRole('link', { name: 'Inbox' }).click();
-    const alert = page.getByRole('alert');
+    const alert = pageAlert(page);
     await expect(alert).toContainText('The Inbox didn’t load');
     await expect(alert).toContainText('Check your connection, then try again.');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Inbox');
@@ -628,8 +640,8 @@ test.describe('an Inbox that can’t be reached', () => {
 
     await page.unroute('**/api/jsonrpc');
     await page.getByRole('button', { name: 'Try again' }).press('Enter');
-    await expect(captures(page)).toContainText('There all along');
-    await expect(captures(page)).toContainText('Water the plants');
+    await expect(inboxTitles(page).filter({ hasText: 'There all along' })).toBeVisible();
+    await expect(inboxTitles(page).filter({ hasText: 'Water the plants' })).toBeVisible();
     await expect(alert).toHaveCount(0);
     await expect(field(page)).toBeFocused();
   });
@@ -639,13 +651,11 @@ test('the Capture button sits as far from every edge of its field', async ({ pag
   await signIn(page);
   for (const viewport of Object.values(WIDTHS)) {
     await page.setViewportSize(viewport);
-    const insets = await page
-      .getByRole('button', { name: 'Capture', exact: true })
-      .evaluate((button) => {
-        const frame = button.closest('.capture-field')?.getBoundingClientRect();
-        const { top, right, bottom } = button.getBoundingClientRect();
-        return frame && [top - frame.top, frame.right - right, frame.bottom - bottom];
-      });
+    const insets = await captureButton(page).evaluate((button) => {
+      const frame = button.closest('.capture-field')?.getBoundingClientRect();
+      const { top, right, bottom } = button.getBoundingClientRect();
+      return frame && [top - frame.top, frame.right - right, frame.bottom - bottom];
+    });
     // The design's 6 pixels and the field's own line.
     expect(insets, `${viewport.width}`).toEqual([7, 7, 7]);
   }
@@ -768,7 +778,7 @@ test.describe('Settings that could not be saved', () => {
     );
     await dark.focus();
     await dark.press('Enter');
-    await expect(page.getByRole('alert')).toHaveText(
+    await expect(pageAlert(page)).toHaveText(
       'Couldn’t save this. Check your connection and try again.',
     );
     await expect(dark).toBeChecked();
@@ -780,7 +790,7 @@ test.describe('Settings that could not be saved', () => {
     // The button goes away, and the keyboard stays with the setting.
     await expect(dark).toBeFocused();
     await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
-    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(pageAlert(page)).toHaveCount(0);
     await open(page, '/settings/general');
     await expect(dark).toBeChecked();
   });

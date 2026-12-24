@@ -40,12 +40,49 @@ export async function signIn(page: Page): Promise<string> {
   return name;
 }
 
+/** The words of each capture the Inbox lists. */
+export const inboxTitles = (page: Page) =>
+  page.getByRole('group', { name: 'Inbox tasks' }).locator('[id^="inbox-title-"]');
+
+/** What the page itself warns of. The frame keeps an empty place for its notifications. */
+export const pageAlert = (page: Page) => page.getByRole('main').getByRole('alert');
+
+/** The button of the Inbox page's own form. A phone's top bar has a Capture button too. */
+export const captureButton = (page: Page) =>
+  page
+    .getByRole('form', { name: 'Capture', exact: true })
+    .getByRole('button', { name: 'Capture', exact: true });
+
 /** Captures through the Inbox page's own form. */
 export async function capture(page: Page, text: string): Promise<void> {
   await page.getByRole('textbox', { name: 'Capture a task' }).fill(text);
-  await page.getByRole('button', { name: 'Capture', exact: true }).click();
-  await expect(page.getByRole('list', { name: 'Inbox tasks' }).getByText(text)).toBeVisible();
+  await captureButton(page).click();
+  await expect(inboxTitles(page).filter({ hasText: text })).toBeVisible();
 }
+
+/** One capture as the development seeding takes it. */
+export interface Seed {
+  readonly text: string;
+  readonly source?: 'typed' | 'phone';
+  readonly capturedAt?: string;
+  readonly skippedAt?: string;
+  readonly draft?: { readonly stage: string };
+  readonly closed?: { readonly state: 'clarified' | 'done' | 'discarded'; readonly at?: string };
+}
+
+/** Gives the signed-in person these captures, oldest first. Only a development server can. */
+export async function seed(page: Page, captures: readonly Seed[]): Promise<void> {
+  const status = await page.evaluate(async (body) => {
+    const headers = { 'content-type': 'application/json' };
+    return (await fetch('/api/development/seed-captures', { method: 'POST', headers, body }))
+      .status;
+  }, JSON.stringify({ captures }));
+  expect(status).toBe(200);
+}
+
+/** The time so many days before now. */
+export const daysAgo = (days: number): string =>
+  new Date(Date.now() - days * 86_400_000).toISOString();
 
 /** A test that fails when the page logs an error or throws. */
 export const test = base.extend<{ quiet: void }>({

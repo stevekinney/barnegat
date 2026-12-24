@@ -2,9 +2,14 @@
   // The shell with every view and every section of Settings, though most have not shipped. The
   // browser tests check the design against this, so an issue that switches a view on finds its
   // place already right. The address says what to draw: `/problem/500` is the page for a failure,
-  // and `?problem` is one inside the shell, where a view that couldn't load says so.
-  import { Input, PageHeader, ThemeSwitch } from '@lostgradient/cinder';
+  // and `?problem` is one inside the shell, where a view that couldn't load says so. `/inbox?rows`
+  // is the Inbox with the way into Clarify, which its own rows get when Clarify ships.
+  import { instantFromMilliseconds } from '@barnegat/domain';
+  import type { Capture } from '@barnegat/protocol';
+  import { Button, Input, PageHeader, ThemeSwitch } from '@lostgradient/cinder';
 
+  import InboxHeader from '../components/inbox-header.svelte';
+  import InboxTasks from '../components/inbox-tasks.svelte';
   import MoreMenu from '../components/more-menu.svelte';
   import Problem from '../components/problem.svelte';
   import SettingGroup from '../components/setting-group.svelte';
@@ -35,6 +40,27 @@
   });
   const banners = $derived(words.get('banners')?.split(',') ?? []);
   let dismissed = $state(false);
+
+  const NOW = instantFromMilliseconds(Date.UTC(2026, 10, 9, 17));
+  const waiting = (id: string, text: string, stage?: string): Capture => ({
+    id,
+    kind: 'capture',
+    state: 'unprocessed',
+    text,
+    note: '',
+    source: 'typed',
+    capturedAt: '2026-11-07T17:00:00.000Z',
+    closedAt: null,
+    skippedAt: null,
+    draft: stage === undefined ? null : { stage, savedAt: '2026-11-07T18:00:00.000Z' },
+    version: 1,
+  });
+  const captures = [
+    waiting('first', 'Look into a better home office setup', 'Details'),
+    waiting('second', 'Submit the renovation application once the landlord sends written approval'),
+    waiting('third', 'longwordwithnospacesinit'.repeat(12)),
+  ];
+  const clarifyPath = (item: Capture | undefined): string => `/clarify/${item?.id ?? ''}`;
 
   function open(name: SectionName): void {
     history.pushState(null, '', sectionPath(name) + url.search);
@@ -108,6 +134,26 @@
           </SettingGroup>
         {/each}
       </SettingsFrame>
+    {:else if words.has('rows')}
+      <InboxHeader done={false} waiting="3 unprocessed, 1 draft in progress, oldest from Nov 7">
+        {#snippet action()}
+          <Button
+            variant="secondary"
+            href={clarifyPath(captures[0])}
+            label="Clarify from the top"
+          />
+        {/snippet}
+      </InboxHeader>
+      <InboxTasks items={captures} clock={{ now: NOW, timeZone: 'UTC' }} onTick={() => undefined}>
+        {#snippet action(item)}
+          <Button
+            size="sm"
+            variant="secondary"
+            href={clarifyPath(item)}
+            label={item.draft === null ? 'Clarify' : 'Resume'}
+          />
+        {/snippet}
+      </InboxTasks>
     {:else}
       <PageHeader title="A page" />
       {#each { length: 40 }, line (line)}

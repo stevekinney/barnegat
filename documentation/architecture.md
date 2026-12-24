@@ -56,7 +56,12 @@ A page reads through `applications/barnegat/src/browser/catalog.ts` and a server
 
 - **A title** comes from the `metadata` a route exports from its `+page.ts`, which Velveteen also makes the Open Graph tags from, so it never holds what somebody wrote. The root `+layout.ts` tells search engines to skip every page. Only the signed-out home page opts out, and only in production. A new public page turns `noindex` off in its own metadata, joins `PUBLIC_ROUTES` in `src/server/worker.ts` and is named in `src/routes/sitemap.xml/+server.ts`. Velveteen doesn't title an error page, so `+error.svelte` writes its own.
 
-`src/testing/shell-fixture.svelte` draws the shell with everything the design has in it, shipped or not. `tests/browser/shell-design.spec.ts` checks the design's rows against that, and `tests/browser/shell.spec.ts` checks the application itself.
+- **A list's view is its address.** The filter, the search and the page of `/inbox` and `/history` are in the query string, so Back, a reload and a shared link all work. `src/captures/addresses.ts` reads and writes those addresses, and makes the operation input from them for both the server's load and the page's own read. Each list is drawn anew for each address and starts from the answer that came with the page.
+- **A change to one capture**, such as a tick, an Undo or a restore, goes through `src/browser/capture-change.ts`. It answers that the capture changed, that something else changed it first, that the session refused, or that the call failed, and only the last is offered again.
+- **The palette**, "Capture or search", belongs to `signed-in-frame.svelte`, so it opens from every page: from the top bar, with ⌘K or Control+K, and with C and / unless Settings turns those off. `src/browser/shortcuts.ts` decides which key press opens it. Words that fail to save come back the next time it opens. The same frame holds the notifications, so an Undo outlives the row it is about.
+- **Times** are written for the person's time zone and the current day, from `getClock()` in `src/browser/clock-context.ts`. The server draws with the moment it rendered, and the page starts from that moment, so the two agree. The first page a person opens saves their browser's time zone.
+
+`src/testing/shell-fixture.svelte` draws the shell with everything the design has in it, shipped or not. `tests/browser/shell-design.spec.ts` checks the design's rows against that, and `tests/browser/shell.spec.ts` and `tests/browser/capture.spec.ts` check the application itself.
 
 ## Writes, versions and the change feed
 
@@ -83,7 +88,7 @@ In the browser, `applications/barnegat/src/browser/live-updates.ts` applies each
 - **An unfinished clarification** is a row in `drafts` that names the capture, so a draft can later belong to something else. `skipped_at` is a column of the capture's.
 - **Its closing place** orders Done and capture history, by the version it closed at. Both use a cursor made of versions, so a capture that closes while somebody pages through them moves nothing.
 
-The Inbox's two filters, its counts, Done and capture history all read these tables. History search matches a capture's words as typed or as shown, in any letter case, and reads the rows itself, because SQLite folds the case of English letters only.
+The Inbox's two filters, its counts, Done and capture history all read these tables. History search is `matchesSearch` in `packages/domain`: it looks in a capture's words as typed or as shown, and case, accents, punctuation and one wrong letter in a word of four or more don't matter. It reads the rows itself, because SQLite can do none of that. `searchExcerpt` beside it marks in a list what the search found.
 
 A capture's **Markdown** is stored as typed and only ever turned into HTML by `renderCaptureMarkdown` in `applications/barnegat/src/browser/capture-markdown.ts`. HTML in it is shown as the characters typed, no address that can run survives, and an image from another site is shown as its description so that reading a capture tells nobody. A list's one line comes from `captureLine` in `packages/domain`, which gives plain text. The same module splits a text into captures: a line is a paragraph or a list item that isn't empty, and any other block stays whole.
 
