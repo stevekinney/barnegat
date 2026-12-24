@@ -1,11 +1,12 @@
 <script lang="ts" module>
   import type { NavigationIconName } from '../navigation/navigation.ts';
 
-  export type ApplicationIconName = NavigationIconName | 'brand';
+  export type ApplicationIconName =
+    NavigationIconName | 'brand' | 'search' | 'plus' | 'check' | 'done';
 </script>
 
 <script lang="ts">
-  // The drawings the application's own navigation uses. Cinder exports some of these icons and not
+  // The drawings the application's own navigation and top bar use. Cinder exports some of these icons and not
   // others, and a set drawn from two places wouldn't match, so the whole set is here.
   let { name, size = 16 }: { name: ApplicationIconName; size?: number } = $props();
 </script>
@@ -68,6 +69,17 @@
     <path d="M14 17H5" />
     <circle cx="17" cy="17" r="3" />
     <circle cx="7" cy="7" r="3" />
+  {:else if name === 'search'}
+    <circle cx="11" cy="11" r="8" />
+    <path d="m21 21-4.3-4.3" />
+  {:else if name === 'plus'}
+    <path d="M12 5v14" />
+    <path d="M5 12h14" />
+  {:else if name === 'check'}
+    <path d="M20 6 9 17l-5-5" />
+  {:else if name === 'done'}
+    <circle cx="12" cy="12" r="10" />
+    <path d="m9 12 2 2 4-4" />
   {:else}
     <circle cx="12" cy="12" r="1" />
     <circle cx="19" cy="12" r="1" />

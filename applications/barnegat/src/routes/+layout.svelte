@@ -12,12 +12,12 @@
 </script>
 
 {#if data.signedIn}
-  {const { address, person, settings, inboxCount } = $derived(data.signedIn)}
+  {const { address, person, settings, inboxCount, renderedAt } = $derived(data.signedIn)}
   {const { transport, subscription } = $derived(catalogTransports(person.id))}
   <!-- Everything inside reads and listens as this person, in this person's own cache. It is drawn
        again, with nothing left of the last person, when somebody else has signed in. -->
   <Provider scope={person.id} cache={personCache(person.id)} {transport} {subscription}>
-    <SignedInFrame {address} {settings} {inboxCount} {children} />
+    <SignedInFrame {address} {settings} {inboxCount} {renderedAt} {children} />
   </Provider>
 {:else}
   {@render children()}

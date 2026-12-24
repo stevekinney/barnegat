@@ -1,0 +1,175 @@
+<script lang="ts">
+  // The palette: what is typed goes to the Inbox with Return. Search, commands and people join it
+  // with the issue that builds search. It draws and it reports; whoever opens it does the saving.
+  import {
+    CommandItem,
+    CommandPalette,
+    VisuallyHidden,
+    type CommandPaletteStatus,
+  } from '@lostgradient/cinder';
+
+  import ApplicationIcon from './application-icon.svelte';
+
+  let {
+    open = $bindable(false),
+    query = $bindable(''),
+    status,
+    onAdd,
+  }: {
+    open?: boolean;
+    query?: string;
+    /** How the last try to add something is going, or went. */
+    status?: CommandPaletteStatus | undefined;
+    /** Adds the words in the field, exactly as they were typed. */
+    onAdd: () => void;
+  } = $props();
+
+  const shown = $derived(query.trim());
+</script>
+
+<CommandPalette
+  bind:open
+  bind:query
+  label="Capture or search"
+  placeholder="Capture or search"
+  listLabel="Results"
+  sheetBelow="760px"
+  closeButtonVisible
+  closeLabel="Close"
+  escapeHint={false}
+  {status}
+  class="palette"
+>
+  {#snippet items()}
+    <li role="presentation" class="cinder-command-group">
+      <span class="cinder-command-group__label palette-group" id="palette-capture">Capture</span>
+      <ul role="group" aria-labelledby="palette-capture">
+        {#if shown === ''}
+          <CommandItem
+            value="add"
+            disabled
+            onSelect={onAdd}
+            accessibleLabel="Add to the Inbox. Type something first."
+          >
+            {#snippet leading()}<ApplicationIcon name="plus" />{/snippet}
+            {#snippet trailing()}<span class="palette-hint">Type something first</span>{/snippet}
+            Add to the Inbox
+          </CommandItem>
+        {:else}
+          <CommandItem value="add" onSelect={onAdd} accessibleLabel={`Add “${shown}” to the Inbox`}>
+            {#snippet leading()}<ApplicationIcon name="plus" />{/snippet}
+            {#snippet trailing()}<span class="palette-key">↵</span>{/snippet}
+            Add “{shown}” to the Inbox
+          </CommandItem>
+        {/if}
+      </ul>
+    </li>
+  {/snippet}
+  {#snippet footer()}
+    <span>
+      <kbd aria-hidden="true">↵</kbd><VisuallyHidden>Return:</VisuallyHidden> add to Inbox
+    </span>
+  {/snippet}
+</CommandPalette>
+
+<style>
+  /* The working app's palette, which sits nearer the top than Cinder's and has its field flush with
+     its edges. Its one line of words is the placeholder, and the label says it to a screen reader. */
+  :global(.cinder-command-palette:has(> .palette)) {
+    --cinder-overlay-blur: 0px;
+  }
+
+  :global(.cinder-command-palette:has(> .palette):not([data-cinder-sheet])) {
+    inset-block-start: 72px;
+  }
+
+  /* As tall as what it holds. Its rows don't change as somebody types, so the field stays put. */
+  :global(.cinder-command-palette[data-cinder-sheet] > .palette.palette) {
+    block-size: auto;
+    padding-inline: 0;
+  }
+
+  :global(.palette .cinder-command-palette__label) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  :global(.palette.palette.palette .cinder-command-palette__search) {
+    gap: 10px;
+    min-block-size: 52px;
+    margin: 0;
+    padding: 0 var(--cinder-space-2) 0 var(--cinder-space-4);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    /* The edge that says the keyboard is here, as the working app draws it. */
+    box-shadow: inset 0 -1px 0 var(--cinder-border-muted);
+  }
+
+  :global(.palette.palette.palette .cinder-command-palette__search:focus-within) {
+    box-shadow: inset 0 -2px 0 var(--cinder-ring-color);
+  }
+
+  :global(.palette.palette.palette .cinder-command-palette__search-icon) {
+    inline-size: 18px;
+    block-size: 18px;
+    color: var(--cinder-text-subtle);
+  }
+
+  :global(.palette.palette.palette .cinder-command-palette__input) {
+    padding: 0;
+    font-size: var(--cinder-text-lg);
+  }
+
+  :global(.palette .cinder-command-palette__close svg) {
+    inline-size: 18px;
+    block-size: 18px;
+  }
+
+  :global(.palette .cinder-command-item) {
+    font-size: var(--cinder-text-sm);
+  }
+
+  :global(.palette.palette.palette .cinder-command-palette__listbox) {
+    padding: 6px;
+    border: 0;
+  }
+
+  :global(.palette .palette-group) {
+    padding: 10px 10px 4px;
+    color: var(--cinder-text-subtle);
+    font-size: var(--cinder-text-xs);
+    font-weight: var(--cinder-font-semibold);
+  }
+
+  :global(.palette .cinder-command-item[aria-selected='true'] .cinder-command-item__leading) {
+    color: var(--cinder-accent-text);
+  }
+
+  .palette-hint {
+    color: var(--cinder-text-muted);
+  }
+
+  .palette-key {
+    color: var(--cinder-text-subtle);
+  }
+
+  kbd {
+    font: inherit;
+  }
+
+  :global(.palette .cinder-command-palette__footer) {
+    padding: var(--cinder-space-2) var(--cinder-space-4);
+  }
+
+  @media (max-width: 760px) {
+    :global(.palette .cinder-command-palette__footer),
+    .palette-key {
+      display: none;
+    }
+  }
+</style>

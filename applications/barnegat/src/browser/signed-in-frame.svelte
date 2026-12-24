@@ -1,10 +1,26 @@
 <script lang="ts">
   // What every page of a signed-in person sits in: the shell, the theme, the Inbox's count and the
   // one live feed that keeps all of it current. It stays in place as pages change.
+  import {
+    DEFAULT_TIME_ZONE,
+    instantFromMilliseconds,
+    isTimeZone,
+    type Instant,
+  } from '@barnegat/domain';
   import { catalog, type OperationOutput } from '@barnegat/protocol';
   import { activateResource, getCatalogHost } from '@lostgradient/backchannel-svelte';
+  import { ToastRegion } from '@lostgradient/cinder/toast-region';
   import { onMount, untrack, type Snippet } from 'svelte';
 
+  import CapturePalette from './capture-palette.svelte';
+  import { setClock } from './clock-context.ts';
+  import {
+    isApplePlatform,
+    opensPalette,
+    paletteKeyCaps,
+    paletteKeyShortcuts,
+    takesText,
+  } from './shortcuts.ts';
   import Shell from '../components/shell.svelte';
   import { SHIPPED_VIEWS, navigationFor } from '../navigation/navigation.ts';
   import { themeFor } from '../settings/appearance.ts';
@@ -17,12 +33,15 @@
     address,
     settings,
     inboxCount,
+    renderedAt,
     children,
   }: {
     /** The open page's address. */
     address: string;
     settings: OperationOutput<'settings.get'> | undefined;
     inboxCount: OperationOutput<'inbox.count'> | undefined;
+    /** When the server drew the page. */
+    renderedAt: Instant;
     children: Snippet;
   } = $props();
 
@@ -61,6 +80,81 @@
       : undefined,
   );
 
+  // The person's clock. Their time zone is saved from the first browser they use, and theirs from
+  // then on, wherever they are.
+  const MINUTE = 60_000;
+  let now = $state(untrack(() => renderedAt));
+  let zoneHere: string | undefined = $state();
+  const saved = $derived(settingsRead.data?.settings);
+  setClock({
+    get now() {
+      return now;
+    },
+    get timeZone() {
+      if (saved?.timeZoneKnown === true) return saved.timeZone;
+      return zoneHere ?? saved?.timeZone ?? DEFAULT_TIME_ZONE;
+    },
+  });
+  function tell(): void {
+    now = instantFromMilliseconds(Date.now());
+  }
+  onMount(() => {
+    tell();
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (isTimeZone(zone)) zoneHere = zone;
+    const minutes = setInterval(tell, MINUTE);
+    // A page that was in the background may have missed a day.
+    document.addEventListener('visibilitychange', tell);
+    return () => {
+      clearInterval(minutes);
+      document.removeEventListener('visibilitychange', tell);
+    };
+  });
+  let zoneSent = false;
+  $effect(() => {
+    if (zoneSent || zoneHere === undefined || saved?.timeZoneKnown !== false) return;
+    zoneSent = true;
+    void saveZone(zoneHere);
+  });
+
+  async function saveZone(timeZone: string): Promise<void> {
+    try {
+      await host.call(catalog['settings.update'].name, { timeZone });
+      host.invalidate([catalog['settings.get'].name]);
+    } catch {
+      // Nothing the person asked for, so it isn't theirs to hear about. The next page tries again.
+    }
+  }
+
+  let paletteOpen = $state(false);
+  /** Only the browser knows which keys the device has, so the page says them once it runs. */
+  let apple: boolean | undefined = $state();
+  onMount(() => {
+    apple = isApplePlatform(navigator.platform);
+  });
+  const singleKeys = $derived(saved?.singleKeyShortcuts === true);
+  const palette = $derived({
+    open: () => {
+      paletteOpen = true;
+    },
+    keyCaps: apple === undefined ? undefined : paletteKeyCaps(apple),
+    keyShortcuts: apple === undefined ? undefined : paletteKeyShortcuts({ apple, singleKeys }),
+  });
+
+  function handleKey(event: KeyboardEvent): void {
+    if (event.defaultPrevented || apple === undefined) return;
+    const opens = opensPalette(event, {
+      apple,
+      singleKeys,
+      typing: takesText(document.activeElement),
+      dialogOpen: document.querySelector('dialog[open]') !== null,
+    });
+    if (!opens) return;
+    // Otherwise the browser takes the key: / searches the page in some, and Control+K the web.
+    event.preventDefault();
+    paletteOpen = true;
+  }
+
   const preview: AppearancePreview = $state({ picked: undefined });
   setAppearancePreview(preview);
 
@@ -74,8 +168,13 @@
   });
 </script>
 
+<svelte:window onkeydown={handleKey} />
+
 <div class="frame" {@attach activateResource(settingsRead)} {@attach activateResource(countRead)}>
-  <Shell {navigation} {pathname} {unprocessed} {children} />
+  <ToastRegion>
+    <Shell {navigation} {pathname} {unprocessed} {palette} {children} />
+    <CapturePalette bind:open={paletteOpen} />
+  </ToastRegion>
 </div>
 
 <style>

@@ -15,6 +15,7 @@
   // stylesheet shows one, so the first paint is already right at any width.
   import {
     Breadcrumbs,
+    Kbd,
     NavigationBar,
     NavigationItem,
     Sidebar,
@@ -39,6 +40,7 @@
     unprocessed,
     trail,
     banners,
+    palette,
     children,
   }: {
     navigation: Navigation;
@@ -50,6 +52,14 @@
     trail?: readonly TrailItem[] | undefined;
     /** Status banners, above the top bar and beside the sidebar, which they never move. */
     banners?: Snippet | undefined;
+    /** What opens the palette, and the keys that do too, once the device says which those are. */
+    palette?:
+      | {
+          readonly open: () => void;
+          readonly keyCaps?: readonly string[] | undefined;
+          readonly keyShortcuts?: string | undefined;
+        }
+      | undefined;
     children: Snippet;
   } = $props();
 
@@ -137,6 +147,32 @@
       maxVisible={steps.length}
       class="shell-trail"
     />
+    {#if palette}
+      <button
+        type="button"
+        class="search"
+        aria-haspopup="dialog"
+        aria-keyshortcuts={palette.keyShortcuts}
+        onclick={palette.open}
+      >
+        <ApplicationIcon name="search" />
+        <span class="search-words">Search or capture</span>
+        {#if palette.keyCaps}
+          <span class="keys" aria-hidden="true">
+            {#each palette.keyCaps as cap (cap)}<Kbd label={cap} size="sm" />{/each}
+          </span>
+        {/if}
+      </button>
+      <button
+        type="button"
+        class="capture"
+        aria-label="Capture"
+        aria-haspopup="dialog"
+        onclick={palette.open}
+      >
+        <ApplicationIcon name="plus" size={20} />
+      </button>
+    {/if}
   </header>
 
   <main id="main" class="page" tabindex="-1">{@render children()}</main>
@@ -329,6 +365,88 @@
     color: var(--cinder-text-subtle);
   }
 
+  /* What opens the palette: words and keys at the end of the bar, and two icons on a phone. */
+
+  .search {
+    display: flex;
+    flex: 0 1 auto;
+    gap: var(--cinder-space-1-5);
+    align-items: center;
+    box-sizing: border-box;
+    inline-size: max(300px, 13rem);
+    min-inline-size: 0;
+    block-size: var(--cinder-control-height-md);
+    margin: 0;
+    padding: 0 var(--cinder-space-1) 0 var(--cinder-space-3);
+    border: 1px solid var(--cinder-border-muted);
+    border-radius: var(--cinder-radius-full);
+    background: color-mix(in oklch, var(--cinder-surface), var(--cinder-text-default) 4%);
+    color: var(--cinder-text-muted);
+    font: inherit;
+    font-size: var(--cinder-text-sm);
+    font-weight: var(--cinder-font-medium);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  :is(.search, .capture) > :global(svg) {
+    flex: none;
+  }
+
+  .search-words {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-align: start;
+    text-overflow: ellipsis;
+  }
+
+  .keys {
+    display: flex;
+    flex: none;
+    gap: 2px;
+  }
+
+  :is(.search, .capture):focus-visible {
+    outline: var(--cinder-ring-width) solid var(--cinder-ring-color);
+    outline-offset: 2px;
+  }
+
+  .capture {
+    display: none;
+  }
+
+  @media (hover: hover) {
+    .search:hover {
+      border-color: var(--cinder-border);
+      background: var(--cinder-surface-hover);
+      color: var(--cinder-text-default);
+    }
+  }
+
+  .search:active {
+    background: var(--cinder-surface-pressed);
+    color: var(--cinder-text-default);
+  }
+
+  @media (pointer: coarse) {
+    .search {
+      block-size: var(--cinder-touch-target-min);
+    }
+
+    .keys {
+      display: none;
+    }
+  }
+
+  /* The page's script opens the palette, so without it there is nothing to press. */
+  @media (scripting: none) {
+    .search,
+    .capture {
+      display: none !important;
+    }
+  }
+
   /* The page. */
 
   .page {
@@ -341,6 +459,8 @@
     min-inline-size: 0;
     padding: var(--page-padding-block-start) var(--page-padding-inline)
       var(--page-padding-block-end);
+    /* A message that stays covers the foot of the page, so the page ends that much later. */
+    margin-block-end: var(--cinder-toast-reserve-padding);
   }
 
   .page:focus {
@@ -403,6 +523,64 @@
     .shell :global(.shell-trail .cinder-breadcrumbs__item:last-child) {
       flex-shrink: 0;
       max-inline-size: 65%;
+    }
+
+    .search {
+      position: relative;
+      flex: none;
+      justify-content: center;
+      inline-size: 44px;
+      block-size: 44px;
+      padding: 0;
+      border-color: transparent;
+      background: transparent;
+      color: var(--cinder-text-default);
+    }
+
+    .search-words {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .keys {
+      display: none;
+    }
+
+    .capture {
+      position: relative;
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      inline-size: 44px;
+      block-size: 44px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--cinder-accent-contrast);
+      cursor: pointer;
+    }
+
+    /* Drawn four pixels in from what can be pressed. */
+    .capture::before {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      background: var(--cinder-accent-solid);
+    }
+
+    .capture > :global(svg) {
+      position: relative;
+    }
+
+    .capture:is(:hover, :active)::before {
+      background: var(--cinder-accent-solid-hover);
     }
 
     .page {

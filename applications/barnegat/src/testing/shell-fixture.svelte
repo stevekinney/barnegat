@@ -66,7 +66,14 @@
 {#if url.pathname.startsWith('/problem/')}
   <Problem status={Number(url.pathname.slice('/problem/'.length))} path={url.pathname} />
 {:else}
-  <Shell {navigation} pathname={url.pathname} {unprocessed} {trail} banners={status}>
+  <Shell
+    {navigation}
+    pathname={url.pathname}
+    {unprocessed}
+    {trail}
+    banners={status}
+    palette={{ open: () => undefined, keyCaps: ['⌘', 'K'], keyShortcuts: 'Meta+K C /' }}
+  >
     {#if words.has('problem')}
       <Problem status={500} path={url.pathname} />
     {:else if url.pathname === '/more'}

@@ -1,5 +1,6 @@
 // What the frame around every page needs. Neither read may cost anybody the page they asked for,
 // so one that fails is left out: the count isn't shown, and the theme follows the system.
+import { instantFromMilliseconds } from '@barnegat/domain';
 import { catalog } from '@barnegat/protocol';
 
 import type { LayoutServerLoad } from './$types';
@@ -21,6 +22,8 @@ export const load = (async ({ locals, url }) => {
       person: { id: session.personId, displayName: session.displayName },
       settings,
       inboxCount,
+      // The page says "today" by this until its own clock takes over, so both draw it the same.
+      renderedAt: instantFromMilliseconds(Date.now()),
     },
   };
 }) satisfies LayoutServerLoad;
