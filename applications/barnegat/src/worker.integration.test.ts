@@ -497,7 +497,14 @@ describe('a signed-in person', () => {
     const ada = await signIn();
     await capture(ada, 'One to count');
     const linked = new Set<string>();
-    for (const path of ['/', '/inbox', '/settings/general', '/more']) {
+    for (const path of [
+      '/',
+      '/inbox',
+      '/inbox?show=done',
+      '/history',
+      '/settings/general',
+      '/more',
+    ]) {
       const response = await from(ada, path);
       expect(response.status).toBe(200);
       const page = await response.text();
@@ -507,7 +514,14 @@ describe('a signed-in person', () => {
       expect(page.replaceAll(/<!--.*?-->|&nbsp;/g, ' ')).toMatch(/>\s*1\s*<[^>]*>\s*unprocessed/);
       for (const [, href = ''] of page.matchAll(/<a[^>]*\shref="(\/[^"]*)"/g)) linked.add(href);
     }
-    expect([...linked].toSorted()).toEqual(['/', '/inbox', '/more', '/settings']);
+    expect([...linked].toSorted()).toEqual([
+      '/',
+      '/history',
+      '/inbox',
+      '/inbox?show=done',
+      '/more',
+      '/settings',
+    ]);
     const settings = await from(ada, '/settings');
     expect([settings.status, settings.headers.get('location')]).toEqual([
       307,
