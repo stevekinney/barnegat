@@ -12,10 +12,6 @@
   const sections = sectionsFor(SHIPPED_SECTIONS);
 </script>
 
-<svelte:head>
-  <title>{data.section.label}, Settings</title>
-</svelte:head>
-
 <SettingsFrame
   {sections}
   open={data.section}

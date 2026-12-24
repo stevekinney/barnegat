@@ -227,6 +227,16 @@ describe('settings', () => {
   });
 });
 
+describe('a page', () => {
+  test('is titled by its metadata: only the error page writes a title of its own', () => {
+    // Velveteen doesn't title an error page. Anywhere else, a second title would sit beside the first.
+    const titling = sources.filter(
+      (path) => path.endsWith('.svelte') && /<svelte:head>[^]*?<title/.test(read(path)),
+    );
+    expect(titling).toEqual(['applications/barnegat/src/routes/+error.svelte']);
+  });
+});
+
 describe('the workspace', () => {
   test('keeps Cloudflare out of the domain package', () => {
     const domain = sources.filter((path) => path.startsWith('packages/domain/'));

@@ -11,7 +11,11 @@ import {
   type ServerHooks,
 } from '@lostgradient/velveteen/server';
 
-import { resolveEnvironment, type WorkerBindings } from '../environment-configuration.ts';
+import {
+  isIndexed,
+  resolveEnvironment,
+  type WorkerBindings,
+} from '../environment-configuration.ts';
 import { createPersonRouter } from '../person-router.ts';
 import { DOCUMENT_TEMPLATE, isDocument, withTheme } from './document.ts';
 import { asBrowserSentIt, isRecognizedHost, isSameOriginWrite, isWrite } from './guards.ts';
@@ -51,13 +55,15 @@ declare global {
     signIn?: SignInLink;
     /** Where a signed-in person signs out. */
     signOutPath?: string;
+    /** Whether search engines may index the page this request gets. Without it, they may not. */
+    indexable?: boolean;
   }
 }
 
 export const HEALTH_PATH = '/health';
 
-/** The page routes a signed-out person may see. Every other route needs a session. */
-const PUBLIC_ROUTES = new Set(['/']);
+/** The routes a signed-out person may see. Every other route needs a session. */
+const PUBLIC_ROUTES = new Set(['/', '/robots.txt', '/sitemap.xml']);
 
 /** Where a signed-out person is told that they are, and how to sign in. */
 const SIGNED_OUT_PATH = '/';
@@ -108,7 +114,11 @@ export function createWorker(options: WorkerOptions): ExportedHandler<WorkerBind
         if (session === undefined) {
           const signIn = options.session?.signIn(event.request, context);
           if (signIn !== undefined) event.locals.signIn = signIn;
-          if (event.route.id === null || PUBLIC_ROUTES.has(event.route.id)) return resolve(event);
+          if (event.route.id === null || PUBLIC_ROUTES.has(event.route.id)) {
+            // Not set for a refusal below, which draws the same page at a private address.
+            event.locals.indexable = isIndexed(context.settings);
+            return resolve(event);
+          }
           // A route that exists and is not public is refused here, before any of its code runs.
           return refuse(event, resolve);
         }
@@ -135,6 +145,8 @@ export function createWorker(options: WorkerOptions): ExportedHandler<WorkerBind
       registry: options.registry,
       assets: fetchAssetSource(bindings.ASSETS),
       platform: bindings,
+      // The address that canonical links, Open Graph tags and the sitemap name.
+      origin: context.settings.publicOrigin,
       hooks,
       template: DOCUMENT_TEMPLATE,
       // A link that can't be followed inside the page is followed by the browser instead.

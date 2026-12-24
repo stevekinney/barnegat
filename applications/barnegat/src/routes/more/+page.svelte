@@ -5,8 +5,4 @@
   const navigation = navigationFor(SHIPPED_VIEWS);
 </script>
 
-<svelte:head>
-  <title>More</title>
-</svelte:head>
-
 <MoreMenu {navigation} />

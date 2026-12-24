@@ -86,5 +86,5 @@ bun scripts/worktree/dev.ts stop && wt remove --no-hooks
 
 ## Known limits
 
-- Velveteen 0.7.0 doesn't forward WebSocket upgrades from its front server to the Worker. The live feed runs over server-sent events, which it does forward.
+- Velveteen 0.9.0 doesn't forward WebSocket upgrades from its front server to the Worker. The live feed runs over server-sent events, which it does forward.
 - Wrangler runs on Node.js, so the development server and `bun run deploy` need `node` on the path.

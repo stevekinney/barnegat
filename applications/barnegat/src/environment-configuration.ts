@@ -74,3 +74,8 @@ export function resolveEnvironment(bindings: unknown): BarnegatEnvironment {
   resolved.set(bindings, environment);
   return environment;
 }
+
+/** Whether search engines may index this deployment's public pages. Only production's. */
+export function isIndexed(settings: BarnegatEnvironment): boolean {
+  return settings.environment === 'production';
+}

@@ -60,6 +60,12 @@ const production = await runTestWorker(productionBuild, {
   publicOrigin: 'https://tasks.example.test',
   address: 'http://tasks.example.test',
 });
+/** The same Worker, deployed as the preview. */
+const preview = await runTestWorker(productionBuild, {
+  environment: 'preview',
+  publicOrigin: 'https://preview.example.test',
+  address: 'http://preview.example.test',
+});
 /** A mistake: the development Worker deployed to production. */
 const misdeployed = await runTestWorker(developmentBuild, {
   environment: 'production',
@@ -68,7 +74,9 @@ const misdeployed = await runTestWorker(developmentBuild, {
 });
 
 afterAll(async () => {
-  await Promise.all([development, production, misdeployed].map(({ worker }) => worker.dispose()));
+  await Promise.all(
+    [development, production, preview, misdeployed].map(({ worker }) => worker.dispose()),
+  );
 });
 
 const FORM = 'application/x-www-form-urlencoded';
@@ -214,6 +222,32 @@ async function themeOf(response: Response): Promise<string | undefined> {
   const opening = /<html[^>]*>/.exec(await response.text())?.[0] ?? '';
   return /data-theme="([^"]*)"/.exec(opening)?.[1];
 }
+
+/** What a document's head says about it: its titles, its canonical links and its named tags. */
+async function headOf(response: Response) {
+  const titles: string[] = [];
+  const canonical: string[] = [];
+  const tags: Record<string, string[]> = {};
+  await new HTMLRewriter()
+    .on('head title', {
+      element: () => void titles.push(''),
+      text: ({ text }) => void titles.push(`${titles.pop() ?? ''}${text}`),
+    })
+    .on('head link[rel="canonical"]', {
+      element: (link) => void canonical.push(link.getAttribute('href') ?? ''),
+    })
+    .on('head meta', {
+      element: (tag) => {
+        const name = tag.getAttribute('name') ?? tag.getAttribute('property');
+        if (name !== null) (tags[name] ??= []).push(tag.getAttribute('content') ?? '');
+      },
+    })
+    .transform(response)
+    .text();
+  return { titles, canonical, tags };
+}
+
+const DOCUMENT = { headers: { accept: 'text/html' } };
 
 /** Waits for `condition`, and says how long it took. Gives up after a second. */
 async function within<Value>(
@@ -1009,6 +1043,85 @@ describe('a write from another site', () => {
       headers: { origin: 'https://attacker.test' },
     });
     expect(response.status).toBe(200);
+  });
+});
+
+describe('what search engines and link previews are told', () => {
+  test('the signed-out home page in production may be indexed, at its public address', async () => {
+    const response = await production.request('/?from=somewhere', DOCUMENT);
+    expect(response.status).toBe(200);
+    const { titles, canonical, tags } = await headOf(response);
+    expect(titles).toEqual(['Barnegat']);
+    expect(canonical).toEqual(['https://tasks.example.test/']);
+    expect(tags['robots']).toBeUndefined();
+    expect(tags).toMatchObject({
+      description: ['A personal Getting Things Done app.'],
+      'og:type': ['website'],
+      'og:site_name': ['Barnegat'],
+      'og:title': ['Barnegat'],
+      'og:description': ['A personal Getting Things Done app.'],
+      'og:url': ['https://tasks.example.test/'],
+    });
+  });
+
+  test('the signed-out page drawn at a private address may not be', async () => {
+    for (const path of ['/inbox', '/more', '/settings', '/settings/general']) {
+      const response = await production.request(path, DOCUMENT);
+      expect(response.status).toBe(401);
+      const { titles, canonical, tags } = await headOf(response);
+      expect(titles).toEqual(['Barnegat']);
+      expect(tags['robots']).toEqual(['noindex']);
+      expect(canonical).toEqual([]);
+      expect(tags['og:url']).toBeUndefined();
+    }
+  });
+
+  test('every page of a signed-in person has one title, and none may be indexed', async () => {
+    const ada = await signIn();
+    for (const [path, title] of [
+      ['/', 'Home'],
+      ['/inbox', 'Inbox'],
+      ['/more', 'More'],
+      ['/settings/general', 'General, Settings'],
+      ['/settings/nothing', 'Page not found'],
+      ['/nowhere', 'Page not found'],
+    ] as const) {
+      const { titles, canonical, tags } = await headOf(await from(ada, path, DOCUMENT));
+      expect([path, titles]).toEqual([path, [title]]);
+      expect([path, tags['robots']]).toEqual([path, ['noindex']]);
+      expect([path, canonical]).toEqual([path, []]);
+    }
+  });
+
+  test('the preview has no page that may be indexed, and its sitemap lists none', async () => {
+    for (const path of ['/', '/inbox', '/more', '/settings/general', '/nowhere']) {
+      const { titles, canonical, tags } = await headOf(await preview.request(path, DOCUMENT));
+      expect(titles).toHaveLength(1);
+      expect([path, tags['robots']]).toEqual([path, ['noindex']]);
+      expect([path, canonical]).toEqual([path, []]);
+    }
+    const sitemap = await preview.request('/sitemap.xml');
+    expect(sitemap.status).toBe(200);
+    expect(await sitemap.text()).not.toContain('<loc>');
+  });
+
+  test('the production sitemap lists the home page and nothing else', async () => {
+    const response = await production.request('/sitemap.xml');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toContain('application/xml');
+    const listed = [...(await response.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(
+      ([, url]) => url,
+    );
+    expect(listed).toEqual(['https://tasks.example.test/']);
+  });
+
+  test('robots.txt lets crawlers read the pages, so that they see which not to index', async () => {
+    const response = await production.request('/robots.txt');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toContain('text/plain');
+    expect(await response.text()).toBe(
+      'User-agent: *\nAllow: /\n\nSitemap: https://tasks.example.test/sitemap.xml\n',
+    );
   });
 });
 

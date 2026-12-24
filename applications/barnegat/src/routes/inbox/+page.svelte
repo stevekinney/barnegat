@@ -6,8 +6,4 @@
   let { data, form }: PageProps = $props();
 </script>
 
-<svelte:head>
-  <title>Inbox</title>
-</svelte:head>
-
 <InboxPanel inbox={data.inbox} captureId={data.captureId} {form} />
