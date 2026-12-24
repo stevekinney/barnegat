@@ -11,7 +11,7 @@
   import { getAppearancePreview } from './appearance-context.ts';
   import { catalogRead, keepAnswer } from './catalog.ts';
   import SessionAlert from './session-alert.svelte';
-  import { sessionChangeIn, type SessionChange } from './session-change.ts';
+  import { SESSION_ALERT_ID, sessionChangeIn, type SessionChange } from './session-change.ts';
   import { createSettingSave, shownSetting, type SettingSaveState } from './setting-save.ts';
 
   const host = getCatalogHost();
@@ -42,9 +42,18 @@
     },
     onChange(next) {
       progress = next.status === 'failed' && refusal !== undefined ? { status: 'idle' } : next;
-      preview.picked =
-        progress.status === 'saving' || progress.status === 'failed' ? progress.chosen : undefined;
     },
+  });
+  // Nothing can be saved once the session has changed, so the row shows what is saved and stops. A
+  // pick that had failed goes too: the notice says so, and another try can't save it.
+  const shownProgress = $derived<SettingSaveState<Appearance>>(
+    change === undefined ? progress : { status: 'idle' },
+  );
+  $effect(() => {
+    preview.picked =
+      shownProgress.status === 'saving' || shownProgress.status === 'failed'
+        ? shownProgress.chosen
+        : undefined;
   });
   onDestroy(() => {
     appearance.dispose();
@@ -53,14 +62,18 @@
 </script>
 
 <div class="general" {@attach activateResource(settings)}>
-  {#if change}<SessionAlert {change} lost={refusal !== undefined} plain />{/if}
+  {#if change}<SessionAlert
+      {change}
+      address="/settings/general"
+      lost={refusal !== undefined || progress.status === 'failed'}
+    />{/if}
   {#if settings.data}
-    {const shown = $derived(shownSetting(progress, settings.data.settings.appearance))}
+    {const shown = $derived(shownSetting(shownProgress, settings.data.settings.appearance))}
     <SettingGroup>
       <SettingRow
         label="Appearance"
         saved={shown.saved}
-        failed={progress.status === 'failed'}
+        failed={shownProgress.status === 'failed'}
         onRetry={() => {
           appearance.retry();
         }}
@@ -70,6 +83,8 @@
             id="appearance"
             label="Appearance"
             value={shown.value}
+            disabled={change !== undefined}
+            aria-describedby={change === undefined ? undefined : SESSION_ALERT_ID}
             onValueChange={(value) => {
               appearance.pick(value);
             }}

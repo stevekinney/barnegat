@@ -1,9 +1,16 @@
 // The Inbox page's server side when the person's records can't be reached. The built Worker's tests
 // cover what it does when they can.
 import { afterAll, describe, expect, spyOn, test } from 'bun:test';
+import type { Capture } from '@barnegat/protocol';
+import { z } from 'zod';
 
-import { CAPTURE_ID_AND_PERSON_FIELD, writeCaptureIdAndPerson } from '../browser/capture-form.ts';
-import { captureFromForm, readInboxPage } from './inbox-page.ts';
+import { captureIdOf, draftAfterForm, type CaptureAnswer } from '../browser/capture-draft.ts';
+import {
+  CAPTURE_ID_AND_PERSON_FIELD,
+  readCaptureIdAndPerson,
+  writeCaptureIdAndPerson,
+} from '../browser/capture-form.ts';
+import { captureFromForm, readInboxPage, type SignedIn } from './inbox-page.ts';
 import { operationsFor } from './operations.ts';
 
 const session = {
@@ -32,6 +39,52 @@ function formWith(text: string, idAndPerson?: string): FormData {
   return form;
 }
 
+/** A person's records, which lose the answer to the first capture they save. */
+function forgetful() {
+  const saved = new Map<string, string>();
+  let lost = false;
+  const router = async (_session: unknown, request: Request) => {
+    const call = z
+      .object({ id: z.string(), params: z.object({ id: z.string(), text: z.string() }) })
+      .parse(await request.json());
+    saved.set(call.params.id, call.params.text);
+    if (!lost) {
+      lost = true;
+      throw new Error('The object was reset');
+    }
+    const item: Capture = {
+      ...call.params,
+      kind: 'capture',
+      state: 'unprocessed',
+      capturedAt: '2026-12-23T00:00:00.000Z',
+      version: 1,
+    };
+    return Response.json({ jsonrpc: '2.0', id: call.id, result: { item, version: 1 } });
+  };
+  const signedIn: SignedIn = { session, operations: operationsFor(router, session, 'request-1') };
+  return { saved, signedIn };
+}
+
+/** The value on the Capture button of the page that shows `answer`, with these words in it. */
+function buttonAfter(answer: CaptureAnswer, words?: string): string {
+  const draft = draftAfterForm(answer, crypto.randomUUID());
+  return writeCaptureIdAndPerson({
+    captureId: captureIdOf(words === undefined ? draft : { ...draft, text: words }),
+    personId: session.personId,
+  });
+}
+
+/** Sends a form whose capture is saved and whose answer is lost. */
+async function firstTry() {
+  const { saved, signedIn } = forgetful();
+  const captureId = crypto.randomUUID();
+  const value = writeCaptureIdAndPerson({ captureId, personId: session.personId });
+  const refused = await captureFromForm(formWith('Water the plants', value), signedIn);
+  if (!('status' in refused)) throw new Error('The first try was answered');
+  expect(refused.status).toBe(503);
+  return { saved, signedIn, captureId, answer: refused.data };
+}
+
 describe('the Inbox page, when the records can’t be reached', () => {
   const logged = spyOn(console, 'error').mockImplementation(() => undefined);
   afterAll(() => {
@@ -56,6 +109,21 @@ describe('the Inbox page, when the records can’t be reached', () => {
     });
     expect(logged).toHaveBeenCalledTimes(1);
   });
+
+  test('saves once a capture whose answer was lost, when the form is sent again', async () => {
+    const { saved, signedIn, captureId, answer } = await firstTry();
+    const again = formWith(answer.text, buttonAfter(answer));
+    const answered = await captureFromForm(again, signedIn);
+    expect([...saved]).toEqual([[captureId, 'Water the plants']]);
+    expect(answered).toMatchObject({ savedId: captureId });
+  });
+
+  test('gives different words written in place of such a capture an id of their own', async () => {
+    const { captureId, answer } = await firstTry();
+    const other = readCaptureIdAndPerson(buttonAfter(answer, 'Feed the cat'));
+    expect(other?.captureId).toMatch(/^[0-9a-f-]{36}$/);
+    expect(other?.captureId).not.toBe(captureId);
+  });
 });
 
 describe('a form the Inbox page can’t save', () => {
@@ -78,10 +146,10 @@ describe('a form the Inbox page can’t save', () => {
     'gets its words back when it %s, and nothing is sent',
     async (_label, value, status, message) => {
       calls = 0;
-      expect(await captureFromForm(formWith(text, value), { session, operations })).toMatchObject({
-        status,
-        data: { message, text },
-      });
+      const answer = await captureFromForm(formWith(text, value), { session, operations });
+      // Its id saved nothing, so the next try isn't tied to it.
+      expect(answer).toMatchObject({ status, data: { message, text } });
+      expect(answer).not.toHaveProperty('data.triedCaptureId');
       expect(calls).toBe(0);
     },
   );

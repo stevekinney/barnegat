@@ -22,21 +22,19 @@
     afterSending,
     captureIdOf,
     captureProblem,
+    draftAfterForm,
     keepDraft,
     takeKeptDraft,
-    type CaptureDraft,
+    type CaptureAnswer,
   } from './capture-draft.ts';
   import { CAPTURE_ID_AND_PERSON_FIELD, writeCaptureIdAndPerson } from './capture-form.ts';
   import ApplicationIcon from '../components/application-icon.svelte';
   import { catalogRead, isFault, seedPageRead } from './catalog.ts';
   import { getChanges } from './changes-context.ts';
   import SessionAlert from './session-alert.svelte';
-  import { sessionChangeIn } from './session-change.ts';
+  import { SESSION_ALERT_ID, sessionChangeIn } from './session-change.ts';
 
   type Inbox = OperationOutput<'inbox.list'>;
-  type CaptureResult =
-    | { savedId: string; nextCaptureId: string; message?: undefined; text?: undefined }
-    | { message: string; text: string; savedId?: undefined; nextCaptureId?: undefined };
 
   let {
     inbox,
@@ -47,7 +45,7 @@
     inbox: Inbox | undefined;
     captureId: string;
     /** What the form's action answered, when the page's script didn't send it. */
-    form: CaptureResult | null | undefined;
+    form: CaptureAnswer | null | undefined;
   } = $props();
 
   const FIELD_ID = 'capture-text';
@@ -66,13 +64,11 @@
   const items = $derived((list.data ?? inbox)?.items);
 
   // A capture's id is made before it is sent, so sending it again saves it once.
-  let draft = $state<CaptureDraft>({
-    text: rendered.form?.text ?? '',
-    freshId: rendered.form?.nextCaptureId ?? rendered.captureId,
-    sent: undefined,
-  });
+  let draft = $state(draftAfterForm(rendered.form, rendered.captureId));
   /** What is wrong with the words themselves. */
-  let problem = $state(rendered.form?.message);
+  let problem = $state(
+    rendered.form && 'message' in rendered.form ? rendered.form.message : undefined,
+  );
   /** Why the last save failed, when the words were fine. */
   let failure: unknown = $state.raw();
   let saving = $state(false);
@@ -85,6 +81,21 @@
     sessionChangeIn(failure) ?? sessionChangeIn(list.initialError ?? list.refreshError),
   );
   let kept = $state(false);
+  // Nothing can be captured until the session is this person's again, so the form stops.
+  const blocked = $derived(sessionChange !== undefined);
+  /** What each stopped control says of itself: the notice to a screen reader, and why to a pointer. */
+  const stopped = $derived(
+    blocked
+      ? {
+          disabled: true,
+          'aria-describedby': SESSION_ALERT_ID,
+          title:
+            sessionChange === 'signed-out'
+              ? 'Your session ended. Sign in again to save.'
+              : 'Someone else signed in. Nothing more can be saved here.',
+        }
+      : {},
+  );
 
   function focusField(): void {
     document.getElementById(FIELD_ID)?.focus();
@@ -103,14 +114,19 @@
     if (back !== undefined && draft.text === '') draft = back;
   });
 
-  // From the moment the session is gone, whatever is typed waits for this person to be back.
+  // Once the session is gone, what was typed waits for this person to be back. If this page finds
+  // them back first, it still has the words, so there is nothing to hand back later.
   $effect(() => {
-    if (sessionChange === undefined) return;
-    kept = draft.text !== '' && keepDraft(tabStorage, host.scope, $state.snapshot(draft));
+    if (blocked && draft.text !== '') {
+      kept = keepDraft(tabStorage, host.scope, $state.snapshot(draft));
+    } else if (untrack(() => kept)) {
+      takeKeptDraft(tabStorage, host.scope);
+      kept = false;
+    }
   });
 
   async function save(): Promise<void> {
-    if (saving) return;
+    if (saving || blocked) return;
     problem = captureProblem(draft.text);
     captured = '';
     if (problem !== undefined) {
@@ -138,7 +154,7 @@
     } finally {
       saving = false;
     }
-    keepKeyboard();
+    if (!blocked) keepKeyboard();
   }
 
   async function refresh(): Promise<void> {
@@ -158,7 +174,7 @@
   <PageHeader title="Inbox" />
 
   {#if sessionChange}
-    <SessionAlert change={sessionChange} {kept} />
+    <SessionAlert change={sessionChange} address="/inbox" {kept} />
   {/if}
 
   <!-- Without the page's script the form goes to the page's action, which saves it the same way. -->
@@ -180,6 +196,7 @@
       bind:value={draft.text}
       error={problem}
       autocomplete="off"
+      {...stopped}
       groupClassName="capture-field"
       trailingInteractive
     >
@@ -194,6 +211,7 @@
           value={writeCaptureIdAndPerson({ captureId: captureIdOf(draft), personId: host.scope })}
           loading={saving}
           loadingStatus="Saving…"
+          {...stopped}
         />
       {/snippet}
     </Input>
@@ -240,7 +258,7 @@
       {#snippet illustration()}<ApplicationIcon name="inbox" size={28} />{/snippet}
     </EmptyState>
     <div class="next">
-      <Button variant="secondary" label="Capture something" onclick={focusField} />
+      <Button variant="secondary" label="Capture something" {...stopped} onclick={focusField} />
       <Button variant="secondary" href="/" label="Go to Home" />
     </div>
   {:else if items}
@@ -297,6 +315,27 @@
     background: transparent;
     box-shadow: none;
     font-size: 1rem;
+  }
+
+  /* The design's stopped controls: their own colors at half strength. */
+  .inbox :global(:is(.cinder-input, .cinder-button):disabled) {
+    opacity: 0.5;
+  }
+
+  .inbox :global(.cinder-input:disabled) {
+    color: var(--cinder-text-default);
+  }
+
+  .inbox :global(.cinder-button:disabled) {
+    border-color: var(--cinder-button-border);
+    background: var(--cinder-button-background);
+    color: var(--cinder-button-foreground);
+  }
+
+  .inbox :global(.cinder-button.button-variant-primary:disabled) {
+    border-color: transparent;
+    background: var(--cinder-accent-solid);
+    color: var(--cinder-accent-contrast);
   }
 
   .captured {

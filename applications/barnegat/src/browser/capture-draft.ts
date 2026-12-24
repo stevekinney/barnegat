@@ -12,6 +12,29 @@ export interface CaptureDraft {
   sent: { readonly id: string; readonly text: string } | undefined;
 }
 
+/** What the page's form action answers with, when the browser sent the form itself. */
+export type CaptureAnswer =
+  | { readonly savedId: string; readonly nextCaptureId: string }
+  | {
+      readonly message: string;
+      /** The words, handed back. */
+      readonly text: string;
+      /** The id they were sent with, when they may have been saved under it. */
+      readonly triedCaptureId?: string;
+    };
+
+/** The draft a page starts with. `freshId` is the id the server made for this page's capture. */
+export function draftAfterForm(
+  answer: CaptureAnswer | null | undefined,
+  freshId: string,
+): CaptureDraft {
+  if (!answer) return { text: '', freshId, sent: undefined };
+  if ('savedId' in answer) return { text: '', freshId: answer.nextCaptureId, sent: undefined };
+  const { text, triedCaptureId: id } = answer;
+  // Sending these words again has to name the capture they may already be.
+  return { text, freshId, sent: id === undefined ? undefined : { id, text } };
+}
+
 /** The id to send the words in the field with. */
 export function captureIdOf(draft: Readonly<CaptureDraft>): string {
   return draft.sent?.text === draft.text ? draft.sent.id : draft.freshId;

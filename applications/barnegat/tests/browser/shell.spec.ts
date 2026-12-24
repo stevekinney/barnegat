@@ -1,5 +1,5 @@
 // The journey through the application's own shell, against a running development server.
-import type { Browser, Page } from '@playwright/test';
+import type { Browser, Locator, Page } from '@playwright/test';
 
 import { CAPTURE_ID_AND_PERSON_FIELD } from '../../src/browser/capture-form.ts';
 import { WIDTHS, capture, expect, open, signIn, started, test } from './application.ts';
@@ -7,7 +7,8 @@ import { WIDTHS, capture, expect, open, signIn, started, test } from './applicat
 const main = (page: Page) => page.getByRole('navigation', { name: 'Main' });
 const field = (page: Page) => page.getByRole('textbox', { name: 'Capture a task' });
 const captures = (page: Page) => page.getByRole('list', { name: 'Inbox tasks' });
-const send = (page: Page) => page.getByRole('button', { name: 'Capture', exact: true }).click();
+const captureButton = (page: Page) => page.getByRole('button', { name: 'Capture', exact: true });
+const send = (page: Page) => captureButton(page).click();
 
 /** Signs out in a tab of its own, which ends the browser's one session. */
 async function signOutElsewhere(page: Page): Promise<void> {
@@ -16,6 +17,13 @@ async function signOutElsewhere(page: Page): Promise<void> {
   await other.getByRole('button', { name: 'Sign out' }).click();
   await expect(other.getByRole('heading', { level: 1 })).toHaveText('You’re signed out.');
   await other.close();
+}
+
+/** The control has stopped, and the notice on the page is the reason a screen reader is given. */
+async function expectStopped(control: Locator, reason: string): Promise<void> {
+  await expect(control).toBeDisabled();
+  await expect(control).toHaveAccessibleDescription(new RegExp(reason));
+  await expect(control).toHaveAttribute('title', new RegExp(reason));
 }
 
 /** The words are always there for a screen reader, so being in the page isn't being seen. */
@@ -239,8 +247,16 @@ test.describe('a page left open while the session changes in another tab', () =>
     await field(page).fill('Typed by the first person');
     await send(page);
     await expect(page.getByRole('alert')).toContainText('Someone else signed in');
+    // Another press could only be refused again, so there is nothing left to press but the way on.
     await expect(field(page)).toHaveValue('Typed by the first person');
-    await page.getByRole('button', { name: 'Reload the page' }).click();
+    await expectStopped(field(page), 'Nothing more can be saved here.');
+    await expectStopped(captureButton(page), 'Nothing more can be saved here.');
+    await expectStopped(
+      page.getByRole('button', { name: 'Capture something' }),
+      'Nothing more can be saved here.',
+    );
+    await expect(page.getByRole('link', { name: 'Reload the page' })).toBeFocused();
+    await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { name: 'Your Inbox is clear' })).toBeVisible();
     await started(page);
     await expect(field(page)).toHaveValue('');
@@ -257,7 +273,8 @@ test.describe('a page left open while the session changes in another tab', () =>
     const alert = page.getByRole('alert').filter({ hasText: 'Someone else signed in' });
     await expect(alert).toContainText('That change wasn’t saved. Nothing more can be saved here.');
     await expect(page.getByRole('radio', { name: 'System' })).toBeChecked();
-    await alert.getByRole('button', { name: 'Reload the page' }).click();
+    await expect(page.getByRole('radio', { name: 'Dark' })).toBeDisabled();
+    await alert.getByRole('link', { name: 'Reload the page' }).click();
     await started(page);
     await expect(page.getByRole('radio', { name: 'System' })).toBeChecked();
     await expect(page.getByRole('alert')).toHaveCount(0);
@@ -270,12 +287,44 @@ test.describe('a page left open while the session changes in another tab', () =>
     await page.getByRole('radio', { name: 'Dark' }).click();
     const alert = page.getByRole('alert').filter({ hasText: 'Your session ended' });
     await expect(alert).toContainText('That change wasn’t saved. Sign in again to keep working.');
-    await expect(alert.getByRole('link', { name: 'Sign in again' })).toBeVisible();
+    await expect(alert.getByRole('link', { name: 'Sign in again' })).toBeFocused();
+    await expect(page.getByRole('radiogroup')).toHaveAccessibleDescription(/Sign in again/);
+    await expect(page.getByRole('radio', { name: 'Dark' })).toBeDisabled();
     // The connection is fine and another try can't help, so the row says neither. It shows what
     // is saved.
     await expect(page.getByRole('radio', { name: 'System' })).toBeChecked();
     await expect(page.getByText('Couldn’t save this')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0);
+  });
+
+  test('to nobody, stops offering a pick that had already failed to save', async ({
+    page,
+    context,
+  }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await signIn(page);
+    await open(page, '/settings/general');
+    const other = await context.newPage();
+    await open(other, '/settings/general');
+    // The pick never reaches the server, and by the next read the session is gone.
+    await page.route('**/api/jsonrpc', (route) =>
+      route.request().postData()?.includes('settings.update') === true
+        ? route.abort()
+        : route.fulfill({ status: 401, json: {} }),
+    );
+    await page.getByRole('radio', { name: 'Dark' }).click();
+    await expect(page.getByText('Couldn’t save this')).toBeVisible();
+    await page.getByRole('button', { name: 'Try again' }).focus();
+    await other.getByRole('radio', { name: 'Light' }).click();
+
+    const alert = page.getByRole('alert');
+    await expect(alert).toContainText('Your session ended');
+    await expect(alert).toContainText('That change wasn’t saved. Sign in again to keep working.');
+    await expect(page.getByText('Couldn’t save this')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0);
+    await expect(page.getByRole('radio', { name: 'System' })).toBeChecked();
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark');
+    await expect(alert.getByRole('link', { name: 'Sign in again' })).toBeFocused();
   });
 
   test('to nobody, keeps what was typed until the person is back', async ({ page }) => {
@@ -287,17 +336,94 @@ test.describe('a page left open while the session changes in another tab', () =>
     await expect(alert).toContainText('Your session ended');
     await expect(alert).toContainText('What you typed is kept on this device until you’re back.');
     await expect(field(page)).toHaveValue('Water the plants');
-    await expect(field(page)).toBeFocused();
-    await field(page).press('End');
-    await page.keyboard.type(' twice');
+    await expectStopped(field(page), 'Sign in again to save.');
+    await expectStopped(captureButton(page), 'Sign in again to save.');
+    await expect(alert.getByRole('link', { name: 'Sign in again' })).toBeFocused();
 
     await page.getByRole('link', { name: 'Sign in again' }).click();
     await page.getByRole('link', { name: 'Development sign-in' }).click();
     await page.getByRole('button', { name: `Sign in as ${name}`, exact: true }).click();
     await started(page);
-    await expect(field(page)).toHaveValue('Water the plants twice');
+    await expect(field(page)).toHaveValue('Water the plants');
     await send(page);
-    await expect(captures(page)).toHaveText('Water the plants twice');
+    await expect(captures(page)).toHaveText('Water the plants');
+  });
+
+  test('to nobody and back, stops the form only for as long as that lasts', async ({
+    page,
+    context,
+  }) => {
+    await signIn(page);
+    const other = await context.newPage();
+    await open(other, '/inbox');
+    // The feed says there is something new, and the page is refused when it reads it.
+    await page.route('**/api/jsonrpc', (route) =>
+      route.request().postData()?.includes('inbox.list') === true
+        ? route.fulfill({ status: 401, json: {} })
+        : route.continue(),
+    );
+    await field(page).fill('Half a thought');
+    await capture(other, 'From another tab');
+    await expect(page.getByRole('alert')).toContainText('What you typed is kept on this device');
+    await expect(field(page)).toBeDisabled();
+    await expect(page.getByRole('link', { name: 'Sign in again' })).toBeFocused();
+
+    await page.unroute('**/api/jsonrpc');
+    await capture(other, 'And another');
+    await expect(captures(page)).toContainText('And another');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(field(page)).toHaveValue('Half a thought');
+    await send(page);
+    await expect(captures(page)).toContainText('Half a thought');
+    // It is saved, so it isn't handed back as if it had been lost.
+    await open(page, '/inbox');
+    await expect(captures(page)).toContainText('Half a thought');
+    await expect(field(page)).toHaveValue('');
+  });
+
+  test('to nobody, says so in one bordered line on a wide page, as the design does', async ({
+    page,
+  }) => {
+    await signIn(page);
+    await signOutElsewhere(page);
+    await field(page).fill('Water the plants');
+    await send(page);
+    const alert = page.getByRole('alert');
+    const link = alert.getByRole('link', { name: 'Sign in again' });
+    await expect(alert).toContainText('Your session ended');
+    for (const [viewport, lines] of [
+      [WIDTHS.desktop, 1],
+      [WIDTHS.phone, 3],
+    ] as const) {
+      await page.setViewportSize(viewport);
+      const notice = await alert.evaluate((element) => {
+        const style = getComputedStyle(element);
+        const parts = [...element.querySelectorAll('strong, span, a')];
+        return {
+          height: element.getBoundingClientRect().height,
+          edge: style.borderTopWidth,
+          edgeShows: style.borderTopColor !== style.backgroundColor,
+          icons: element.querySelectorAll('svg').length,
+          colors: new Set(parts.slice(0, 2).map((part) => getComputedStyle(part).color)).size,
+          lines: new Set(parts.map((part) => Math.round(part.getBoundingClientRect().top / 8)))
+            .size,
+        };
+      });
+      expect(notice).toMatchObject({ edge: '1px', edgeShows: true, icons: 0, colors: 1, lines });
+      if (lines === 1) expect(notice.height).toBeLessThan(50);
+    }
+    await expect(link).toHaveCSS('text-decoration-line', 'underline');
+    // Capture is still the page's own button, at half strength.
+    await expect(captureButton(page)).toHaveClass(/button-variant-primary/);
+    await expect(captureButton(page)).toHaveCSS('opacity', '0.5');
+    const own = await page.evaluate(() => {
+      const sample = document.body.appendChild(document.createElement('i'));
+      sample.style.background = 'var(--cinder-accent-solid)';
+      const { backgroundColor } = getComputedStyle(sample);
+      sample.remove();
+      return backgroundColor;
+    });
+    await expect(captureButton(page)).toHaveCSS('background-color', own);
   });
 });
 

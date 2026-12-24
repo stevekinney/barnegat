@@ -7,6 +7,9 @@ import type { CatalogFetch } from '@lostgradient/backchannel/client';
 /** The session ended, or it is someone else's now. */
 export type SessionChange = 'signed-out' | 'someone-else';
 
+/** The notice of it, which describes every control it stops. A page has one. */
+export const SESSION_ALERT_ID = 'session-alert';
+
 class SessionChangedError extends Error {
   constructor(readonly change: SessionChange) {
     super(`The page's session changed: ${change}`);

@@ -30,7 +30,12 @@ export async function readInboxPage({ operations }: Pick<SignedIn, 'operations'>
 export async function captureFromForm(form: FormData, { session, operations }: SignedIn) {
   const entered = form.get('text');
   const text = typeof entered === 'string' ? entered : '';
-  const refuse = (status: number, message: string) => fail(status, { message, text });
+  const refuse = (status: number, message: string, triedCaptureId?: string) =>
+    fail(status, {
+      message,
+      text,
+      ...(triedCaptureId === undefined ? {} : { triedCaptureId }),
+    });
   const refuseUnsavable = () =>
     refuse(422, captureProblem(text) ?? 'That could not be saved. Reload the page and try again.');
   const sent = readCaptureIdAndPerson(form.get(CAPTURE_ID_AND_PERSON_FIELD));
@@ -50,6 +55,7 @@ export async function captureFromForm(form: FormData, { session, operations }: S
   } catch (failure) {
     if (operations.faultOf(failure) === 'Conflict') return refuse(409, CAPTURE_CONFLICT);
     operations.reportFailure(catalog['inbox.capture'], failure);
-    return refuse(503, 'That couldn’t be saved. Try again in a moment.');
+    // It may be saved all the same, with only the answer lost, so another try keeps its id.
+    return refuse(503, 'That couldn’t be saved. Try again in a moment.', input.data.id);
   }
 }
