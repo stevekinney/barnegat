@@ -15,8 +15,6 @@
   import { standingOf } from './list-read.ts';
   import ListTrouble from './list-trouble.svelte';
 
-  const PAGE = 50;
-
   let {
     filter,
     after,
@@ -77,11 +75,6 @@
   const total = $derived(
     count && { all: count.unprocessed, drafts: count.drafts, skipped: count.skipped }[filter],
   );
-  const words = $derived.by(() => {
-    if (after !== undefined)
-      return total === undefined ? 'Newer tasks' : `Newer tasks, ${total} in all`;
-    return total === undefined ? `Oldest ${PAGE}` : `Oldest ${PAGE} of ${total}`;
-  });
   const clear = $derived(
     items.length === 0 &&
       more === undefined &&
@@ -118,7 +111,9 @@
   {/if}
   {#if list && (after !== undefined || more !== undefined)}
     <PageSteps
-      {words}
+      before={list.before}
+      shown={items.length}
+      {total}
       first={after === undefined
         ? undefined
         : { href: inboxAddress({ show: filter }), label: 'Oldest' }}

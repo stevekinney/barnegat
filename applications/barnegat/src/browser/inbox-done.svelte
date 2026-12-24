@@ -16,8 +16,6 @@
   import { standingOf } from './list-read.ts';
   import ListTrouble from './list-trouble.svelte';
 
-  const PAGE = 50;
-
   let {
     after,
     answer,
@@ -88,9 +86,9 @@
     {/if}
     {#if after !== undefined || next !== undefined}
       <PageSteps
-        words={after === undefined
-          ? `Newest ${PAGE} of ${list.total}`
-          : `Older tasks, ${list.total} in all`}
+        before={list.before}
+        shown={list.items.length}
+        total={list.total}
         first={after === undefined
           ? undefined
           : { href: inboxAddress({ show: 'done' }), label: 'Newest' }}

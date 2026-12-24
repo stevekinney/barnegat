@@ -297,6 +297,7 @@ describe('splitting a text into captures', () => {
       const page = catalog['inbox.list'].output.parse(
         (await rpc(name, 'inbox.list', { limit: 3, cursor })).result,
       );
+      expect(page.before).toBe(seen.length);
       seen.push(...page.items.map(({ text }) => text));
       cursor = page.nextCursor ?? undefined;
     } while (cursor !== undefined);
@@ -598,7 +599,7 @@ describe('the Inbox', () => {
     const cursor = first.result?.['nextCursor'];
     const second = await rpc(name, 'inbox.list', { filter: 'skipped', limit: 3, cursor });
     expect(texts(second)).toEqual(['6']);
-    expect(second.result?.['nextCursor']).toBeNull();
+    expect(second.result).toMatchObject({ nextCursor: null, before: 3 });
   });
 
   test('says when a capture was last clarified, and only that', async () => {
@@ -670,7 +671,7 @@ describe('what is done, and capture history', () => {
       const reply = await rpc(name, 'history.list', input);
       expect(texts(reply)).toEqual(found.map(String));
       // Whatever was asked for, an empty answer can be told from an empty history.
-      expect(reply.result?.['total']).toBe(4);
+      expect(reply.result).toMatchObject({ total: 4, matching: found.length, before: 0 });
     });
   }
 
@@ -693,6 +694,10 @@ describe('what is done, and capture history', () => {
         (await rpc(name, operation, { cursor: pageOne.nextCursor })).result,
       );
       expect(pageTwo.nextCursor).toBeNull();
+      // One more closed after the first page was read, and it comes first.
+      expect([pageOne.before, pageTwo.before]).toEqual(
+        operation === 'done.list' ? [0, PAGE_SIZE + 1] : [0, PAGE_SIZE],
+      );
       const seen = [...pageOne.items, ...pageTwo.items].map(({ id: seenId }) => seenId);
       expect(new Set(seen).size).toBe(seen.length);
       expect(seen).toHaveLength(operation === 'done.list' ? PAGE_SIZE + 10 : PAGE_SIZE + 11);
@@ -711,7 +716,8 @@ describe('what is done, and capture history', () => {
     const cursor = one.result?.['nextCursor'];
     const two = await rpc(name, 'history.list', { query: 'KEEP', limit: 3, cursor });
     expect(texts(two)).toEqual(['keep 0']);
-    expect(two.result?.['nextCursor']).toBeNull();
+    expect(one.result).toMatchObject({ before: 0, matching: 4 });
+    expect(two.result).toMatchObject({ nextCursor: null, before: 3, matching: 4 });
   });
 });
 

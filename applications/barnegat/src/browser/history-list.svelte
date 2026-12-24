@@ -15,8 +15,6 @@
   import { standingOf } from './list-read.ts';
   import ListTrouble from './list-trouble.svelte';
 
-  const PAGE = 50;
-
   let {
     address,
     answer,
@@ -70,14 +68,6 @@
   onMount(() => () => {
     onRead(undefined);
   });
-
-  /** How many a search or a filter leaves isn't known, so only the whole history says its size. */
-  const words = $derived.by(() => {
-    if (after !== undefined) {
-      return narrowed ? 'Older captures' : `Older captures, ${list?.total ?? 0} in all`;
-    }
-    return narrowed ? `Newest ${PAGE}` : `Newest ${PAGE} of ${list?.total ?? 0}`;
-  });
 </script>
 
 <div class="history" {@attach activateResource(read)}>
@@ -107,7 +97,9 @@
   {/if}
   {#if list && (after !== undefined || next !== undefined)}
     <PageSteps
-      {words}
+      before={list.before}
+      shown={list.items.length}
+      total={list.matching}
       first={after === undefined
         ? undefined
         : { href: historyAddress({ show, search }), label: 'Newest' }}

@@ -746,10 +746,11 @@ describe('two people', () => {
       expect(await (await from(grace, `${API_PATH}/v1/inbox`, { headers })).json()).toEqual({
         items: [],
         nextCursor: null,
+        before: 0,
         version: 0,
       });
       const listed = await rpc(grace, 'inbox.list', {}, headers);
-      expect(listed.result).toEqual({ items: [], nextCursor: null, version: 0 });
+      expect(listed.result).toEqual({ items: [], nextCursor: null, before: 0, version: 0 });
       const changes = await rpc(grace, 'changes.list', {}, headers);
       expect(changes.result).toMatchObject({ changes: [], cursor: '0' });
       const page = await (await from(grace, `/inbox?personId=${ada.personId}`, { headers })).text();

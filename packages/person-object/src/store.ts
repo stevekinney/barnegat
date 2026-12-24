@@ -159,10 +159,13 @@ export type SettingsResult = {
 export type InboxPage = {
   readonly items: Capture[];
   readonly nextCursor: string | null;
+  /** How many of the list come before this page. */
+  readonly before: number;
   readonly version: number;
 };
 
 export type ClosedPage = InboxPage & { readonly total: number };
+export type HistoryPage = ClosedPage & { readonly matching: number };
 
 export type InboxFilter = (typeof INBOX_FILTERS)[number];
 export type HistoryFilter = (typeof HISTORY_FILTERS)[number];
@@ -190,6 +193,16 @@ const INBOX_CONDITIONS: Readonly<Record<InboxFilter, string>> = {
   drafts: 'AND drafts.id IS NOT NULL',
   skipped: 'AND items.skipped_at IS NOT NULL',
 };
+
+/** What narrows `SELECT_CAPTURES` to captures that left the Inbox for one of `states`. */
+const closedIn = (states: readonly CaptureState[]): string =>
+  `AND items.state IN (${states.map(() => '?').join(', ')}) AND items.closed_version IS NOT NULL`;
+
+/** Whether one place in a list of closed captures is an earlier closing than another. */
+function isEarlier(place: readonly number[], other: readonly number[]): boolean {
+  const index = place.findIndex((part, at) => part !== other[at]);
+  return index !== -1 && Number(place[index]) < Number(other[index]);
+}
 
 /** The states a capture can be in once it has left the Inbox. */
 const CLOSED_STATES = CAPTURE_STATES.filter((state) => state !== 'unprocessed');
@@ -335,12 +348,12 @@ export function createStore(storage: StoreStorage, now: () => number = Date.now)
       .toArray()[0];
   }
 
-  function countStates(states: readonly CaptureState[]): number {
+  /** How many rows `SELECT_CAPTURES` finds that also meet `conditions`. */
+  function countCaptures(conditions: string, ...values: ReadonlyArray<string | number>): number {
     const [row] = sql
       .exec<{ total: number }>(
-        `SELECT COUNT(*) AS total FROM items
-         WHERE kind = 'capture' AND state IN (${states.map(() => '?').join(', ')})`,
-        ...states,
+        `SELECT COUNT(*) AS total FROM (${SELECT_CAPTURES} ${conditions})`,
+        ...values,
       )
       .toArray();
     return row?.total ?? 0;
@@ -353,10 +366,10 @@ export function createStore(storage: StoreStorage, now: () => number = Date.now)
     const limit = input.limit ?? PAGE_SIZE;
     // A place that is a version alone is after everything saved at that version.
     const [after = 0, position = Number.MAX_SAFE_INTEGER] = placeOf(input.cursor ?? '0');
+    const listed = `AND items.state = 'unprocessed' ${INBOX_CONDITIONS[input.filter ?? 'all']}`;
     const rows = sql
       .exec<CaptureRow>(
-        `${SELECT_CAPTURES}
-           AND items.state = 'unprocessed' ${INBOX_CONDITIONS[input.filter ?? 'all']}
+        `${SELECT_CAPTURES} ${listed}
            AND (items.created_version, items.position) > (?, ?)
          ORDER BY items.created_version, items.position
          LIMIT ?`,
@@ -370,6 +383,14 @@ export function createStore(storage: StoreStorage, now: () => number = Date.now)
     return {
       items: page.map(toCapture),
       nextCursor: rows.length > limit && last ? `${last.created_version}.${last.position}` : null,
+      before:
+        input.cursor === undefined
+          ? 0
+          : countCaptures(
+              `${listed} AND (items.created_version, items.position) <= (?, ?)`,
+              after,
+              position,
+            ),
       version: version(),
     };
   }
@@ -378,26 +399,42 @@ export function createStore(storage: StoreStorage, now: () => number = Date.now)
   function listClosed(
     states: readonly CaptureState[],
     input: { cursor?: string; limit?: number; query?: string },
-  ): Omit<ClosedPage, 'total'> {
+  ): Omit<HistoryPage, 'total'> {
     const limit = input.limit ?? PAGE_SIZE;
     const query = input.query ?? '';
     const place = input.cursor === undefined ? [] : placeOf(input.cursor);
-    const rows = sql.exec<CaptureRow>(
-      `${SELECT_CAPTURES}
-         AND items.state IN (${states.map(() => '?').join(', ')})
-         AND items.closed_version IS NOT NULL
-         ${place.length === 0 ? '' : 'AND (items.closed_version, items.created_version, items.position) < (?, ?, ?)'}
-       ORDER BY items.closed_version DESC, items.created_version DESC, items.position DESC`,
-      ...states,
-      ...place,
-    );
-    // SQLite folds the case of English letters only, so the search reads the rows itself. It stops
-    // at the first match past the page, which is how it knows that another page follows.
+    const listed = closedIn(states);
+    const followsPlace =
+      place.length === 0
+        ? ''
+        : 'AND (items.closed_version, items.created_version, items.position) < (?, ?, ?)';
+    const order =
+      'ORDER BY items.closed_version DESC, items.created_version DESC, items.position DESC';
     const found: CaptureRow[] = [];
-    for (const row of rows) {
-      if (!matchesSearch(row.text, query)) continue;
-      found.push(row);
-      if (found.length > limit) break;
+    let before = 0;
+    let matching = 0;
+    if (query.trim() === '') {
+      matching = countCaptures(listed, ...states);
+      const following = countCaptures(`${listed} ${followsPlace}`, ...states, ...place);
+      before = matching - following;
+      found.push(
+        ...sql.exec<CaptureRow>(
+          `${SELECT_CAPTURES} ${listed} ${followsPlace} ${order} LIMIT ?`,
+          ...states,
+          ...place,
+          limit + 1,
+        ),
+      );
+    } else {
+      // SQLite can't search the way `matchesSearch` does, so a search reads the rows itself. It
+      // reads them all, because the page says how many it found.
+      for (const row of sql.exec<CaptureRow>(`${SELECT_CAPTURES} ${listed} ${order}`, ...states)) {
+        if (!matchesSearch(row.text, query)) continue;
+        matching += 1;
+        const at = [Number(row.closed_version), row.created_version, row.position];
+        if (place.length > 0 && !isEarlier(at, place)) before += 1;
+        else if (found.length <= limit) found.push(row);
+      }
     }
     const page = found.slice(0, limit);
     const last = page.at(-1);
@@ -407,6 +444,8 @@ export function createStore(storage: StoreStorage, now: () => number = Date.now)
         found.length > limit && last
           ? `${String(last.closed_version)}.${last.created_version}.${last.position}`
           : null,
+      before,
+      matching,
       version: version(),
     };
   }
@@ -563,17 +602,18 @@ export function createStore(storage: StoreStorage, now: () => number = Date.now)
 
     /** What was checked off or clarified, the last one closed first. */
     listDone(input: { cursor?: string; limit?: number } = {}): ClosedPage {
-      return { ...listClosed(DONE_STATES, input), total: countStates(DONE_STATES) };
+      const { matching, ...page } = listClosed(DONE_STATES, input);
+      return { ...page, total: matching };
     },
 
     /** Every capture that has left the Inbox, or those one filter and one search leave. */
     listHistory(
       input: { filter?: HistoryFilter; query?: string; cursor?: string; limit?: number } = {},
-    ): ClosedPage {
+    ): HistoryPage {
       const { filter = 'all' } = input;
       return {
         ...listClosed(filter === 'all' ? CLOSED_STATES : [filter], input),
-        total: countStates(CLOSED_STATES),
+        total: countCaptures(closedIn(CLOSED_STATES), ...CLOSED_STATES),
       };
     },
 

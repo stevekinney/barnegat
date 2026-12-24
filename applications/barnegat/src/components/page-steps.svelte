@@ -4,12 +4,18 @@
   import { getNavigation } from '@lostgradient/velveteen/navigation';
 
   let {
-    words,
+    before,
+    shown,
+    total,
     first,
     next,
   }: {
-    /** Which part of the list this is, such as `Newest 50 of 120`. */
-    words: string;
+    /** How many of the list come before this part. */
+    before: number;
+    /** How many this part shows. */
+    shown: number;
+    /** How many there are in all, when that is known. */
+    total: number | undefined;
     /** The start of the list, unless this is it. */
     first?: { readonly href: string; readonly label: string } | undefined;
     /** What comes after this, if anything does. */
@@ -17,6 +23,11 @@
   } = $props();
 
   const { goto } = getNavigation();
+
+  const range = $derived(shown === 0 ? undefined : `${before + 1} to ${before + shown}`);
+  const words = $derived(
+    range === undefined || total === undefined ? range : `${range} of ${total}`,
+  );
 
   /**
    * Opens the part from here, so the page can put the keyboard on it. A link's own navigation takes

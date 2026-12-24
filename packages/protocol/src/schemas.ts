@@ -283,6 +283,11 @@ export const inboxGetOutputSchema = z.object({ item: captureSchema });
 /** What the Inbox can be narrowed to. */
 export const INBOX_FILTERS = ['all', 'drafts', 'skipped'] as const;
 
+const countSchema = z.number().int().nonnegative();
+const beforeSchema = countSchema.meta({
+  description: 'How many of the list come before this page. Zero on the first page.',
+});
+
 export const inboxListInputSchema = z.object({
   filter: z.enum(INBOX_FILTERS).optional().meta({
     description:
@@ -296,10 +301,9 @@ export const inboxListInputSchema = z.object({
 export const inboxListOutputSchema = z.object({
   items: z.array(captureSchema).meta({ description: 'Unprocessed captures, oldest first.' }),
   nextCursor: inboxPlaceSchema.nullable().meta({ description: 'Null on the last page.' }),
+  before: beforeSchema,
   version: versionSchema.meta({ description: "The person's version when the page was read." }),
 });
-
-const countSchema = z.number().int().nonnegative();
 
 export const doneListInputSchema = z.object({
   cursor: closedPlaceSchema.optional().meta({
@@ -312,6 +316,7 @@ export const doneListOutputSchema = z.object({
     .array(captureSchema)
     .meta({ description: 'Captures checked off or clarified, the last one closed first.' }),
   nextCursor: closedPlaceSchema.nullable().meta({ description: 'Null on the last page.' }),
+  before: beforeSchema,
   total: countSchema.meta({ description: 'How many there are, over every page.' }),
   version: versionSchema.meta({ description: "The person's version when the page was read." }),
 });
@@ -343,9 +348,13 @@ export const historyListOutputSchema = z.object({
     .array(captureSchema)
     .meta({ description: 'Captures that have left the Inbox, the last one closed first.' }),
   nextCursor: closedPlaceSchema.nullable().meta({ description: 'Null on the last page.' }),
+  before: beforeSchema,
   total: countSchema.meta({
     description:
       'How many captures have left the Inbox, whatever the filter and the search. It tells an empty history from a search that found nothing.',
+  }),
+  matching: countSchema.meta({
+    description: 'How many the filter and the search leave, over every page.',
   }),
   version: versionSchema.meta({ description: "The person's version when the page was read." }),
 });
