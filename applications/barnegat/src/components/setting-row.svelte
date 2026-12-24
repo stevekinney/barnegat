@@ -23,15 +23,21 @@
     failed?: boolean | undefined;
     /** Saves what was picked again. */
     onRetry?: (() => void) | undefined;
-    /** The control. It is told whether its value could not be saved, to mark itself invalid. */
-    control: Snippet<[{ invalid: boolean }]>;
+    /** The control. It is told whether its value could not be saved, to mark itself invalid, and the
+     * id of what says so, to be described by it. */
+    control: Snippet<[{ invalid: boolean; describedBy: string | undefined }]>;
   } = $props();
+
+  const rowId = $props.id();
+  const failureId = `${rowId}-failure`;
 
   let held: HTMLElement | undefined;
 
   function retry(): void {
     // The button goes away as it is pressed, so the keyboard moves to the control it was for.
-    held?.querySelector<HTMLElement>('input, select, textarea, [tabindex="0"]')?.focus();
+    held
+      ?.querySelector<HTMLElement>('input, select, textarea, [role="switch"], [tabindex="0"]')
+      ?.focus();
     onRetry?.();
   }
 </script>
@@ -45,7 +51,7 @@
     {/if}
     {#if description}<span class="description">{description}</span>{/if}
     {#if failed}
-      <span class="failure" role="alert">
+      <span class="failure" role="alert" id={failureId}>
         Couldn’t save this. Check your connection and try again.
       </span>
     {/if}
@@ -56,7 +62,12 @@
     {#if failed && onRetry}
       <Button size="sm" variant="secondary" label="Try again" onclick={retry} />
     {/if}
-    <div class="held" bind:this={held}>{@render control({ invalid: failed })}</div>
+    <div class="held" bind:this={held}>
+      {@render control({
+        invalid: failed,
+        describedBy: failed ? failureId : undefined,
+      })}
+    </div>
   </div>
 </div>
 

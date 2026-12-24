@@ -1,13 +1,13 @@
 <script lang="ts">
-  // Settings, General. It holds the theme; later issues add their own settings.
-  import { catalog } from '@barnegat/protocol';
+  // Settings, General. It holds the theme and the single-key shortcuts; later
+  // issues add their own settings.
+  import { catalog, type OperationOutput } from '@barnegat/protocol';
   import { activateResource, getCatalogHost } from '@lostgradient/backchannel-svelte';
-  import { Alert, Button, ThemeSwitch } from '@lostgradient/cinder';
+  import { Alert, Button, ThemeSwitch, Toggle } from '@lostgradient/cinder';
   import { onDestroy } from 'svelte';
 
   import SettingGroup from '../components/setting-group.svelte';
   import SettingRow from '../components/setting-row.svelte';
-  import type { Appearance } from '../settings/appearance.ts';
   import { getAppearancePreview } from './appearance-context.ts';
   import { catalogRead, keepAnswer } from './catalog.ts';
   import SessionAlert from './session-alert.svelte';
@@ -18,7 +18,10 @@
   const preview = getAppearancePreview();
   const settings = catalogRead(host, catalog['settings.get'], () => ({}));
 
-  let progress: SettingSaveState<Appearance> = $state.raw({ status: 'idle' });
+  const SHORTCUTS_HELP = 'C and / open “Capture or search” when you aren’t typing.';
+
+  type Settings = OperationOutput<'settings.get'>['settings'];
+
   /**
    * The change in the session that the last save was refused for, if it was. That pick is dropped:
    * another try can't save it, so the page goes back to what is saved.
@@ -27,36 +30,52 @@
   const change = $derived(
     refusal ?? sessionChangeIn(settings.initialError ?? settings.refreshError),
   );
-  const appearance = createSettingSave<Appearance>({
-    async save(value) {
-      const update = catalog['settings.update'];
-      refusal = undefined;
-      const answer = await host
-        .call(update.name, { appearance: value })
-        .catch((reason: unknown) => {
+
+  /** One setting that saves as it is picked. */
+  function savedAs<Name extends 'appearance' | 'singleKeyShortcuts'>(name: Name) {
+    type Value = Settings[Name];
+    let progress: SettingSaveState<Value> = $state.raw({ status: 'idle' });
+    const save = createSettingSave<Value>({
+      async save(value) {
+        const update = catalog['settings.update'];
+        refusal = undefined;
+        const answer = await host.call(update.name, { [name]: value }).catch((reason: unknown) => {
           refusal = sessionChangeIn(reason);
           throw reason;
         });
-      const saved = update.output.parse(answer);
-      await keepAnswer(host, catalog['settings.get'], {}, saved);
-    },
-    onChange(next) {
-      progress = next.status === 'failed' && refusal !== undefined ? { status: 'idle' } : next;
-    },
-  });
-  // Nothing can be saved once the session has changed, so the row shows what is saved and stops. A
-  // pick that had failed goes too: the notice says so, and another try can't save it.
-  const shownProgress = $derived<SettingSaveState<Appearance>>(
-    change === undefined ? progress : { status: 'idle' },
-  );
+        const saved = update.output.parse(answer);
+        await keepAnswer(host, catalog['settings.get'], {}, saved);
+      },
+      onChange(next) {
+        progress = next.status === 'failed' && refusal !== undefined ? { status: 'idle' } : next;
+      },
+    });
+    onDestroy(() => {
+      save.dispose();
+    });
+    return {
+      ...save,
+      /** Whether the last pick is lost if the session has changed. */
+      get failed(): boolean {
+        return progress.status === 'failed';
+      },
+      // Nothing can be saved once the session has changed, so the row shows what is saved and stops.
+      // A pick that had failed goes too: the notice says so, and another try can't save it.
+      get progress(): SettingSaveState<Value> {
+        return change === undefined ? progress : { status: 'idle' };
+      },
+    };
+  }
+
+  const appearance = savedAs('appearance');
+  const singleKeys = savedAs('singleKeyShortcuts');
+
   $effect(() => {
+    const { progress } = appearance;
     preview.picked =
-      shownProgress.status === 'saving' || shownProgress.status === 'failed'
-        ? shownProgress.chosen
-        : undefined;
+      progress.status === 'saving' || progress.status === 'failed' ? progress.chosen : undefined;
   });
   onDestroy(() => {
-    appearance.dispose();
     preview.picked = undefined;
   });
 </script>
@@ -65,28 +84,57 @@
   {#if change}<SessionAlert
       {change}
       address="/settings/general"
-      lost={refusal !== undefined || progress.status === 'failed'}
+      lost={refusal !== undefined || appearance.failed || singleKeys.failed}
     />{/if}
   {#if settings.data}
-    {const shown = $derived(shownSetting(shownProgress, settings.data.settings.appearance))}
+    {const saved = $derived(settings.data.settings)}
+    {const theme = $derived(shownSetting(appearance.progress, saved.appearance))}
+    {const keys = $derived(shownSetting(singleKeys.progress, saved.singleKeyShortcuts))}
     <SettingGroup>
       <SettingRow
         label="Appearance"
-        saved={shown.saved}
-        failed={shownProgress.status === 'failed'}
+        saved={theme.saved}
+        failed={appearance.progress.status === 'failed'}
         onRetry={() => {
           appearance.retry();
         }}
       >
-        {#snippet control()}
+        {#snippet control({ invalid, describedBy })}
           <ThemeSwitch
             id="appearance"
             label="Appearance"
-            value={shown.value}
+            value={theme.value}
             disabled={change !== undefined}
-            aria-describedby={change === undefined ? undefined : SESSION_ALERT_ID}
+            aria-invalid={invalid || undefined}
+            aria-describedby={change === undefined ? describedBy : SESSION_ALERT_ID}
             onValueChange={(value) => {
               appearance.pick(value);
+            }}
+          />
+        {/snippet}
+      </SettingRow>
+      <SettingRow
+        label="Single-key shortcuts"
+        description={SHORTCUTS_HELP}
+        saved={keys.saved}
+        failed={singleKeys.progress.status === 'failed'}
+        onRetry={() => {
+          singleKeys.retry();
+        }}
+      >
+        {#snippet control()}
+          <Toggle
+            id="single-key-shortcuts"
+            label="Single-key shortcuts"
+            labelVisible={false}
+            description={SHORTCUTS_HELP}
+            descriptionVisible={false}
+            checked={keys.value}
+            disabled={change !== undefined}
+            onValueChangeRequest={(next) => {
+              singleKeys.pick(next);
+              // The switch follows what is picked, and goes back if that can't be saved.
+              return next;
             }}
           />
         {/snippet}
