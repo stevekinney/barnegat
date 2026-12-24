@@ -78,7 +78,7 @@ function withoutLineMarks(line: string): string {
   return rest;
 }
 
-const onOneLine = (text: string): string => text.replace(/\s+/g, ' ').trim();
+export const onOneLine = (text: string): string => text.replace(/\s+/g, ' ').trim();
 
 /** The words of `markdown` on one line, without the marks that format them. */
 export function plainTextOf(markdown: string): string {
@@ -97,19 +97,4 @@ export function captureLine(markdown: string, maximum = CAPTURE_LINE_MAXIMUM_LEN
   // A clip through the middle of an emoji would leave half of one.
   const kept = space > maximum * 0.6 ? cut.slice(0, space) : cut.replace(/[\ud800-\udbff]$/, '');
   return `${kept.replace(/[\s,.;:]+$/, '')}…`;
-}
-
-const normalized = (text: string): string => onOneLine(text.normalize('NFC').toLowerCase());
-
-/**
- * Whether a capture holds `query`, ignoring case, anywhere in what was typed or in the words as
- * they are shown. An empty query matches everything.
- */
-export function matchesSearch(markdown: string, query: string): boolean {
-  const wanted = normalized(query);
-  return (
-    wanted === '' ||
-    normalized(markdown).includes(wanted) ||
-    normalized(plainTextOf(markdown)).includes(wanted)
-  );
 }

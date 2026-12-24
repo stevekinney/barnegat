@@ -331,7 +331,7 @@ export const historyListInputSchema = z.object({
     .optional()
     .meta({
       description:
-        "Only the captures whose words hold this, in any case. A blank one doesn't narrow.",
+        "Only the captures whose words hold this. Case, accents, punctuation and one wrong letter in a word don't matter. A blank one doesn't narrow.",
     }),
   cursor: closedPlaceSchema.optional().meta({
     description: 'The `nextCursor` of the page before. Leave it out for the first page.',

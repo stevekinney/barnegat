@@ -5,12 +5,7 @@
  * @module domain
  */
 
-export {
-  CAPTURE_LINE_MAXIMUM_LENGTH,
-  captureLine,
-  matchesSearch,
-  plainTextOf,
-} from './capture-text.ts';
+export { CAPTURE_LINE_MAXIMUM_LENGTH, captureLine, plainTextOf } from './capture-text.ts';
 export {
   CAPTURE_EVENTS,
   CAPTURE_SOURCES,
@@ -50,3 +45,4 @@ export {
   type ChangeSubjectKind,
   type RecordKind,
 } from './record-kinds.ts';
+export { matchesSearch, searchExcerpt, type ExcerptPart } from './search.ts';

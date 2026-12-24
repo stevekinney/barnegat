@@ -275,7 +275,7 @@ export const catalog = {
     name: 'history.list',
     summary: 'List capture history',
     description:
-      'Returns the captures that have left the Inbox, the last one closed first, a page at a time. A filter leaves one way of leaving, and a search leaves the captures that hold its words, in any case.',
+      'Returns the captures that have left the Inbox, the last one closed first, a page at a time. A filter leaves one way of leaving, and a search leaves the captures that hold its words, give or take case, accents, punctuation and one wrong letter in a word.',
     input: historyListInputSchema,
     output: historyListOutputSchema,
     permission: { kind: 'scope', scope: 'lists:closed' },

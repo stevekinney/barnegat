@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { captureLine, matchesSearch, plainTextOf } from './index.ts';
+import { captureLine, plainTextOf } from './index.ts';
 
 describe('plainTextOf', () => {
   it.each([
@@ -60,25 +60,5 @@ describe('captureLine', () => {
     expect(captureLine('a'.repeat(200))).toBe(`${'a'.repeat(120)}…`);
     const line = captureLine(`a${'\u{1f600}'.repeat(100)}`);
     expect(line.isWellFormed()).toBe(true);
-  });
-});
-
-describe('matchesSearch', () => {
-  it.each([
-    ['any part of the words', 'Record the podcast intro', 'cast', true],
-    ['words in another case', 'Record the Podcast intro', 'pODCAST', true],
-    ['letters outside English, in another case', 'ÉCRIRE À ZOË', 'écrire à zoë', true],
-    ['an accent typed as two characters', 'café', 'cafe\u0301', true],
-    ['words the writer made bold', '**Call** Ana', 'call ana', true],
-    ['words on two lines', 'Call\nAna', 'call ana', true],
-    ['the address inside a link', '[plan](https://example.com/budget)', 'example.com', true],
-    ['the marks themselves', 'use ** for power', '**', true],
-    ['a wildcard, which is only a character', 'Buy stamps', '%', false],
-    ['a wildcard that is there', '50% off', '0%', true],
-    ['words that are not there', 'Buy stamps', 'envelopes', false],
-    ['spaces around the words', 'Buy stamps', '  stamps  ', true],
-    ['nothing, which matches everything', 'Buy stamps', '   ', true],
-  ])('finds %s', (_label, text, query, found) => {
-    expect(matchesSearch(text, query)).toBe(found);
   });
 });
