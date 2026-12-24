@@ -62,11 +62,32 @@ A page reads through `applications/barnegat/src/browser/catalog.ts` and a server
 
 Every write is one transaction that does three things: it changes the record, moves the person's version forward by one, and adds a row to `changes`. Either all three happen or none do. The version is the key of the `changes` table, so the change row is what moves it.
 
-A create takes an id its client made. Sending the same id with the same input again returns the first result and writes nothing, so a retry or a form sent twice has one effect. The same id with different input is refused with a conflict.
+A create takes an id its client made. Sending the same id with the same input again returns the first result and writes nothing, so a retry or a form sent twice has one effect. The same id with different input is refused with a conflict. A capture's source isn't compared, because the page works it out as it sends.
+
+A call that changes a capture already there names the capture's `version` as the page read it. The rules are in `decideCaptureEvent` in `packages/domain/src/captures.ts`, and they are tried in this order:
+
+- The capture is already where the call would put it: the answer is the capture as it stands, and nothing is written. This is what a retry after a lost answer gets.
+- The capture has changed since that version: `stale_revision`, with the current version. A page that gets this reads the capture again and lets the person decide. It never sends the call again by itself with the new version, because a late tick would then undo somebody's undo.
+- The call doesn't apply to the capture where it stands, such as checking off a discarded one: `conflict`, with a reason such as `capture-discarded`.
 
 The change feed is that table, read through Backchannel. A subscriber names the last version it saw and gets every change after it once, in order, then stays connected for new ones. The feed keeps the last 1,000 rows or seven days, whichever is fewer. A subscriber whose place is older than that gets one `reload` message, which tells the page to fetch everything again, and then the rows still kept.
 
 In the browser, `applications/barnegat/src/browser/live-updates.ts` applies each message to the person's TanStack Query cache: a change drops the queries that read what changed, and the ones on screen fetch again. `READS_BY_CHANGE_KIND` in the catalog says which reads a kind of change makes stale, so add to it when adding a read.
+
+## What a capture keeps
+
+`items` holds a capture as it is now: its words and note exactly as sent, its source, when it was captured, its state, and when it closed. Four more things about it are worth knowing before changing any of this:
+
+- **What happened to it** is in `capture_events`, one row for each time it was checked off, undone, clarified, discarded or restored, with the version and time of that write. Rows are only ever added. Nothing shows this history yet.
+- **Its place** in the Inbox is the version it was captured at, then its position within a split. It never changes, so a capture that comes back stands where it stood. Undoing a tick keeps its skipped mark, and restoring a discarded capture clears it.
+- **An unfinished clarification** is a row in `drafts` that names the capture, so a draft can later belong to something else. `skipped_at` is a column of the capture's.
+- **Its closing place** orders Done and capture history, by the version it closed at. Both use a cursor made of versions, so a capture that closes while somebody pages through them moves nothing.
+
+The Inbox's two filters, its counts, Done and capture history all read these tables. History search matches a capture's words as typed or as shown, in any letter case, and reads the rows itself, because SQLite folds the case of English letters only.
+
+A capture's **Markdown** is stored as typed and only ever turned into HTML by `renderCaptureMarkdown` in `applications/barnegat/src/browser/capture-markdown.ts`. HTML in it is shown as the characters typed, no address that can run survives, and an image from another site is shown as its description so that reading a capture tells nobody. A list's one line comes from `captureLine` in `packages/domain`, which gives plain text. The same module splits a text into captures: a line is a paragraph or a list item that isn't empty, and any other block stays whole.
+
+**Seeding** puts captures in states nothing in production leads to yet: with a draft, skipped, clarified or discarded. Send `POST /api/development/seed-captures`, signed in, with the input `packages/person-object/src/seed-captures.ts` describes. `worker.development.ts` exports a person object that has it, and that object still answers 404 unless `ENVIRONMENT` is `development`.
 
 ## Schema changes
 
@@ -76,7 +97,7 @@ Migrations only add. The Worker deployed before this one keeps answering while t
 
 ## Settings
 
-Each workspace that reads a setting has one `environment-configuration.ts`, with one Zod schema, read through environmentalist from the bindings the runtime hands the Worker. `applications/barnegat` reads `ENVIRONMENT`, `PUBLIC_ORIGIN` and `COMMIT`, and `packages/person-object` reads `PUBLIC_ORIGIN`. The `protocol` and `domain` packages read none. Plain settings are `vars` in `applications/barnegat/wrangler.jsonc`; secrets are set by command and marked secret in the schema, which redacts them wherever the settings are printed.
+Each workspace that reads a setting has one `environment-configuration.ts`, with one Zod schema, read through environmentalist from the bindings the runtime hands the Worker. `applications/barnegat` reads `ENVIRONMENT`, `PUBLIC_ORIGIN` and `COMMIT`, and `packages/person-object` reads `PUBLIC_ORIGIN` and `ENVIRONMENT`, which counts as `production` when it is missing. The `protocol` and `domain` packages read none. Plain settings are `vars` in `applications/barnegat/wrangler.jsonc`; secrets are set by command and marked secret in the schema, which redacts them wherever the settings are printed.
 
 ## Environments and deploying
 
@@ -90,7 +111,7 @@ Each workspace that reads a setting has one `environment-configuration.ts`, with
 
 Each deployed Worker has its own `PEOPLE` namespace, because a namespace belongs to its Worker.
 
-There are two Worker entries. `worker.development.ts` adds the development sign-in and is what `velveteen dev` serves. `worker.ts` has no way to sign in and is the only one that is built for deployment. The build fails if the bundle it makes from `worker.ts` contains the development sign-in.
+There are two Worker entries. `worker.development.ts` adds the development sign-in and seeding, and is what `velveteen dev` serves. `worker.ts` has neither and is the only one that is built for deployment. The build fails if the bundle it makes from `worker.ts` contains either.
 
 `bun run deploy` deploys production and `bun run deploy preview` deploys the preview environment. `applications/barnegat/scripts/deploy.ts` runs these steps, and stops at the first that fails:
 

@@ -61,7 +61,7 @@ Since Velveteen 0.6.0, `velveteen dev` builds server code for Workers, so packag
 
 ## Local data and signing in
 
-`velveteen dev` serves `worker.development.ts`, the Worker entry with the development sign-in. The signed-out page links to it at `/development/sign-in`: pick a person, or add one by name, and the Worker sets a session cookie for them. The sign-in answers only when `ENVIRONMENT` is `development` and the request came from this machine, and the deployed entry, `worker.ts`, doesn't contain it.
+`velveteen dev` serves `worker.development.ts`, the Worker entry with the development sign-in. The signed-out page links to it at `/development/sign-in`: pick a person, or add one by name, and the Worker sets a session cookie for them. The sign-in answers only when `ENVIRONMENT` is `development` and the request came from this machine, and the deployed entry, `worker.ts`, doesn't contain it. The same entry takes captures to seed, so you can see a draft, a skipped capture or a discarded one: `documentation/architecture.md` says how.
 
 Each checkout keeps its own data in `applications/barnegat/.wrangler/state`, which Git ignores: one SQLite file for each person's object and one for the `DIRECTORY` database. It survives a restart, and it goes when the checkout does. Delete the folder to start with nobody.
 
