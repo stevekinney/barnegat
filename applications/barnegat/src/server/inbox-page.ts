@@ -5,6 +5,7 @@ import { catalog, type OperationOutput } from '@barnegat/protocol';
 import { fail } from '@lostgradient/velveteen/server';
 
 import { CAPTURE_CONFLICT, captureProblem } from '../browser/capture-draft.ts';
+import { CAPTURE_ID_AND_PERSON_FIELD, readCaptureIdAndPerson } from '../browser/capture-form.ts';
 import type { ServerOperations } from './operations.ts';
 import { isDrawnFor, type Session } from './session.ts';
 
@@ -30,19 +31,18 @@ export async function captureFromForm(form: FormData, { session, operations }: S
   const entered = form.get('text');
   const text = typeof entered === 'string' ? entered : '';
   const refuse = (status: number, message: string) => fail(status, { message, text });
-  if (!isDrawnFor(session, form.get('person'))) {
+  const refuseUnsavable = () =>
+    refuse(422, captureProblem(text) ?? 'That could not be saved. Reload the page and try again.');
+  const sent = readCaptureIdAndPerson(form.get(CAPTURE_ID_AND_PERSON_FIELD));
+  if (sent === undefined) return refuseUnsavable();
+  if (!isDrawnFor(session, sent.personId)) {
     return refuse(
       409,
       `You’re signed in as ${session.displayName} now, so that wasn’t saved. Press Capture to save it to this Inbox.`,
     );
   }
-  const input = catalog['inbox.capture'].input.safeParse({ id: form.get('id'), text });
-  if (!input.success) {
-    return refuse(
-      422,
-      captureProblem(text) ?? 'That could not be saved. Reload the page and try again.',
-    );
-  }
+  const input = catalog['inbox.capture'].input.safeParse({ id: sent.captureId, text });
+  if (!input.success) return refuseUnsavable();
   try {
     const saved = await operations.call(catalog['inbox.capture'], input.data);
     // The next capture gets its own id.

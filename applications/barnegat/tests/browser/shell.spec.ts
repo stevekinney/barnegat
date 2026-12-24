@@ -1,6 +1,7 @@
 // The journey through the application's own shell, against a running development server.
-import type { Page } from '@playwright/test';
+import type { Browser, Page } from '@playwright/test';
 
+import { CAPTURE_ID_AND_PERSON_FIELD } from '../../src/browser/capture-form.ts';
 import { WIDTHS, capture, expect, open, signIn, started, test } from './application.ts';
 
 const main = (page: Page) => page.getByRole('navigation', { name: 'Main' });
@@ -117,23 +118,75 @@ test('a capture reaches the count, here and in another open tab', async ({ page,
   await expect(waiting).toHaveText('2 captures in the Inbox');
 });
 
-test('a capture works without JavaScript, once for one form', async ({ page, browser }) => {
-  await signIn(page);
-  const state = await page.context().storageState();
+/** The Inbox of whoever `page` is signed in as, in a browser that runs no scripts. */
+async function withoutScripts(page: Page, browser: Browser) {
   const plain = await browser.newContext({
-    storageState: state,
+    storageState: await page.context().storageState(),
     javaScriptEnabled: false,
     ignoreHTTPSErrors: true,
     baseURL: new URL(page.url()).origin,
   });
   const form = await plain.newPage();
+  const sent: URLSearchParams[] = [];
+  form.on('request', (request) => {
+    if (request.method() === 'POST') sent.push(new URLSearchParams(request.postData() ?? ''));
+  });
   await form.goto('/inbox');
-  await form.locator('#capture-text').fill('Written with no script');
-  await form.locator('#capture-text').press('Enter');
-  await expect(form.getByRole('list', { name: 'Inbox tasks' })).toHaveText(
-    'Written with no script',
-  );
-  await plain.close();
+  return { form, sent, close: () => plain.close() };
+}
+
+test.describe('the capture form without JavaScript', () => {
+  const words = 'Written with no script';
+
+  for (const [way, submit] of [
+    ['pressing Capture', send],
+    ['pressing Enter in the field', (form: Page) => field(form).press('Enter')],
+  ] as const) {
+    test(`${way} saves the words, once for one form`, async ({ page, browser }) => {
+      await signIn(page);
+      const { form, sent, close } = await withoutScripts(page, browser);
+      await field(form).fill(words);
+      await submit(form);
+      await expect(captures(form)).toHaveText(words);
+      // The browser sends the same form again.
+      await form.reload();
+      await expect(captures(form)).toHaveText(words);
+      expect(sent).toHaveLength(2);
+      expect(sent[1]?.toString()).toBe(sent[0]?.toString());
+      // The words, and the one value the button carries.
+      expect([...(sent[0]?.keys() ?? [])]).toEqual(['text', CAPTURE_ID_AND_PERSON_FIELD]);
+      await close();
+    });
+
+    test(`${way} on someone else’s page saves nothing, and hands the words back`, async ({
+      page,
+      browser,
+    }) => {
+      await signIn(page);
+      const { form, close } = await withoutScripts(page, browser);
+      await field(form).fill(words);
+      // Another tab of the same browser signs in as someone else.
+      const second = `Browser test ${crypto.randomUUID()}`;
+      const other = await form.context().newPage();
+      await other.goto('/development/sign-in');
+      await other.locator('input[name="displayName"]').fill(second);
+      await other.locator('input[name="displayName"]').press('Enter');
+      await other.waitForURL('**/inbox');
+
+      const answered = form.waitForResponse((response) => response.request().method() === 'POST');
+      await submit(form);
+      expect((await answered).status()).toBe(409);
+      await expect(form.getByText(`You’re signed in as ${second} now`)).toBeVisible();
+      await expect(field(form)).toHaveValue(words);
+      await expect(form.getByRole('heading', { name: 'Your Inbox is clear' })).toBeVisible();
+      // The page is the second person's now, so sending it again is their own choice.
+      await submit(form);
+      await expect(captures(form)).toHaveText(words);
+      await open(page, '/inbox');
+      await expect(page.getByRole('heading', { name: 'Your Inbox is clear' })).toBeVisible();
+      await close();
+    });
+  }
 });
 
 test.describe('a page left open while the session changes in another tab', () => {

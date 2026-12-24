@@ -26,6 +26,7 @@
     takeKeptDraft,
     type CaptureDraft,
   } from './capture-draft.ts';
+  import { CAPTURE_ID_AND_PERSON_FIELD, writeCaptureIdAndPerson } from './capture-form.ts';
   import ApplicationIcon from '../components/application-icon.svelte';
   import { catalogRead, isFault, seedPageRead } from './catalog.ts';
   import { getChanges } from './changes-context.ts';
@@ -170,8 +171,6 @@
       void save();
     }}
   >
-    <!-- Whom the page was drawn for. It can only stop a save, never choose whose Inbox it is for. -->
-    <input type="hidden" name="person" value={host.scope} />
     <Input
       id={FIELD_ID}
       name="text"
@@ -185,13 +184,14 @@
       trailingInteractive
     >
       {#snippet trailing()}
-        <!-- The button carries the capture's id, so the form sends it without the script too. -->
+        <!-- The button says which capture this is and whom the page was drawn for, so the form
+             sends both without the script too. -->
         <Button
           type="submit"
           variant="primary"
           label="Capture"
-          name="id"
-          value={captureIdOf(draft)}
+          name={CAPTURE_ID_AND_PERSON_FIELD}
+          value={writeCaptureIdAndPerson({ captureId: captureIdOf(draft), personId: host.scope })}
           loading={saving}
           loadingStatus="Saving…"
         />

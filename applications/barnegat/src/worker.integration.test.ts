@@ -20,6 +20,11 @@ import {
   PRODUCTION_ENTRY,
   developmentSignInMarkersIn,
 } from '../scripts/build-worker.ts';
+import {
+  CAPTURE_ID_AND_PERSON_FIELD,
+  readCaptureIdAndPerson,
+  writeCaptureIdAndPerson,
+} from './browser/capture-form.ts';
 import { catalogTransports, changeSubscription } from './browser/catalog.ts';
 import { sessionChangeIn } from './browser/session-change.ts';
 import { applyFeedEvent } from './browser/live-updates.ts';
@@ -128,6 +133,37 @@ async function capture(person: SignedIn, text: string): Promise<string> {
   const reply = await rpc(person, 'inbox.capture', { id, text });
   expect(reply.error).toBeUndefined();
   return id;
+}
+
+/** What the Inbox page's own form sends, for the person the page was drawn for. */
+const captureForm = (page: SignedIn, text: string, id = newId()) => ({
+  [CAPTURE_ID_AND_PERSON_FIELD]: writeCaptureIdAndPerson({
+    captureId: id,
+    personId: page.personId,
+  }),
+  text,
+});
+
+/** Sends the Inbox page's form without the page's script, from whoever is signed in. */
+const sendForm = (person: SignedIn, form: Record<string, string>, headers = {}) =>
+  from(person, '/inbox', {
+    method: 'POST',
+    headers: { 'content-type': FORM, ...headers },
+    body: new URLSearchParams(form).toString(),
+  });
+
+/** The form as the Inbox page sends it with these words, read from the page's own markup. */
+async function drawnForm(person: SignedIn, text: string): Promise<Record<string, string>> {
+  const fields: Record<string, string> = {};
+  await new HTMLRewriter()
+    .on('main form [name]', {
+      element: (field) => {
+        fields[field.getAttribute('name') ?? ''] = field.getAttribute('value') ?? '';
+      },
+    })
+    .transform(await from(person, '/inbox'))
+    .text();
+  return { ...fields, text };
 }
 
 const inboxOf = async (person: SignedIn) =>
@@ -468,11 +504,7 @@ describe('a signed-in person', () => {
   test('captures through the page’s action, and the Inbox then shows it', async () => {
     const ada = await signIn();
     const id = newId();
-    const response = await from(ada, '/inbox', {
-      method: 'POST',
-      headers: { 'content-type': FORM },
-      body: new URLSearchParams({ id, text: 'Call the dentist' }).toString(),
-    });
+    const response = await sendForm(ada, captureForm(ada, 'Call the dentist', id));
     expect(response.status).toBe(200);
     expect(await response.text()).toContain('Call the dentist');
     const inbox = await inboxOf(ada);
@@ -482,36 +514,41 @@ describe('a signed-in person', () => {
 
   test('a form sent twice saves one capture', async () => {
     const ada = await signIn();
-    const body = new URLSearchParams({ id: newId(), text: 'Buy stamps' }).toString();
+    const form = await drawnForm(ada, 'Buy stamps');
+    // The words, and one value that names both the capture and the person.
+    expect(Object.keys(form).toSorted()).toEqual([CAPTURE_ID_AND_PERSON_FIELD, 'text']);
+    expect(readCaptureIdAndPerson(form[CAPTURE_ID_AND_PERSON_FIELD])).toMatchObject({
+      personId: ada.personId,
+    });
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      const response = await from(ada, '/inbox', {
-        method: 'POST',
-        headers: { 'content-type': FORM },
-        body,
-      });
-      expect(response.status).toBe(200);
+      expect((await sendForm(ada, form)).status).toBe(200);
     }
     expect(await textsOf(ada)).toEqual(['Buy stamps']);
     expect((await inboxOf(ada)).version).toBe(1);
   });
 
   test.each([
-    ['blank words', () => ({ id: newId(), text: '   ' }), 422, 'Enter something to capture.'],
-    ['no id', () => ({ text: 'No id' }), 422, 'could not be saved'],
+    ['blank words', (ada: SignedIn) => captureForm(ada, '   '), 'Enter something to capture.'],
     [
       'too many words',
-      () => ({ id: newId(), text: 'a'.repeat(10_001) }),
-      422,
+      (ada: SignedIn) => captureForm(ada, 'a'.repeat(10_001)),
       'at most 10,000 characters',
     ],
-  ])('the action refuses %s and saves nothing', async (_label, form, status, message) => {
+    ['no id and no person', () => ({ text: 'Neither' }), 'could not be saved'],
+    [
+      'an id with no person',
+      () => ({ [CAPTURE_ID_AND_PERSON_FIELD]: newId(), text: 'Nobody' }),
+      'could not be saved',
+    ],
+    [
+      'an id that is not one',
+      (ada: SignedIn) => captureForm(ada, 'A strange id', 'first'),
+      'could not be saved',
+    ],
+  ])('the action refuses %s and saves nothing', async (_label, form, message) => {
     const ada = await signIn();
-    const response = await from(ada, '/inbox', {
-      method: 'POST',
-      headers: { 'content-type': FORM },
-      body: new URLSearchParams(form()).toString(),
-    });
-    expect(response.status).toBe(status);
+    const response = await sendForm(ada, form(ada));
+    expect(response.status).toBe(422);
     expect(await response.text()).toContain(message);
     expect(await inboxOf(ada)).toMatchObject({ items: [], version: 0 });
   });
@@ -519,11 +556,7 @@ describe('a signed-in person', () => {
   test('the action refuses an id that was already used for different words', async () => {
     const ada = await signIn();
     const id = await capture(ada, 'The first words');
-    const response = await from(ada, '/inbox', {
-      method: 'POST',
-      headers: { 'content-type': FORM },
-      body: new URLSearchParams({ id, text: 'Different words' }).toString(),
-    });
+    const response = await sendForm(ada, captureForm(ada, 'Different words', id));
     expect(response.status).toBe(409);
     expect(await response.text()).toContain('already saved with different words');
     expect(await textsOf(ada)).toEqual(['The first words']);
@@ -602,7 +635,7 @@ describe('a request with no session', () => {
     const action = await development.request('/inbox', {
       method: 'POST',
       headers: { 'content-type': FORM, origin: development.address },
-      body: new URLSearchParams({ id, text: 'No session' }).toString(),
+      body: new URLSearchParams(captureForm(ada, 'No session', id)).toString(),
     });
     expect(action.status).toBe(401);
     expect(await inboxOf(ada)).toMatchObject({ items: [], version: 0 });
@@ -670,15 +703,11 @@ describe('two people', () => {
     const grace = await signIn();
     await capture(ada, 'Only Ada');
 
-    const viaAction = await from(grace, '/inbox', {
-      method: 'POST',
-      headers: { 'content-type': FORM, ...naming(ada) },
-      body: new URLSearchParams({
-        id: newId(),
-        text: 'From Grace',
-        personId: ada.personId,
-      }).toString(),
-    });
+    const viaAction = await sendForm(
+      grace,
+      { ...captureForm(grace, 'From Grace'), personId: ada.personId, person: ada.personId },
+      naming(ada),
+    );
     expect(viaAction.status).toBe(200);
     const viaCall = await rpc(
       grace,
@@ -709,13 +738,11 @@ describe('two people', () => {
     expect(await sessionChangeOf(changeSubscription(left, 0).connect())).toBe('someone-else');
     // The form the page has without its script, which carries the person it was drawn for.
     const text = 'Typed on Ada’s page';
-    const form = await from(grace, '/inbox', {
-      method: 'POST',
-      headers: { 'content-type': FORM },
-      body: new URLSearchParams({ id: newId(), text, person: ada.personId }).toString(),
-    });
+    const form = await sendForm(grace, await drawnForm(ada, text));
     expect(form.status).toBe(409);
-    expect(await form.text()).toContain(`value="${text}"`);
+    const answer = await form.text();
+    expect(answer).toContain(`value="${text}"`);
+    expect(answer).toContain(`You’re signed in as ${grace.name} now, so that wasn’t saved.`);
 
     for (const person of [ada, grace]) {
       expect(await inboxOf(person)).toMatchObject({ items: [], version: 0 });
@@ -913,7 +940,7 @@ describe('the address a request is sent to', () => {
 });
 
 describe('a write from another site', () => {
-  const writes: Array<[string, string, string, (id: string) => string]> = [
+  const writes: Array<[string, string, string, (id: string, person: SignedIn) => string]> = [
     [
       'a call',
       `${API_PATH}/jsonrpc`,
@@ -932,7 +959,12 @@ describe('a write from another site', () => {
       JSON_BODY,
       () => JSON.stringify({ text: 'Forged' }),
     ],
-    ['a form', '/inbox', FORM, (id) => new URLSearchParams({ id, text: 'Forged' }).toString()],
+    [
+      'a form',
+      '/inbox',
+      FORM,
+      (id, ada) => new URLSearchParams(captureForm(ada, 'Forged', id)).toString(),
+    ],
   ];
 
   test.each(writes)('%s is refused and changes nothing', async (_label, path, type, body) => {
@@ -950,7 +982,7 @@ describe('a write from another site', () => {
           'content-type': type,
           ...(origin === undefined ? {} : { origin }),
         },
-        body: body(newId()),
+        body: body(newId(), ada),
       });
       expect(response.status).toBe(403);
       expect(await response.text()).toBe('{"error":"cross_origin"}');
