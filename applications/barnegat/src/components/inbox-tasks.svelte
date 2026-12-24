@@ -37,15 +37,12 @@
     {#each items as item (item.id)}
       <li>
         <div class="task">
+          <!-- The box shows what is being saved, so a press can check it and only a failure clears it. -->
           <Checkbox
             id={`inbox-box-${item.id}`}
             aria-labelledby={`inbox-title-${item.id}`}
-            checked={isTicked(item)}
-            onValueChangeRequest={() => {
-              onTick(item);
-              // The box follows what was saved.
-              return isTicked(item);
-            }}
+            bind:checked={() => isTicked(item), () => onTick(item)}
+            onValueChangeRequest={() => true}
             {...stopped}
           />
           <!-- A press anywhere on the words checks the box. Only the first line names it. -->
@@ -115,6 +112,7 @@
   }
 
   .title {
+    max-inline-size: 50ch;
     font-size: var(--cinder-text-base);
     font-weight: var(--cinder-font-medium);
   }

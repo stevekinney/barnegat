@@ -1,6 +1,7 @@
 <script lang="ts">
   // The way through a long list: which part is open, back to its start, and on to the next part.
   import { Button } from '@lostgradient/cinder';
+  import { getNavigation } from '@lostgradient/velveteen/navigation';
 
   let {
     words,
@@ -14,19 +15,44 @@
     /** What comes after this, if anything does. */
     next?: { readonly href: string; readonly label: string } | undefined;
   } = $props();
+
+  const { goto } = getNavigation();
+
+  /**
+   * Opens the part from here, so the page can put the keyboard on it. A link's own navigation takes
+   * the keyboard to the top of the document. Any other kind of press is the browser's.
+   */
+  function step(event: MouseEvent, href: string): void {
+    const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+    if (event.button !== 0 || modified) return;
+    event.preventDefault();
+    void goto(href, { keepFocus: true });
+  }
 </script>
 
 <nav aria-label="Pages">
   <span>{words}</span>
   <div>
     {#if first}
-      <Button variant="secondary" href={first.href}>
+      <Button
+        variant="secondary"
+        href={first.href}
+        onclick={(event) => {
+          step(event, first.href);
+        }}
+      >
         <span aria-hidden="true">←</span>
         {first.label}
       </Button>
     {/if}
     {#if next}
-      <Button variant="secondary" href={next.href}>
+      <Button
+        variant="secondary"
+        href={next.href}
+        onclick={(event) => {
+          step(event, next.href);
+        }}
+      >
         {next.label}
         <span aria-hidden="true">→</span>
       </Button>

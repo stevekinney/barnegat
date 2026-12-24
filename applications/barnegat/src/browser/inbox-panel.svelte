@@ -56,6 +56,7 @@
 
   const FIELD_ID = 'capture-text';
 
+  const PROBLEM_ID = 'capture-problem';
   const LIST_ID = 'inbox-list';
 
   const host = getCatalogHost();
@@ -326,7 +327,8 @@
       oninput={() => {
         problem = undefined;
       }}
-      error={problem}
+      aria-invalid={problem === undefined ? undefined : true}
+      aria-describedby={problem === undefined ? undefined : PROBLEM_ID}
       autocomplete="off"
       {...stopped}
       groupClassName="capture-field"
@@ -347,6 +349,7 @@
         />
       {/snippet}
     </Input>
+    {#if problem}<p class="problem" id={PROBLEM_ID} role="alert">{problem}</p>{/if}
     {#if counted}<p class="counted">{counted}</p>{/if}
     {#snippet said()}{#if captured}Captured “{captured.text}”.{/if}{/snippet}
     <div role="status">
@@ -403,7 +406,6 @@
         isGone={(item) => (left.get(item.id) ?? 0) >= item.version}
         onTick={(item, beside) => void checkOff(item, beside)}
         onRead={hearList}
-        {focusField}
         {keepKeyboard}
       />
     {/key}
@@ -518,14 +520,10 @@
     margin: 0;
   }
 
-  /* The message under the field, as every refused field in the design has it. */
-  .inbox :global(.cinder-input-field__error) {
-    margin-block-start: calc(var(--page-gap) - var(--cinder-space-1));
+  .problem {
+    margin: var(--page-gap) 0 0;
+    color: var(--cinder-status-danger-text);
     font-size: var(--cinder-text-sm);
     font-weight: var(--cinder-font-medium);
-  }
-
-  .inbox :global(.cinder-input-field__error > svg) {
-    display: none;
   }
 </style>

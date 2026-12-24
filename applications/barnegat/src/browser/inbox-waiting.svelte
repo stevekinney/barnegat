@@ -28,7 +28,6 @@
     isGone,
     onTick,
     onRead,
-    focusField,
     keepKeyboard,
   }: {
     filter: InboxFilter;
@@ -45,7 +44,6 @@
     onTick: (item: Capture, beside: Capture | undefined) => void;
     /** Tells the page each time the list is read, or fails to be. */
     onRead: (failure: unknown, list: OperationOutput<'inbox.list'> | undefined) => void;
-    focusField: () => void;
     keepKeyboard: () => void;
   } = $props();
 
@@ -106,7 +104,7 @@
   {:else if list === undefined}
     <!-- The alert above says why there is nothing here. -->
   {:else if clear}
-    <InboxClear lastClarifiedAt={count?.lastClarifiedAt ?? null} {clock} {stopped} {focusField} />
+    <InboxClear lastClarifiedAt={count?.lastClarifiedAt ?? null} {clock} />
   {:else if items.length > 0}
     <InboxTasks {items} {clock} {isTicked} {stopped} onTick={tick} />
     <p class="hint">

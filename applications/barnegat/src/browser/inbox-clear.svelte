@@ -8,13 +8,9 @@
   let {
     lastClarifiedAt,
     clock,
-    stopped,
-    focusField,
   }: {
     lastClarifiedAt: string | null;
     clock: PersonClock;
-    stopped: { disabled?: boolean; 'aria-describedby'?: string; title?: string };
-    focusField: () => void;
   } = $props();
 </script>
 
@@ -23,10 +19,7 @@
 </EmptyState>
 <div class="next">
   {#if lastClarifiedAt !== null}<p>{lastClarifiedLabel(lastClarifiedAt, clock)}</p>{/if}
-  <div class="buttons">
-    <Button variant="secondary" label="Capture something" {...stopped} onclick={focusField} />
-    <Button variant="secondary" href="/" label="Go to Home" />
-  </div>
+  <Button variant="secondary" href="/" label="Go to Home" />
 </div>
 
 <style>
@@ -36,13 +29,6 @@
     gap: 10px;
     align-items: center;
     text-align: center;
-  }
-
-  .buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--cinder-space-2);
-    justify-content: center;
   }
 
   p {
