@@ -10,6 +10,8 @@ import { z } from 'zod';
 
 export const environmentSchema = z.object({
   PUBLIC_ORIGIN: publicOriginSchema,
+  // Read only by the development Worker's object. One that isn't told counts as deployed.
+  ENVIRONMENT: z.enum(['development', 'preview', 'production']).default('production'),
 });
 
 export type PersonObjectEnvironment = Environment<typeof environmentSchema>;

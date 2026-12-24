@@ -24,6 +24,7 @@ import {
   createOperationHandler,
   type AuthenticatedPrincipal,
   type OperationHandler,
+  type OperationHandlerMount,
 } from '@lostgradient/backchannel';
 import { z } from 'zod';
 import { MIGRATIONS } from '../migrations/index.ts';
@@ -168,7 +169,7 @@ export class Person extends DurableObject<Record<string, unknown>> {
       interceptors: [reportingFailures(host.reportFailure)],
       faultPolicy,
       scopeVocabulary,
-      mounts: restMounts(),
+      mounts: this.mounts(host),
       // Nothing here is public: the router has already verified whoever reaches this object.
       publicPaths: [],
       discoveryInfo: { title: DOCUMENT_TITLE, version: DOCUMENT_VERSION },
@@ -195,6 +196,11 @@ export class Person extends DurableObject<Record<string, unknown>> {
   /** The migrations this object runs. A test replaces them to stand in for a later deploy. */
   protected migrations(): readonly Migration[] {
     return MIGRATIONS;
+  }
+
+  /** What answers beside the catalog's own routes. The development Worker's object adds to it. */
+  protected mounts(_host: PersonHost): OperationHandlerMount[] {
+    return restMounts();
   }
 
   /**

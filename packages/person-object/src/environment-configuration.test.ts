@@ -11,7 +11,14 @@ describe("a person object's settings", () => {
       PEOPLE: {},
     });
     expect(settings.publicOrigin).toBe('https://tasks.example.test');
-    expect(Object.keys(settings)).toEqual(['publicOrigin']);
+    expect(settings.environment).toBe('production');
+    expect(Object.keys(settings).toSorted()).toEqual(['environment', 'publicOrigin']);
+  });
+
+  test('count an object that is not told where it runs as deployed', () => {
+    expect(resolveEnvironment({ PUBLIC_ORIGIN: 'https://tasks.example.test' }).environment).toBe(
+      'production',
+    );
   });
 
   test.each([

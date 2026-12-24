@@ -14,6 +14,11 @@ import {
 } from '@barnegat/protocol';
 import type { FaultCode } from '@lostgradient/backchannel';
 import { z } from 'zod';
+import {
+  DEVELOPMENT_SEED_PATH,
+  seedCapturesOutputSchema,
+  type SeedCapturesInput,
+} from './seed-captures.ts';
 import { errorOf, itemOf, rpcReplySchema, streamOf, type RpcReply } from './testing/replies.ts';
 import { readFrames } from './testing/server-sent-events.ts';
 
@@ -26,7 +31,7 @@ beforeAll(async () => {
   worker = await startWorker({
     entry: new URL('./testing/harness-worker.ts', import.meta.url).pathname,
     durableObjects: { PEOPLE: { className: 'Person', useSQLite: true } },
-    bindings: { PUBLIC_ORIGIN: ORIGIN },
+    bindings: { PUBLIC_ORIGIN: ORIGIN, ENVIRONMENT: 'development' },
   });
 });
 
@@ -85,6 +90,18 @@ async function rpc(caller: Caller, method: string, params: unknown): Promise<Rpc
   return rpcReplySchema.parse(await response.json());
 }
 
+const seedRequest = (caller: Caller, body: unknown) =>
+  send(caller, DEVELOPMENT_SEED_PATH, { method: 'POST', body });
+
+/** Adds one capture in any state, and returns the input that names it as it stands. */
+async function seeded(person: string, closed?: SeedCapturesInput['captures'][number]['closed']) {
+  const input: SeedCapturesInput = { captures: [{ text: 'Seeded', closed }] };
+  const response = await seedRequest({ person }, input);
+  const [item] = seedCapturesOutputSchema.parse(await response.json()).items;
+  if (item === undefined) throw new Error('Nothing was seeded');
+  return { id: item.id, version: item.version };
+}
+
 /** A value as a client would write it into a URL. */
 const written = (value: unknown): string =>
   typeof value === 'string' ? value : JSON.stringify(value);
@@ -140,7 +157,51 @@ type OperationCase = {
   /** What a second person gets when they send the first person's valid input. */
   secondPerson: (reply: RpcReply, captureId: string) => void;
   /** Each fault the entry declares, with the input that triggers it. */
-  faults: Partial<Record<FaultCode, (captureId: string) => Record<string, unknown>>>;
+  faults: Partial<
+    Record<
+      FaultCode,
+      (
+        captureId: string,
+        person: string,
+      ) => Record<string, unknown> | Promise<Record<string, unknown>>
+    >
+  >;
+};
+
+/** What a second person gets for an operation on one record: the answer for an id nobody has. */
+const notTheirs = (reply: RpcReply): void => {
+  expect(reply.error?.data).toMatchObject({ weftCode: 'NotFound', httpStatus: 404 });
+};
+
+/** Checking off, undoing that and restoring take the same input and answer the same faults. */
+const captureChange = (refusedWhen: 'discarded' | 'done'): OperationCase => ({
+  valid: (captureId) => ({ id: captureId, version: 1 }),
+  invalid: [
+    { id: 'not-an-id', version: 1 },
+    { id: newId() },
+    { id: newId(), version: 0 },
+    { id: newId(), version: 1, state: 'done' },
+  ],
+  secondPerson: notTheirs,
+  faults: {
+    NotFound: () => ({ id: newId(), version: 1 }),
+    Conflict: (_captureId, person) => seeded(person, { state: refusedWhen }),
+    // The capture has moved on since the version this names.
+    StaleRevision: async (_captureId, person) => ({
+      ...(await seeded(person, { state: 'clarified' })),
+      version: 1,
+    }),
+  },
+});
+
+const emptyClosedPage = { items: [], nextCursor: null, total: 0, version: 0 };
+const EMPTY_COUNT = {
+  unprocessed: 0,
+  drafts: 0,
+  skipped: 0,
+  oldestCapturedAt: null,
+  lastClarifiedAt: null,
+  version: 0,
 };
 
 const cases: Record<OperationName, OperationCase> = {
@@ -151,19 +212,59 @@ const cases: Record<OperationName, OperationCase> = {
     secondPerson: (reply) => expect(reply.result?.['version']).toBe(1),
     faults: { Conflict: (captureId) => ({ id: captureId, text: 'Different words' }) },
   },
+  'inbox.split': {
+    valid: () => ({
+      captures: [
+        { id: newId(), text: 'Buy stamps' },
+        { id: newId(), text: 'Call Ana' },
+      ],
+    }),
+    invalid: [
+      {},
+      { captures: [] },
+      { captures: [{ id: newId(), text: 'Only one' }] },
+      { captures: 'Buy stamps' },
+    ],
+    secondPerson: (reply) => expect(reply.result?.['version']).toBe(1),
+    faults: {
+      Conflict: (captureId) => ({
+        captures: [
+          { id: newId(), text: 'New' },
+          { id: captureId, text: 'Under a used id' },
+        ],
+      }),
+    },
+  },
+  'inbox.complete': captureChange('discarded'),
+  'inbox.reopen': captureChange('discarded'),
+  'inbox.restore': captureChange('done'),
+  'done.list': {
+    valid: () => ({}),
+    invalid: [{ limit: 0 }, { cursor: '41' }, { owner: 'someone' }],
+    secondPerson: (reply) => expect(reply.result).toEqual(emptyClosedPage),
+    faults: {},
+  },
+  'history.list': {
+    valid: () => ({ filter: 'all', query: 'first person' }),
+    invalid: [
+      { filter: 'unprocessed' },
+      { query: 'a'.repeat(201) },
+      { cursor: '41' },
+      { owner: 'someone' },
+    ],
+    secondPerson: (reply) => expect(reply.result).toEqual(emptyClosedPage),
+    faults: {},
+  },
   'inbox.count': {
     valid: () => ({}),
     invalid: [{ limit: 1 }, { person: 'someone' }],
-    secondPerson: (reply) => expect(reply.result).toEqual({ unprocessed: 0, version: 0 }),
+    secondPerson: (reply) => expect(reply.result).toEqual(EMPTY_COUNT),
     faults: {},
   },
   'inbox.get': {
     valid: (captureId) => ({ id: captureId }),
     invalid: [{}, { id: 'not-an-id' }, { id: newId(), extra: true }],
-    secondPerson: (reply) => {
-      expect(reply.error?.data.weftCode).toBe('NotFound');
-      expect(reply.error?.data.httpStatus).toBe(404);
-    },
+    secondPerson: notTheirs,
     faults: { NotFound: () => ({ id: newId() }) },
   },
   'inbox.list': {
@@ -178,7 +279,12 @@ const cases: Record<OperationName, OperationCase> = {
     invalid: [{ person: 'someone' }],
     secondPerson: (reply) => {
       expect(reply.result).toEqual({
-        settings: { timeZone: 'America/Los_Angeles', timeZoneKnown: false, appearance: 'system' },
+        settings: {
+          timeZone: 'America/Los_Angeles',
+          timeZoneKnown: false,
+          appearance: 'system',
+          singleKeyShortcuts: true,
+        },
         version: 0,
       });
     },
@@ -241,7 +347,8 @@ describe.each(OPERATION_NAMES)('%s', (name) => {
     if (isUnary(name)) {
       const reply = await rpc({ person, scopes: scope }, name, input);
       // The capture this input names does not exist for a fresh person; being let in is the point.
-      if (name === 'inbox.get') expect(reply.error?.data.weftCode).toBe('NotFound');
+      if (entry.faults.some((fault) => fault === 'NotFound'))
+        expect(reply.error?.data.weftCode).toBe('NotFound');
       else expect(reply.error).toBeUndefined();
     } else {
       const opened = await subscribe({ person, scopes: scope });
@@ -295,7 +402,7 @@ describe.each(OPERATION_NAMES)('%s', (name) => {
       const person = somebody();
       const captureId = newId();
       await rpc({ person }, 'inbox.capture', { id: captureId, text: 'The first words' });
-      const input = trigger(captureId);
+      const input = await trigger(captureId, person);
       const overRpc = await rpc({ person }, name, input);
       expect(overRpc.error?.data.weftCode).toBe(fault);
       const overRest = await rest({ person }, name, input);
@@ -305,6 +412,39 @@ describe.each(OPERATION_NAMES)('%s', (name) => {
 });
 
 describe("a second person asking for the first person's record", () => {
+  it('cannot check it off, undo that or restore it, on any transport', async () => {
+    const first = somebody();
+    const second = somebody();
+    for (const [name, state] of [
+      ['inbox.complete', undefined],
+      ['inbox.reopen', 'done'],
+      ['inbox.restore', 'discarded'],
+    ] as const) {
+      const input = await seeded(first, state && { state });
+      const before = await rpc({ person: first }, 'inbox.get', { id: input.id });
+      const theirs = await rest({ person: second }, name, input);
+      expect(theirs.status).toBe(404);
+      expect(await theirs.text()).toBe('{"error":"not_found"}');
+      expect((await rpc({ person: second }, name, input)).error?.data.weftCode).toBe('NotFound');
+      expect(await rpc({ person: first }, 'inbox.get', { id: input.id })).toEqual(before);
+    }
+  });
+
+  it('finds nothing of it in their own lists, history or search', async () => {
+    const first = somebody();
+    const second = somebody();
+    await seeded(first, { state: 'done' });
+    await seeded(first);
+    for (const [name, input] of [
+      ['inbox.list', {}],
+      ['done.list', {}],
+      ['history.list', { query: 'Seeded' }],
+    ] as const) {
+      expect((await rpc({ person: first }, name, input)).result?.['items']).toHaveLength(1);
+      expect((await rpc({ person: second }, name, input)).result?.['items']).toEqual([]);
+    }
+  });
+
   it('gets 404 over REST and JSON-RPC, the same as for an id nobody has', async () => {
     const first = somebody();
     const second = somebody();
@@ -333,7 +473,7 @@ describe('the count of the Inbox', () => {
     const listed = await rpc({ person }, 'inbox.list', {});
     expect(listed.result?.['items']).toHaveLength(PAGE_SIZE);
     const counted = await rpc({ person }, 'inbox.count', {});
-    expect(counted.result).toEqual({ unprocessed: total, version: total });
+    expect(counted.result).toMatchObject({ unprocessed: total, version: total });
   });
 
   it('counts a capture sent twice once', async () => {
@@ -342,7 +482,7 @@ describe('the count of the Inbox', () => {
     await rpc({ person }, 'inbox.capture', capture);
     await rpc({ person }, 'inbox.capture', capture);
     const counted = await rpc({ person }, 'inbox.count', {});
-    expect(counted.result).toEqual({ unprocessed: 1, version: 1 });
+    expect(counted.result).toMatchObject({ unprocessed: 1, version: 1 });
   });
 });
 
@@ -385,6 +525,9 @@ describe('one operation over each transport', () => {
     for (const [name, input] of [
       ['inbox.list', {}],
       ['inbox.count', {}],
+      ['inbox.list', { filter: 'skipped', limit: 1 }],
+      ['done.list', {}],
+      ['history.list', { filter: 'done', query: 'One & only?', limit: 2 }],
       ['settings.get', {}],
       ['changes.list', { after: '0' }],
     ] as const) {
@@ -424,6 +567,61 @@ describe('one operation over each transport', () => {
     });
     expect(asSubscription.status).toBe(422);
     expect(await asSubscription.json()).toEqual({ error: 'unprocessable' });
+  });
+});
+
+describe('seeding', () => {
+  it('is offered on a development machine only, and is in no document', async () => {
+    const person = somebody();
+    const documents = await Promise.all(
+      ['/openapi.json', '/openrpc.json'].map(async (path) => (await send({ person }, path)).text()),
+    );
+    for (const document of documents) expect(document).not.toContain('seed');
+    const deployed = await startWorker({
+      entry: new URL('./testing/harness-worker.ts', import.meta.url).pathname,
+      durableObjects: { PEOPLE: { className: 'Person', useSQLite: true } },
+      bindings: { PUBLIC_ORIGIN: ORIGIN, ENVIRONMENT: 'production' },
+    });
+    try {
+      const refused = await deployed.dispatchFetch(`${ORIGIN}${DEVELOPMENT_SEED_PATH}`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-harness-person': person,
+          'x-harness-scopes': EVERY_SCOPE,
+        },
+        body: JSON.stringify({ captures: [{ text: 'Seeded' }] }),
+      });
+      expect(refused.status).toBe(404);
+    } finally {
+      await deployed.dispose();
+    }
+  });
+
+  it('refuses what a capture cannot be, and an id that is taken', async () => {
+    const person = somebody();
+    for (const captures of [
+      [],
+      [{ text: ' ' }],
+      [{ text: 'x', closed: { state: 'unprocessed' } }],
+      [{ text: 'x', capturedAt: 'yesterday' }],
+    ]) {
+      const refused = await seedRequest({ person }, { captures });
+      expect(refused.status).toBe(400);
+      expect(await errorOf(refused)).toBe('invalid_params');
+    }
+    const { id } = await seeded(person);
+    expect((await seedRequest({ person }, { captures: [{ id, text: 'x' }] })).status).toBe(409);
+  });
+
+  it('reaches an open page as any other write does', async () => {
+    const person = somebody();
+    const frames = readFrames(streamOf(await subscribe({ person })));
+    await frames.untilReplayComplete();
+    const { id } = await seeded(person, { state: 'clarified' });
+    const heard = [await frames.nextEvent(), await frames.nextEvent()];
+    await frames.close();
+    for (const event of heard) expect(event.json['change']).toMatchObject({ kind: 'capture', id });
   });
 });
 

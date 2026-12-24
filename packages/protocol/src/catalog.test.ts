@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'bun:test';
 import { RECORD_KINDS } from '@barnegat/domain';
 import {
+  CAPTURE_NOTE_MAXIMUM_LENGTH,
   CAPTURE_TEXT_MAXIMUM_LENGTH,
   CLIENT_SCOPES,
   OPERATION_NAMES,
   PAGE_SIZE,
+  READS_BY_CHANGE_KIND,
   REST_FAULTS,
   SCOPES,
+  SEARCH_MAXIMUM_LENGTH,
   SESSION_SCOPE,
+  SPLIT_MAXIMUM_CAPTURES,
   catalog,
   changeSchema,
   cursorSchema,
@@ -27,10 +31,16 @@ describe('the catalog', () => {
     expect(OPERATION_NAMES.toSorted()).toEqual([
       'changes.list',
       'changes.subscribe',
+      'done.list',
+      'history.list',
       'inbox.capture',
+      'inbox.complete',
       'inbox.count',
       'inbox.get',
       'inbox.list',
+      'inbox.reopen',
+      'inbox.restore',
+      'inbox.split',
       'settings.get',
       'settings.update',
     ]);
@@ -56,7 +66,13 @@ describe('the catalog', () => {
       OPERATION_NAMES.map((name) => [name, requiredScope(catalog[name].permission)]),
     );
     expect(permissions).toEqual({
+      'done.list': 'lists:closed',
+      'history.list': 'lists:closed',
       'inbox.capture': 'inbox:capture',
+      'inbox.split': 'inbox:capture',
+      'inbox.complete': 'lists:organize',
+      'inbox.reopen': 'lists:organize',
+      'inbox.restore': 'lists:organize',
       'inbox.count': 'lists:read',
       'inbox.get': 'lists:read',
       'inbox.list': 'lists:read',
@@ -73,11 +89,17 @@ describe('the catalog', () => {
     expect(new Set(routes).size).toBe(routes.length);
     expect(routes.toSorted()).toEqual([
       'GET /v1/changes',
+      'GET /v1/done',
+      'GET /v1/history',
       'GET /v1/inbox',
       'GET /v1/inbox-count',
       'GET /v1/inbox/:id',
       'GET /v1/settings',
       'PATCH /v1/settings',
+      'POST /v1/inbox',
+      'POST /v1/inbox/:id/complete',
+      'POST /v1/inbox/:id/reopen',
+      'POST /v1/inbox/:id/restore',
       'PUT /v1/inbox/:id',
     ]);
   });
@@ -111,7 +133,45 @@ describe('the catalog', () => {
   });
 });
 
+describe('what a write makes stale', () => {
+  it('is every read a capture shows up in, so an open page never keeps an old one', () => {
+    const everything = unaryEntries()
+      .filter(({ name, behavior }) => behavior === 'read' && /^(?:inbox|done|history)\./.test(name))
+      .map(({ name }) => name);
+    expect(Object.keys(READS_BY_CHANGE_KIND).toSorted()).toEqual(['capture', 'draft', 'settings']);
+    expect<string[]>([...READS_BY_CHANGE_KIND.capture].toSorted()).toEqual(everything.toSorted());
+    expect<string[]>([...READS_BY_CHANGE_KIND.draft].toSorted()).toEqual(everything.toSorted());
+  });
+});
+
 type Case = readonly [label: string, input: unknown, valid: boolean];
+
+const otherId = '7c1de9a4-52b3-4a7e-8f60-3b9f1f2f7d10';
+const lines = (count: number, text = 'x') =>
+  Array.from({ length: count }, (_, index) => ({
+    id: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
+    text,
+  }));
+
+/** Checking off, undoing that and restoring take the same input. */
+const captureChangeCases: readonly Case[] = [
+  ['an id and the version read', { id, version: 7 }, true],
+  ['no version', { id }, false],
+  ['a version nothing is saved at', { id, version: 0 }, false],
+  ['a version that is not whole', { id, version: 1.5 }, false],
+  ['a version written as text', { id, version: '7' }, false],
+  ['no id', { version: 7 }, false],
+  ['an id that is not a UUID', { id: '42', version: 7 }, false],
+];
+
+const closedPageCases: readonly Case[] = [
+  ['nothing', {}, true],
+  ['a place and a limit', { cursor: '41.7.0', limit: PAGE_SIZE }, true],
+  ['a place in the Inbox', { cursor: '41.7' }, false],
+  ['a place in the change feed', { cursor: '41' }, false],
+  ['a place with a leading zero', { cursor: '041.7.0' }, false],
+  ['a limit over the page size', { limit: PAGE_SIZE + 1 }, false],
+];
 
 const inputCases: Record<OperationName, readonly Case[]> = {
   'inbox.capture': [
@@ -129,6 +189,56 @@ const inputCases: Record<OperationName, readonly Case[]> = {
     ['an id that is not a UUID', { id: '42', text: 'Call the dentist' }, false],
     ['an uppercase id', { id: id.toUpperCase(), text: 'Call the dentist' }, false],
     ['words that are not text', { id, text: 7 }, false],
+    ['a note', { id, text: 'Call', note: '**After** lunch' }, true],
+    ['an empty note', { id, text: 'Call', note: '' }, true],
+    ['the longest note', { id, text: 'x', note: 'a'.repeat(CAPTURE_NOTE_MAXIMUM_LENGTH) }, true],
+    [
+      'a note one character too long',
+      { id, text: 'x', note: 'a'.repeat(CAPTURE_NOTE_MAXIMUM_LENGTH + 1) },
+      false,
+    ],
+    ['a note with half of a surrogate pair', { id, text: 'x', note: '\ud83d' }, false],
+    ['a note and no words', { id, text: '', note: 'only this' }, false],
+    ['the phone', { id, text: 'x', source: 'phone' }, true],
+    ['the keyboard', { id, text: 'x', source: 'typed' }, true],
+    // Only the server says that something came from a connected client.
+    ['a source only the server sets', { id, text: 'x', source: 'mcp' }, false],
+    ['a source nobody has', { id, text: 'x', source: 'fax' }, false],
+  ],
+  'inbox.split': [
+    ['two captures', { captures: lines(2) }, true],
+    ['a note and a source', { captures: lines(2), note: 'why', source: 'phone' }, true],
+    ['as many as a page shows', { captures: lines(SPLIT_MAXIMUM_CAPTURES) }, true],
+    ['one more than that', { captures: lines(SPLIT_MAXIMUM_CAPTURES + 1) }, false],
+    ['one capture, which is not a split', { captures: lines(1) }, false],
+    ['no captures', { captures: [] }, false],
+    ['two captures with one id', { captures: [...lines(1), ...lines(1)] }, false],
+    ['a blank line', { captures: [...lines(1), { id: otherId, text: '  ' }] }, false],
+    ['a line with no id', { captures: [...lines(1), { text: 'x' }] }, false],
+    [
+      'a note for one line',
+      { captures: [...lines(1), { id: otherId, text: 'x', note: 'y' }] },
+      false,
+    ],
+    ['the longest text in two', { captures: lines(2, 'a'.repeat(5000)) }, true],
+    ['a longer text in two', { captures: lines(2, 'a'.repeat(5001)) }, false],
+    ['a source only the server sets', { captures: lines(2), source: 'mcp' }, false],
+  ],
+  'inbox.complete': captureChangeCases,
+  'inbox.reopen': captureChangeCases,
+  'inbox.restore': captureChangeCases,
+  'done.list': closedPageCases,
+  'history.list': [
+    ...closedPageCases,
+    ['each filter', { filter: 'all' }, true],
+    ['clarified captures', { filter: 'clarified' }, true],
+    ['checked-off captures', { filter: 'done' }, true],
+    ['discarded captures', { filter: 'discarded' }, true],
+    ['captures nobody has decided on', { filter: 'unprocessed' }, false],
+    ['a search', { query: 'podcast' }, true],
+    ['a blank search', { query: '' }, true],
+    ['the longest search', { query: 'a'.repeat(SEARCH_MAXIMUM_LENGTH) }, true],
+    ['a longer search', { query: 'a'.repeat(SEARCH_MAXIMUM_LENGTH + 1) }, false],
   ],
   'inbox.count': [['nothing', {}, true]],
   'inbox.get': [
@@ -138,7 +248,13 @@ const inputCases: Record<OperationName, readonly Case[]> = {
   ],
   'inbox.list': [
     ['nothing', {}, true],
-    ['a cursor and a limit', { cursor: '41', limit: PAGE_SIZE }, true],
+    ['a cursor and a limit', { cursor: '41.2', limit: PAGE_SIZE }, true],
+    ['a cursor from before splits, which is a version alone', { cursor: '41' }, true],
+    ['a cursor with a leading zero', { cursor: '41.02' }, false],
+    ['a cursor among closed captures', { cursor: '41.7.0' }, false],
+    ['drafts', { filter: 'drafts' }, true],
+    ['skipped captures', { filter: 'skipped', limit: 1 }, true],
+    ['a filter nobody has', { filter: 'clarified' }, false],
     ['a limit over the page size', { limit: PAGE_SIZE + 1 }, false],
     ['a limit of zero', { limit: 0 }, false],
     ['a fractional limit', { limit: 1.5 }, false],
@@ -150,6 +266,8 @@ const inputCases: Record<OperationName, readonly Case[]> = {
     ['a time zone', { timeZone: 'Europe/London' }, true],
     ['an appearance', { appearance: 'dark' }, true],
     ['both', { timeZone: 'America/Los_Angeles', appearance: 'system' }, true],
+    ['single-key shortcuts off', { singleKeyShortcuts: false }, true],
+    ['single-key shortcuts written as text', { singleKeyShortcuts: 'off' }, false],
     ['nothing to change', {}, false],
     ['a time zone nobody has', { timeZone: 'Mars/Olympus_Mons' }, false],
     ['an appearance nobody has', { appearance: 'sepia' }, false],
@@ -179,9 +297,36 @@ describe('outputs', () => {
     kind: 'capture',
     state: 'unprocessed',
     text: '  as typed  ',
+    note: '',
+    source: 'typed',
     capturedAt: '2026-12-22T20:53:26.661Z',
+    closedAt: null,
+    skippedAt: null,
+    draft: null,
     version: 42,
   };
+  const count = {
+    unprocessed: 0,
+    drafts: 0,
+    skipped: 0,
+    oldestCapturedAt: null,
+    lastClarifiedAt: null,
+    version: 0,
+  };
+
+  it('gives a capture its note, source, times and draft, and never leaves one out', () => {
+    const { shape } = catalog['inbox.get'].output;
+    for (const field of ['note', 'source', 'closedAt', 'skippedAt', 'draft'] as const) {
+      const { [field]: _left, ...without } = capture;
+      expect(shape.item.safeParse(without).success).toBe(false);
+    }
+    const draft = { stage: 'Details', savedAt: capture.capturedAt };
+    expect(shape.item.safeParse({ ...capture, draft }).success).toBe(true);
+    expect(shape.item.safeParse({ ...capture, draft: { ...draft, stage: '' } }).success).toBe(
+      false,
+    );
+    expect(shape.item.safeParse({ ...capture, source: 'fax' }).success).toBe(false);
+  });
 
   it('returns a capture with the version it was saved at', () => {
     const output = catalog['inbox.capture'].output;
@@ -194,10 +339,12 @@ describe('outputs', () => {
 
   it('counts in whole captures, with the version the count was read at', () => {
     const output = catalog['inbox.count'].output;
-    expect(output.safeParse({ unprocessed: 0, version: 0 }).success).toBe(true);
-    expect(output.safeParse({ unprocessed: -1, version: 0 }).success).toBe(false);
-    expect(output.safeParse({ unprocessed: 1.5, version: 0 }).success).toBe(false);
-    expect(output.safeParse({ unprocessed: 3 }).success).toBe(false);
+    expect(output.safeParse(count).success).toBe(true);
+    for (const field of ['unprocessed', 'drafts', 'skipped'] as const) {
+      expect(output.safeParse({ ...count, [field]: -1 }).success).toBe(false);
+      expect(output.safeParse({ ...count, [field]: 1.5 }).success).toBe(false);
+    }
+    expect(output.safeParse({ ...count, version: undefined }).success).toBe(false);
   });
 
   it('answers a list of changes with the changes or with a reload, never both', () => {

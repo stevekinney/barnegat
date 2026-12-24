@@ -1,160 +1,47 @@
 // Runs inside workerd, beside the person object, so it can read the object's tables directly and
 // break them on purpose. The host file is person.integration.test.ts.
-import { describe, expect, spyOn, test } from 'bun:test';
-import { env } from 'cloudflare:workers';
-import { evictDurableObject, runInDurableObject } from '@lostgradient/workerd-testing/runtime';
-import { SCOPES, SERVER_FAULT_HEADER } from '@barnegat/protocol';
+import { describe, expect, test } from 'bun:test';
+import { evictDurableObject } from '@lostgradient/workerd-testing/runtime';
+import { SERVER_FAULT_HEADER } from '@barnegat/protocol';
 import { MIGRATIONS } from '../migrations/index.ts';
 import { createChangeFeed } from './change-feed.ts';
-import { z } from 'zod';
 import { SCHEMA_VERSION_KEY, type Migration } from './migrations.ts';
-import type { PersonCaller } from './person.ts';
+import { DEVELOPMENT_SEED_PATH } from './seed-captures.ts';
 import {
   CHANGE_FEED_MAXIMUM_AGE_MILLISECONDS,
   CHANGE_FEED_MAXIMUM_ROWS,
   CaptureConflictError,
   createStore,
-  type StoreStorage,
 } from './store.ts';
+import {
+  callerFor,
+  columns,
+  counts,
+  errorLog,
+  follow,
+  fresh,
+  id,
+  inside,
+  jsonObjectSchema,
+  person,
+  restCall,
+  rpc,
+  rpcResponse,
+  tables,
+} from './testing/inside-person.ts';
 import { itemOf, rpcReplySchema, streamOf, type RpcReply } from './testing/replies.ts';
 import { readFrames } from './testing/server-sent-events.ts';
-import { deployed, type Person } from './testing/switchable-person.ts';
-
-type Storage = StoreStorage & {
-  kv: { get(key: string): unknown; put(key: string, value: unknown): void };
-};
-
-function isStorage(value: unknown): value is Storage {
-  return typeof value === 'object' && value !== null && 'sql' in value && 'kv' in value;
-}
-
-function hasPeople(value: unknown): value is { PEOPLE: DurableObjectNamespace<Person> } {
-  return typeof value === 'object' && value !== null && 'PEOPLE' in value;
-}
-
-if (!hasPeople(env)) throw new Error('The suite needs the PEOPLE binding');
-const people = env.PEOPLE;
-const person = (name: string) => people.get(people.idFromName(name));
-
-const callerFor = (personId: string, scopes: readonly string[] = SCOPES): PersonCaller => ({
-  personId,
-  scopes,
-  method: 'browser-session',
-  requestId: 'suite',
-});
-
-/** Run `callback` inside `name`'s object, with its storage. */
-function inside<Result>(name: string, callback: (storage: Storage) => Result): Promise<Result> {
-  return runInDurableObject(person(name), (_instance: unknown, state) => {
-    if (!isStorage(state.storage)) throw new Error("The object's storage has no SQL");
-    return callback(state.storage);
-  });
-}
-
-/** A JSON-RPC call on `name`'s object, answered with the response as the router would get it. */
-function rpcResponse(
-  name: string,
-  method: string,
-  params: unknown,
-  caller: PersonCaller = callerFor(name),
-): Promise<Response> {
-  return person(name).serve(
-    new Request('https://person.test/jsonrpc', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-    }),
-    caller,
-  );
-}
-
-async function rpc(name: string, method: string, params: unknown, who = name): Promise<RpcReply> {
-  const response = await rpcResponse(name, method, params, callerFor(who));
-  return rpcReplySchema.parse(await response.json());
-}
-
-/** A REST request to `name`'s object, as that person. */
-function restCall(
-  name: string,
-  method: string,
-  path: string,
-  body?: unknown,
-  requestId = 'suite',
-): Promise<Response> {
-  return person(name).serve(
-    new Request(`https://person.test${path}`, {
-      method,
-      ...(body === undefined
-        ? {}
-        : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
-    }),
-    { ...callerFor(name), requestId },
-  );
-}
-
-async function follow(name: string, fromCursor?: string, requestId = 'suite') {
-  const query = fromCursor === undefined ? '' : `?fromCursor=${fromCursor}`;
-  const response = await person(name).serve(
-    new Request(`https://person.test/v1/subscriptions/changes.subscribe${query}`, {
-      headers: { accept: 'text/event-stream' },
-    }),
-    { ...callerFor(name), requestId },
-  );
-  return { response, frames: readFrames(streamOf(response)) };
-}
-
-const jsonObjectSchema = z.record(z.string(), z.unknown());
-
-/** What the object wrote to the error log while `run` ran: one parsed object for each line. */
-async function errorLog<Result>(
-  run: () => Promise<Result>,
-): Promise<{ result: Result; lines: Array<Record<string, unknown>> }> {
-  const written: unknown[] = [];
-  const spy = spyOn(console, 'error').mockImplementation((...line: unknown[]) => {
-    written.push(line[0]);
-  });
-  try {
-    const result = await run();
-    return {
-      result,
-      lines: written.map((line) => jsonObjectSchema.parse(JSON.parse(String(line)))),
-    };
-  } finally {
-    spy.mockRestore();
-  }
-}
-
-const counts = (storage: Storage) => ({
-  items: storage.sql.exec<{ n: number }>('SELECT count(*) AS n FROM items').toArray()[0]?.n,
-  settings: storage.sql.exec<{ n: number }>('SELECT count(*) AS n FROM settings').toArray()[0]?.n,
-  changes: storage.sql.exec<{ n: number }>('SELECT count(*) AS n FROM changes').toArray()[0]?.n,
-  version: createStore(storage).version(),
-});
-
-const tables = (storage: Storage) =>
-  storage.sql
-    .exec<{ name: string }>(
-      `SELECT name FROM sqlite_schema
-       WHERE type = 'table' AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\' AND name NOT LIKE '\\_cf\\_%' ESCAPE '\\'
-       ORDER BY name`,
-    )
-    .toArray()
-    .map((row) => row.name);
-
-const columns = (storage: Storage, table: string) =>
-  storage.sql
-    .exec<{ name: string }>(`SELECT name FROM pragma_table_info('${table}')`)
-    .toArray()
-    .map((row) => row.name);
-
-let sequence = 0;
-/** A fresh object name, so no case sees another's records. */
-const fresh = (label: string) => `${label}-${(sequence += 1)}`;
-const id = () => crypto.randomUUID();
+import { deployed } from './testing/switchable-person.ts';
 
 describe('the schema', () => {
-  test('has the three tables and no others', async () => {
-    expect(await inside(fresh('schema'), tables)).toEqual(['changes', 'items', 'settings']);
+  test('has these tables and no others', async () => {
+    expect(await inside(fresh('schema'), tables)).toEqual([
+      'capture_events',
+      'changes',
+      'drafts',
+      'items',
+      'settings',
+    ]);
   });
 
   test('keeps version, kind, id and time for every change, and the records it changed', async () => {
@@ -173,12 +60,30 @@ describe('the schema', () => {
       ...columns(storage, 'items'),
       ...columns(storage, 'settings'),
       ...columns(storage, 'changes'),
+      ...columns(storage, 'capture_events'),
+      ...columns(storage, 'drafts'),
     ]);
     expect(all).toEqual(
       [
-        ['id', 'kind', 'state', 'text', 'created_at', 'created_version', 'version'],
-        ['id', 'time_zone', 'appearance', 'version'],
+        [
+          'id',
+          'kind',
+          'state',
+          'text',
+          'created_at',
+          'created_version',
+          'version',
+          'note',
+          'source',
+          'position',
+          'closed_at',
+          'closed_version',
+          'skipped_at',
+        ],
+        ['id', 'time_zone', 'appearance', 'version', 'single_key_shortcuts'],
         ['version', 'kind', 'id', 'time', 'records'],
+        ['capture_id', 'version', 'event', 'time'],
+        ['id', 'kind', 'subject_kind', 'subject_id', 'stage', 'saved_at', 'version'],
       ].flat(),
     );
     expect(all.some((column) => /owner|person|user/.test(column))).toBe(false);
@@ -293,6 +198,7 @@ describe('one write', () => {
       timeZone: 'America/Los_Angeles',
       timeZoneKnown: false,
       appearance: 'system',
+      singleKeyShortcuts: true,
     });
     await rpc(name, 'settings.update', { timeZone: 'Asia/Kolkata' });
     const stored = await inside(name, (storage) =>
@@ -304,6 +210,7 @@ describe('one write', () => {
       timeZone: 'Asia/Kolkata',
       timeZoneKnown: true,
       appearance: 'system',
+      singleKeyShortcuts: true,
     });
   });
 });
@@ -463,13 +370,13 @@ describe('the store', () => {
       }
       const texts: string[] = [];
       const sizes: number[] = [];
-      let after: number | undefined;
+      let cursor: string | undefined;
       for (;;) {
-        const page = store.listInbox(after === undefined ? {} : { after });
+        const page = store.listInbox({ cursor });
         sizes.push(page.items.length);
         texts.push(...page.items.map((item) => item.text));
         if (page.nextCursor === null) break;
-        after = Number(page.nextCursor);
+        cursor = page.nextCursor;
       }
       return { texts, sizes };
     });
@@ -899,6 +806,17 @@ describe('a failure inside the object', () => {
   });
 });
 
+describe('the deployed object', () => {
+  test('has no way to seed captures, for anyone', async () => {
+    const name = fresh('deployed');
+    const response = await restCall(name, 'POST', DEVELOPMENT_SEED_PATH, {
+      captures: [{ text: 'Seeded' }],
+    });
+    expect(response.status).toBe(404);
+    expect(await inside(name, counts)).toMatchObject({ items: 0, version: 0 });
+  });
+});
+
 describe('ownership', () => {
   test("an object answers only the person it belongs to, and says 'not found' to anyone else", async () => {
     const name = fresh('owner');
@@ -938,10 +856,10 @@ describe('ownership', () => {
 });
 
 describe('migrations', () => {
-  const addNote: Migration = {
+  const addLater: Migration = {
     version: MIGRATIONS.length + 1,
-    name: 'add-note',
-    statements: ['ALTER TABLE items ADD COLUMN note TEXT'],
+    name: 'add-later',
+    statements: ['ALTER TABLE items ADD COLUMN later TEXT'],
   };
   const broken: Migration = {
     version: MIGRATIONS.length + 1,
@@ -953,9 +871,10 @@ describe('migrations', () => {
     const name = fresh('migration');
     const captureId = id();
     await rpc(name, 'inbox.capture', { id: captureId, text: 'Written before the deploy' });
-    expect(await inside(name, (storage) => columns(storage, 'items'))).not.toContain('note');
+    const before = await inside(name, (storage) => columns(storage, 'items'));
+    expect(before).not.toContain('later');
 
-    deployed.migrations = [...MIGRATIONS, addNote];
+    deployed.migrations = [...MIGRATIONS, addLater];
     try {
       await evictDurableObject(person(name));
       const kept = await rpc(name, 'inbox.get', { id: captureId });
@@ -966,18 +885,9 @@ describe('migrations', () => {
         version: storage.kv.get(SCHEMA_VERSION_KEY),
       }));
       // Only something added: every column and table from before is still there.
-      expect(after.columns).toEqual([
-        'id',
-        'kind',
-        'state',
-        'text',
-        'created_at',
-        'created_version',
-        'version',
-        'note',
-      ]);
-      expect(after.tables).toEqual(['changes', 'items', 'settings']);
-      expect(after.version).toBe(addNote.version);
+      expect(after.columns).toEqual([...before, 'later']);
+      expect(after.tables).toEqual(['capture_events', 'changes', 'drafts', 'items', 'settings']);
+      expect(after.version).toBe(addLater.version);
     } finally {
       deployed.migrations = MIGRATIONS;
     }
@@ -990,7 +900,7 @@ describe('migrations', () => {
     });
     expect(older.result?.['version']).toBe(2);
     expect(await inside(name, (storage) => storage.kv.get(SCHEMA_VERSION_KEY))).toBe(
-      addNote.version,
+      addLater.version,
     );
   });
 
@@ -1013,7 +923,7 @@ describe('migrations', () => {
       schemaVersion: storage.kv.get(SCHEMA_VERSION_KEY),
       ...counts(storage),
     }));
-    expect(after.tables).toEqual(['changes', 'items', 'settings']);
+    expect(after.tables).toEqual(['capture_events', 'changes', 'drafts', 'items', 'settings']);
     expect(after.schemaVersion).toBe(MIGRATIONS.length);
     expect(after.items).toBe(1);
     expect(after.changes).toBe(1);

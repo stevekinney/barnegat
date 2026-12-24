@@ -56,7 +56,12 @@ function forgetful() {
       ...call.params,
       kind: 'capture',
       state: 'unprocessed',
+      note: '',
+      source: 'typed',
       capturedAt: '2026-12-23T00:00:00.000Z',
+      closedAt: null,
+      skippedAt: null,
+      draft: null,
       version: 1,
     };
     return Response.json({ jsonrpc: '2.0', id: call.id, result: { item, version: 1 } });

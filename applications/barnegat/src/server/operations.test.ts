@@ -27,13 +27,16 @@ describe('a read that a page can do without', () => {
   });
 
   test('answers as any other call does', async () => {
-    const operations = answering((id) =>
-      Response.json({ jsonrpc: '2.0', id, result: { unprocessed: 3, version: 7 } }),
-    );
-    expect(await operations.callIfPossible(catalog['inbox.count'], {})).toEqual({
+    const count = {
       unprocessed: 3,
+      drafts: 1,
+      skipped: 0,
+      oldestCapturedAt: '2026-12-22T20:53:26.661Z',
+      lastClarifiedAt: null,
       version: 7,
-    });
+    };
+    const operations = answering((id) => Response.json({ jsonrpc: '2.0', id, result: count }));
+    expect(await operations.callIfPossible(catalog['inbox.count'], {})).toEqual(count);
     expect(logged).not.toHaveBeenCalled();
   });
 

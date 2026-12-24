@@ -211,7 +211,8 @@ describe('versionAfter', () => {
 
 describe('readsChangedBy', () => {
   test.each([
-    ['capture', ['inbox.list', 'inbox.get', 'inbox.count']],
+    ['capture', ['inbox.list', 'inbox.get', 'inbox.count', 'done.list', 'history.list']],
+    ['draft', ['inbox.list', 'inbox.get', 'inbox.count', 'done.list', 'history.list']],
     ['settings', ['settings.get']],
     ['project', []],
     ['constructor', []],

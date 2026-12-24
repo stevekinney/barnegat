@@ -63,11 +63,11 @@ describe('the migrations a person object ships with', () => {
     expect(statements.flatMap(statementsThatDoNotAdd)).toEqual([]);
   });
 
-  test('make only the tables this issue names', () => {
+  test('make only these tables', () => {
     const made = MIGRATIONS.flatMap((each) => each.statements)
       .map((statement) => /CREATE TABLE (\w+)/.exec(statement)?.[1])
       .filter((name) => name !== undefined);
-    expect(made.toSorted()).toEqual(['changes', 'items', 'settings']);
+    expect(made.toSorted()).toEqual(['capture_events', 'changes', 'drafts', 'items', 'settings']);
   });
 });
 

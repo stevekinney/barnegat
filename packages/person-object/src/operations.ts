@@ -11,6 +11,7 @@ import {
   createReplayAwareClosableIterable,
   createScopeVocabulary,
   defineOperation,
+  staleRevisionFault,
   type FaultPolicy,
   type OperationContext,
   type OperationFault,
@@ -31,7 +32,13 @@ import {
 import type { z } from 'zod';
 import { cursorOf, type ChangeFeed } from './change-feed.ts';
 import { isFault } from './failure-log.ts';
-import { CaptureConflictError, type Store } from './store.ts';
+import {
+  CaptureConflictError,
+  CaptureNotFoundError,
+  CaptureStaleError,
+  CaptureStateError,
+  type Store,
+} from './store.ts';
 
 /** An operation that failed, for whoever keeps the log: who called it, and what was thrown. */
 export type OperationFailure = {
@@ -133,6 +140,47 @@ function notFound(resource: string, identifier: string): OperationFault {
   };
 }
 
+/** What a caller is told when the store refuses a write, or `undefined` when it failed instead. */
+function refusalOf(error: unknown): OperationFault | undefined {
+  if (error instanceof CaptureConflictError) {
+    return {
+      code: 'Conflict',
+      message: 'A different capture already has this id',
+      data: { reason: 'id-in-use' },
+    };
+  }
+  if (error instanceof CaptureNotFoundError) return notFound('capture', error.id);
+  if (error instanceof CaptureStaleError) {
+    return staleRevisionFault('The capture has changed since it was read', {
+      expectedRevision: error.readVersion,
+      currentRevision: error.currentVersion,
+    });
+  }
+  if (error instanceof CaptureStateError) {
+    return {
+      code: 'Conflict',
+      message: `This capture is ${error.state}`,
+      data: { reason: `capture-${error.state}` },
+    };
+  }
+  return undefined;
+}
+
+/** Run a write, tell the followers about it, and turn the store's refusals into faults. */
+function written<Result extends { readonly change: Change | undefined }>(
+  host: PersonHost,
+  write: () => Result,
+): Result {
+  let result: Result;
+  try {
+    result = write();
+  } catch (error) {
+    throw refusalOf(error) ?? error;
+  }
+  host.publish(result.change);
+  return result;
+}
+
 /** Bind a unary catalog entry to what it does. */
 function unary<Input extends z.ZodObject, Output extends z.ZodType>(
   entry: UnaryEntry<string, Input, Output>,
@@ -151,45 +199,50 @@ export function bindOperations(): OperationHandlerOptions<PersonHost>['operation
 
   return [
     unary(catalog['inbox.capture'], async ({ input, host }) => {
-      try {
-        const result = host.store.capture(input);
-        host.publish(result.change);
-        return { item: result.item, version: result.version };
-      } catch (error) {
-        if (!(error instanceof CaptureConflictError)) throw error;
-        const fault: OperationFault = {
-          code: 'Conflict',
-          message: 'A different capture already has this id',
-          data: { reason: 'id-in-use' },
-        };
-        throw fault;
-      }
+      const { item, version } = written(host, () => host.store.capture(input));
+      return { item, version };
     }),
 
-    unary(catalog['inbox.get'], async ({ input, host }) => {
+    unary(catalog['inbox.split'], async ({ input, host }) => {
+      const { items, version } = written(host, () => host.store.split(input));
+      return { items, version };
+    }),
+
+    unary(catalog['inbox.complete'], async ({ input, host }) => ({
+      item: written(host, () => host.store.recordCaptureEvent('checked-off', input)).item,
+    })),
+
+    unary(catalog['inbox.reopen'], async ({ input, host }) => ({
+      item: written(host, () => host.store.recordCaptureEvent('undone', input)).item,
+    })),
+
+    unary(catalog['inbox.restore'], async ({ input, host }) => ({
+      item: written(host, () => host.store.recordCaptureEvent('restored', input)).item,
+    })),
+
+    unary(catalog['inbox.get'], async ({ input, host, principal }) => {
       const item = host.store.getCapture(input.id);
-      if (!item) throw notFound('capture', input.id);
+      // Closed records are a scope of their own, so without it one is as good as absent.
+      const visible =
+        item?.state === 'unprocessed' ||
+        ('hasScope' in principal && principal.hasScope('lists:closed'));
+      if (!item || !visible) throw notFound('capture', input.id);
       return { item };
     }),
 
-    unary(catalog['inbox.list'], async ({ input, host }) =>
-      host.store.listInbox({
-        ...(input.cursor === undefined ? {} : { after: Number(input.cursor) }),
-        ...(input.limit === undefined ? {} : { limit: input.limit }),
-      }),
-    ),
+    unary(catalog['inbox.list'], async ({ input, host }) => host.store.listInbox(input)),
 
     unary(catalog['inbox.count'], async ({ host }) => host.store.countInbox()),
+
+    unary(catalog['done.list'], async ({ input, host }) => host.store.listDone(input)),
+
+    unary(catalog['history.list'], async ({ input, host }) => host.store.listHistory(input)),
 
     unary(catalog['settings.get'], async ({ host }) => host.store.settings()),
 
     unary(catalog['settings.update'], async ({ input, host }) => {
-      const result = host.store.updateSettings({
-        ...(input.timeZone === undefined ? {} : { timeZone: input.timeZone }),
-        ...(input.appearance === undefined ? {} : { appearance: input.appearance }),
-      });
-      host.publish(result.change);
-      return { settings: result.settings, version: result.version };
+      const { settings, version } = written(host, () => host.store.updateSettings(input));
+      return { settings, version };
     }),
 
     unary(catalog['changes.list'], async ({ input, host }) => {

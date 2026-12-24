@@ -16,15 +16,23 @@ import {
   changesListOutputSchema,
   changesSubscribeInputSchema,
   changesSubscribeOutputSchema,
+  doneListInputSchema,
+  doneListOutputSchema,
   feedEventSchema,
+  historyListInputSchema,
+  historyListOutputSchema,
   inboxCaptureInputSchema,
   inboxCaptureOutputSchema,
+  inboxChangeInputSchema,
+  inboxChangeOutputSchema,
   inboxCountInputSchema,
   inboxCountOutputSchema,
   inboxGetInputSchema,
   inboxGetOutputSchema,
   inboxListInputSchema,
   inboxListOutputSchema,
+  inboxSplitInputSchema,
+  inboxSplitOutputSchema,
   settingsGetInputSchema,
   settingsOutputSchema,
   settingsUpdateInputSchema,
@@ -101,7 +109,7 @@ export const catalog = {
     name: 'inbox.capture',
     summary: 'Capture something into the Inbox',
     description:
-      'Saves the words exactly as sent, under an id the client made. Sending the same id and words again returns the first result and writes nothing; the same id with different words is refused.',
+      'Saves the words and an optional note exactly as sent, under an id the client made. Sending the same id, words and note again returns the capture that was saved and writes nothing; the same id with different words or another note is refused.',
     input: inboxCaptureInputSchema,
     output: inboxCaptureOutputSchema,
     permission: { kind: 'scope', scope: 'inbox:capture' },
@@ -111,13 +119,91 @@ export const catalog = {
     rest: {
       method: 'PUT',
       path: '/v1/inbox/:id',
-      sources: { id: { in: 'path', name: 'id' }, text: { in: 'body', name: 'text' } },
+      sources: {
+        id: { in: 'path', name: 'id' },
+        text: { in: 'body', name: 'text' },
+        note: { in: 'body', name: 'note' },
+        source: { in: 'body', name: 'source' },
+      },
+    },
+  }),
+  'inbox.split': unary({
+    name: 'inbox.split',
+    summary: 'Capture each line on its own',
+    description:
+      'Saves several captures in one write, in the order sent, each under an id the client made and all with the same note. Either every one is saved or none is. Sending the same split again returns the captures that were saved and writes nothing; any of its ids already used for something else refuses the whole split.',
+    input: inboxSplitInputSchema,
+    output: inboxSplitOutputSchema,
+    permission: { kind: 'scope', scope: 'inbox:capture' },
+    faults: ['Conflict'],
+    behavior: 'command',
+    destructive: false,
+    rest: {
+      method: 'POST',
+      path: '/v1/inbox',
+      sources: {
+        captures: { in: 'body', name: 'captures' },
+        note: { in: 'body', name: 'note' },
+        source: { in: 'body', name: 'source' },
+      },
+    },
+  }),
+  'inbox.complete': unary({
+    name: 'inbox.complete',
+    summary: 'Check off a capture',
+    description:
+      'Takes an unprocessed capture out of the Inbox as done. Checking off one that is already done returns it and writes nothing. A capture that has changed since the caller read it is left alone, so a retry that arrives late never repeats what was undone.',
+    input: inboxChangeInputSchema,
+    output: inboxChangeOutputSchema,
+    permission: { kind: 'scope', scope: 'lists:organize' },
+    faults: ['NotFound', 'Conflict', 'StaleRevision'],
+    behavior: 'command',
+    destructive: false,
+    rest: {
+      method: 'POST',
+      path: '/v1/inbox/:id/complete',
+      sources: { id: { in: 'path', name: 'id' }, version: { in: 'body', name: 'version' } },
+    },
+  }),
+  'inbox.reopen': unary({
+    name: 'inbox.reopen',
+    summary: 'Undo checking off a capture',
+    description:
+      'Makes a checked-off capture unprocessed again, in its original place and with its skipped mark kept. One that is already unprocessed is returned and nothing is written.',
+    input: inboxChangeInputSchema,
+    output: inboxChangeOutputSchema,
+    permission: { kind: 'scope', scope: 'lists:organize' },
+    faults: ['NotFound', 'Conflict', 'StaleRevision'],
+    behavior: 'command',
+    destructive: false,
+    rest: {
+      method: 'POST',
+      path: '/v1/inbox/:id/reopen',
+      sources: { id: { in: 'path', name: 'id' }, version: { in: 'body', name: 'version' } },
+    },
+  }),
+  'inbox.restore': unary({
+    name: 'inbox.restore',
+    summary: 'Restore a discarded capture',
+    description:
+      'Puts a discarded capture back in the Inbox at the place its time gives it, no longer marked as skipped. One that is already unprocessed is returned and nothing is written.',
+    input: inboxChangeInputSchema,
+    output: inboxChangeOutputSchema,
+    permission: { kind: 'scope', scope: 'lists:organize' },
+    faults: ['NotFound', 'Conflict', 'StaleRevision'],
+    behavior: 'command',
+    destructive: false,
+    rest: {
+      method: 'POST',
+      path: '/v1/inbox/:id/restore',
+      sources: { id: { in: 'path', name: 'id' }, version: { in: 'body', name: 'version' } },
     },
   }),
   'inbox.get': unary({
     name: 'inbox.get',
     summary: 'Read one capture',
-    description: 'Returns the capture with this id, whatever has become of it since.',
+    description:
+      'Returns the capture with this id, whatever has become of it since. A caller without the scope for closed records is told that a closed one is not found.',
     input: inboxGetInputSchema,
     output: inboxGetOutputSchema,
     permission: { kind: 'scope', scope: 'lists:read' },
@@ -133,7 +219,8 @@ export const catalog = {
   'inbox.list': unary({
     name: 'inbox.list',
     summary: 'List the Inbox',
-    description: 'Returns the captures nobody has decided on yet, oldest first, a page at a time.',
+    description:
+      'Returns the captures nobody has decided on yet, oldest first, a page at a time. A filter leaves only those with a draft, or only those that were skipped.',
     input: inboxListInputSchema,
     output: inboxListOutputSchema,
     permission: { kind: 'scope', scope: 'lists:read' },
@@ -144,6 +231,7 @@ export const catalog = {
       method: 'GET',
       path: '/v1/inbox',
       sources: {
+        filter: { in: 'query', name: 'filter' },
         cursor: { in: 'query', name: 'cursor' },
         limit: { in: 'query', name: 'limit', type: 'integer' },
       },
@@ -153,7 +241,7 @@ export const catalog = {
     name: 'inbox.count',
     summary: 'Count the Inbox',
     description:
-      'Returns how many captures nobody has decided on yet. A page of the list says only how many it holds, so a badge asks this.',
+      'Returns how many captures nobody has decided on yet, how many of them have a draft or were skipped, when the oldest was captured and when a capture was last clarified. A page of the list says only how many it holds, so a badge asks this.',
     input: inboxCountInputSchema,
     output: inboxCountOutputSchema,
     permission: { kind: 'scope', scope: 'lists:read' },
@@ -162,6 +250,48 @@ export const catalog = {
     destructive: false,
     // Not under `/v1/inbox/`, where the next part of the path is a capture's id.
     rest: { method: 'GET', path: '/v1/inbox-count', sources: {} },
+  }),
+  'done.list': unary({
+    name: 'done.list',
+    summary: 'List what is done',
+    description:
+      'Returns the captures that were checked off or clarified, the last one closed first, a page at a time.',
+    input: doneListInputSchema,
+    output: doneListOutputSchema,
+    permission: { kind: 'scope', scope: 'lists:closed' },
+    faults: [],
+    behavior: 'read',
+    destructive: false,
+    rest: {
+      method: 'GET',
+      path: '/v1/done',
+      sources: {
+        cursor: { in: 'query', name: 'cursor' },
+        limit: { in: 'query', name: 'limit', type: 'integer' },
+      },
+    },
+  }),
+  'history.list': unary({
+    name: 'history.list',
+    summary: 'List capture history',
+    description:
+      'Returns the captures that have left the Inbox, the last one closed first, a page at a time. A filter leaves one way of leaving, and a search leaves the captures that hold its words, in any case.',
+    input: historyListInputSchema,
+    output: historyListOutputSchema,
+    permission: { kind: 'scope', scope: 'lists:closed' },
+    faults: [],
+    behavior: 'read',
+    destructive: false,
+    rest: {
+      method: 'GET',
+      path: '/v1/history',
+      sources: {
+        filter: { in: 'query', name: 'filter' },
+        query: { in: 'query', name: 'query' },
+        cursor: { in: 'query', name: 'cursor' },
+        limit: { in: 'query', name: 'limit', type: 'integer' },
+      },
+    },
   }),
   'settings.get': unary({
     name: 'settings.get',
@@ -192,6 +322,7 @@ export const catalog = {
       sources: {
         timeZone: { in: 'body', name: 'timeZone' },
         appearance: { in: 'body', name: 'appearance' },
+        singleKeyShortcuts: { in: 'body', name: 'singleKeyShortcuts' },
       },
     },
   }),
@@ -268,6 +399,8 @@ export type ClientOperationTypes = {
 
 /** The operations a write of each kind makes stale, so a cache knows what to read again. */
 export const READS_BY_CHANGE_KIND = {
-  capture: ['inbox.list', 'inbox.get', 'inbox.count'],
+  capture: ['inbox.list', 'inbox.get', 'inbox.count', 'done.list', 'history.list'],
+  // A capture is read with its draft.
+  draft: ['inbox.list', 'inbox.get', 'inbox.count', 'done.list', 'history.list'],
   settings: ['settings.get'],
 } as const satisfies Partial<Record<string, readonly UnaryOperationName[]>>;

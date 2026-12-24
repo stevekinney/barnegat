@@ -6,8 +6,10 @@
  */
 
 import {
+  CAPTURE_SOURCES,
   CAPTURE_STATES,
   CHANGE_SUBJECT_KINDS,
+  CLIENT_CAPTURE_SOURCES,
   isBlankCapture,
   isTimeZone,
   parseInstant,
@@ -17,8 +19,17 @@ import { z } from 'zod';
 /** Longest capture kept, in characters. A capture is a thought, not a document. */
 export const CAPTURE_TEXT_MAXIMUM_LENGTH = 10_000;
 
+/** Longest note kept beside a capture, in characters. */
+export const CAPTURE_NOTE_MAXIMUM_LENGTH = 10_000;
+
 /** How many rows a list returns at most, and by default. */
 export const PAGE_SIZE = 50;
+
+/** The most captures one text splits into: what one page of the Inbox shows. */
+export const SPLIT_MAXIMUM_CAPTURES = PAGE_SIZE;
+
+/** Longest search, in characters. */
+export const SEARCH_MAXIMUM_LENGTH = 200;
 
 /**
  * An id the client makes before it sends a record, so a retried request names the same record.
@@ -39,6 +50,25 @@ export const cursorSchema = z
   .string()
   .regex(/^(?:0|[1-9]\d{0,15})$/, { error: 'A cursor is a version number' })
   .meta({ description: "A place in the change feed: the person's version at that point." });
+
+/**
+ * A place in the Inbox: the version its last capture was saved at, and that capture's place among
+ * the ones saved with it. A version alone is after everything saved at it.
+ */
+export const inboxPlaceSchema = z
+  .string()
+  .regex(/^(?:0|[1-9]\d{0,15})(?:\.(?:0|[1-9]\d{0,5}))?$/, {
+    error: 'A place is the `nextCursor` of the page before',
+  })
+  .meta({ description: 'A place in the Inbox, as the page before gave it.' });
+
+/** A place among closed captures: when the last one closed, then its place in the Inbox. */
+export const closedPlaceSchema = z
+  .string()
+  .regex(/^[1-9]\d{0,15}\.[1-9]\d{0,15}\.(?:0|[1-9]\d{0,5})$/, {
+    error: 'A place is the `nextCursor` of the page before',
+  })
+  .meta({ description: 'A place among closed captures, as the page before gave it.' });
 
 const instantSchema = z
   .string()
@@ -66,13 +96,43 @@ export const captureTextSchema = z
   .refine((value) => !isBlankCapture(value), { error: 'A capture needs some words' })
   .meta({ description: 'The words as typed. They are stored exactly as sent.' });
 
+export const captureNoteSchema = z
+  .string()
+  .max(CAPTURE_NOTE_MAXIMUM_LENGTH, {
+    error: `A note is at most ${CAPTURE_NOTE_MAXIMUM_LENGTH} characters`,
+  })
+  .refine((value) => value.isWellFormed(), {
+    error: 'A note is text: a surrogate must be half of a pair',
+  })
+  .meta({ description: 'A note to keep beside the words, stored exactly as sent.' });
+
+const clientSourceSchema = z.enum(CLIENT_CAPTURE_SOURCES).meta({
+  description:
+    'Where the person captured this. Leave it out for `typed`. A client cannot name any other source.',
+});
+
 export const captureSchema = z
   .object({
     id: recordIdSchema,
     kind: z.literal('capture'),
     state: z.enum(CAPTURE_STATES),
     text: z.string().meta({ description: 'The words exactly as they were captured.' }),
+    note: z.string().meta({ description: 'The note kept beside the words. Empty when none was.' }),
+    source: z.enum(CAPTURE_SOURCES).meta({ description: 'Where it was captured.' }),
     capturedAt: instantSchema,
+    closedAt: instantSchema.nullable().meta({
+      description: 'When it was clarified, checked off or discarded. Null while it is unprocessed.',
+    }),
+    skippedAt: instantSchema.nullable().meta({
+      description: 'When it was last skipped, or null. A skipped capture stays in the Inbox.',
+    }),
+    draft: z
+      .object({
+        stage: z.string().min(1).meta({ description: 'The step its answers stop at.' }),
+        savedAt: instantSchema,
+      })
+      .nullable()
+      .meta({ description: 'The unfinished clarification of this capture, if there is one.' }),
     version: versionSchema.meta({
       description: "The person's version when this capture last changed.",
     }),
@@ -96,6 +156,9 @@ export const settingsSchema = z
         'False until a time zone has been saved. Until then `timeZone` is the default, not a choice.',
     }),
     appearance: z.enum(APPEARANCES),
+    singleKeyShortcuts: z.boolean().meta({
+      description: 'Whether a single key, such as C, works as a shortcut. On until turned off.',
+    }),
   })
   .meta({ id: 'Settings', description: "The person's settings." });
 
@@ -161,24 +224,129 @@ const pageLimitSchema = z
   .optional()
   .meta({ description: `How many rows to return: ${PAGE_SIZE} at most, and by default.` });
 
-export const inboxCaptureInputSchema = z.object({ id: recordIdSchema, text: captureTextSchema });
+const captureVersionSchema = z.number().int().positive().meta({
+  description: 'The `version` of the capture as the caller last read it.',
+});
+
+export const inboxCaptureInputSchema = z.object({
+  id: recordIdSchema,
+  text: captureTextSchema,
+  note: captureNoteSchema.optional(),
+  source: clientSourceSchema.optional(),
+});
 export const inboxCaptureOutputSchema = z.object({
   item: captureSchema,
   version: versionSchema.meta({ description: "The person's version this capture was saved at." }),
 });
 
+export const inboxSplitInputSchema = z
+  .object({
+    captures: z
+      .array(z.object({ id: recordIdSchema, text: captureTextSchema }).strict())
+      .min(2, { error: 'A split makes at least two captures' })
+      .max(SPLIT_MAXIMUM_CAPTURES, {
+        error: `A split makes at most ${SPLIT_MAXIMUM_CAPTURES} captures`,
+      })
+      .meta({ description: 'The new captures in order, each under an id the client made.' }),
+    note: captureNoteSchema.optional().meta({ description: 'A note every new capture gets.' }),
+    source: clientSourceSchema.optional(),
+  })
+  .refine(({ captures }) => new Set(captures.map(({ id }) => id)).size === captures.length, {
+    error: 'Each new capture needs an id of its own',
+    path: ['captures'],
+  })
+  // The lines of one capture are no longer than that capture could be, so the largest split is
+  // also a request that every transport can carry.
+  .refine(
+    ({ captures }) =>
+      captures.reduce((length, { text }) => length + text.length, 0) <= CAPTURE_TEXT_MAXIMUM_LENGTH,
+    {
+      error: `A split is at most ${CAPTURE_TEXT_MAXIMUM_LENGTH} characters in all`,
+      path: ['captures'],
+    },
+  );
+export const inboxSplitOutputSchema = z.object({
+  items: z.array(captureSchema).meta({ description: 'The new captures, in the order sent.' }),
+  version: versionSchema.meta({ description: "The person's version they were saved at." }),
+});
+
+/** Checking off, undoing that and restoring all name a capture and the version the caller read. */
+export const inboxChangeInputSchema = z.object({
+  id: recordIdSchema,
+  version: captureVersionSchema,
+});
+export const inboxChangeOutputSchema = z.object({ item: captureSchema });
+
 export const inboxGetInputSchema = z.object({ id: recordIdSchema });
 export const inboxGetOutputSchema = z.object({ item: captureSchema });
 
+/** What the Inbox can be narrowed to. */
+export const INBOX_FILTERS = ['all', 'drafts', 'skipped'] as const;
+
 export const inboxListInputSchema = z.object({
-  cursor: cursorSchema.optional().meta({
+  filter: z.enum(INBOX_FILTERS).optional().meta({
+    description:
+      'Only the captures with a draft, or only the skipped ones. All of them by default.',
+  }),
+  cursor: inboxPlaceSchema.optional().meta({
     description: 'The `nextCursor` of the page before. Leave it out for the first page.',
   }),
   limit: pageLimitSchema,
 });
 export const inboxListOutputSchema = z.object({
   items: z.array(captureSchema).meta({ description: 'Unprocessed captures, oldest first.' }),
-  nextCursor: cursorSchema.nullable().meta({ description: 'Null on the last page.' }),
+  nextCursor: inboxPlaceSchema.nullable().meta({ description: 'Null on the last page.' }),
+  version: versionSchema.meta({ description: "The person's version when the page was read." }),
+});
+
+const countSchema = z.number().int().nonnegative();
+
+export const doneListInputSchema = z.object({
+  cursor: closedPlaceSchema.optional().meta({
+    description: 'The `nextCursor` of the page before. Leave it out for the first page.',
+  }),
+  limit: pageLimitSchema,
+});
+export const doneListOutputSchema = z.object({
+  items: z
+    .array(captureSchema)
+    .meta({ description: 'Captures checked off or clarified, the last one closed first.' }),
+  nextCursor: closedPlaceSchema.nullable().meta({ description: 'Null on the last page.' }),
+  total: countSchema.meta({ description: 'How many there are, over every page.' }),
+  version: versionSchema.meta({ description: "The person's version when the page was read." }),
+});
+
+/** What capture history can be narrowed to: everything, or one way out of the Inbox. */
+export const HISTORY_FILTERS = ['all', 'clarified', 'done', 'discarded'] as const;
+
+export const historyListInputSchema = z.object({
+  filter: z.enum(HISTORY_FILTERS).optional().meta({
+    description: 'Only the captures that left the Inbox this way. All of them by default.',
+  }),
+  query: z
+    .string()
+    .max(SEARCH_MAXIMUM_LENGTH, {
+      error: `A search is at most ${SEARCH_MAXIMUM_LENGTH} characters`,
+    })
+    .optional()
+    .meta({
+      description:
+        "Only the captures whose words hold this, in any case. A blank one doesn't narrow.",
+    }),
+  cursor: closedPlaceSchema.optional().meta({
+    description: 'The `nextCursor` of the page before. Leave it out for the first page.',
+  }),
+  limit: pageLimitSchema,
+});
+export const historyListOutputSchema = z.object({
+  items: z
+    .array(captureSchema)
+    .meta({ description: 'Captures that have left the Inbox, the last one closed first.' }),
+  nextCursor: closedPlaceSchema.nullable().meta({ description: 'Null on the last page.' }),
+  total: countSchema.meta({
+    description:
+      'How many captures have left the Inbox, whatever the filter and the search. It tells an empty history from a search that found nothing.',
+  }),
   version: versionSchema.meta({ description: "The person's version when the page was read." }),
 });
 
@@ -189,6 +357,14 @@ export const inboxCountOutputSchema = z.object({
     .int()
     .nonnegative()
     .meta({ description: 'How many captures nobody has decided on yet.' }),
+  drafts: countSchema.meta({ description: 'How many of those have a draft.' }),
+  skipped: countSchema.meta({ description: 'How many of those were skipped.' }),
+  oldestCapturedAt: instantSchema.nullable().meta({
+    description: 'When the oldest of those was captured, or null when there are none.',
+  }),
+  lastClarifiedAt: instantSchema.nullable().meta({
+    description: 'When a capture was last clarified, or null when none ever was.',
+  }),
   version: versionSchema.meta({ description: "The person's version when they were counted." }),
 });
 
@@ -202,8 +378,9 @@ export const settingsUpdateInputSchema = z
   .object({
     timeZone: timeZoneSchema.optional(),
     appearance: z.enum(APPEARANCES).optional(),
+    singleKeyShortcuts: z.boolean().optional(),
   })
-  .refine((value) => value.timeZone !== undefined || value.appearance !== undefined, {
+  .refine((value) => Object.values(value).some((setting) => setting !== undefined), {
     error: 'Name at least one setting to change',
   });
 
