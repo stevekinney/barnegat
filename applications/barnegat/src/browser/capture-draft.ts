@@ -1,6 +1,6 @@
 // What the capture form is holding. A capture's id belongs to its words: sending the same words
 // again names the same capture, so it is saved once, and different words always get their own id.
-import { CAPTURE_TEXT_MAXIMUM_LENGTH } from '@barnegat/protocol';
+import { captureLine } from '@barnegat/domain';
 import { z } from 'zod';
 
 export interface CaptureDraft {
@@ -64,13 +64,31 @@ export function afterConflict(draft: Readonly<CaptureDraft>): CaptureDraft {
   return { text: draft.text, freshId: draft.freshId, sent: undefined };
 }
 
+/** The most the Inbox's one-line field takes. Longer words belong in a longer field. */
+export const QUICK_CAPTURE_MAXIMUM_LENGTH = 500;
+
 /** Why these words can't be captured, if they can't. The page asks first, and the server again. */
-export function captureProblem(text: string): string | undefined {
+export function captureProblem(
+  text: string,
+  maximum: number = QUICK_CAPTURE_MAXIMUM_LENGTH,
+): string | undefined {
   if (text.trim() === '') return 'Enter something to capture.';
-  if (text.length > CAPTURE_TEXT_MAXIMUM_LENGTH) {
-    return `A capture is at most ${CAPTURE_TEXT_MAXIMUM_LENGTH.toLocaleString('en-US')} characters.`;
-  }
+  if (text.length > maximum) return `Keep it under ${maximum.toLocaleString('en-US')} characters.`;
   return undefined;
+}
+
+/** From this many characters the one-line field counts them, so the limit is no surprise. */
+const COUNTED_FROM = 450;
+
+/** `450 / 500`, once the words are near the most the field takes. */
+export function lengthCount(text: string): string | undefined {
+  if (text.length < COUNTED_FROM) return undefined;
+  return `${String(text.length)} / ${String(QUICK_CAPTURE_MAXIMUM_LENGTH)}`;
+}
+
+/** The start of a capture's words, short enough to say which one it was. */
+export function named(text: string): string {
+  return captureLine(text, 60);
 }
 
 export const CAPTURE_CONFLICT =

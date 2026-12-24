@@ -60,6 +60,13 @@ export const SHIPPED_VIEWS: ReadonlySet<ViewName> = new Set<ViewName>([
 
 export const MORE_PATH = '/more';
 
+/** The pages that sit below a view at an address of their own. */
+const PAGES_BELOW_A_VIEW: ReadonlyArray<{
+  readonly path: string;
+  readonly label: string;
+  readonly view: ViewName;
+}> = [{ path: '/history', label: 'Capture history', view: 'inbox' }];
+
 const MORE_TAB: NavigationTab = { tab: 'more', label: 'More', path: MORE_PATH, icon: 'more' };
 
 export interface NavigationTab extends NavigationLink {
@@ -109,8 +116,9 @@ function isWithin(pathname: string, path: string): boolean {
 /** Where the page at `pathname` sits. */
 export function placeIn(navigation: Navigation, pathname: string): Place {
   if (isWithin(pathname, MORE_PATH)) return { view: undefined, tab: 'more', onMorePage: true };
+  const below = PAGES_BELOW_A_VIEW.find((page) => isWithin(pathname, page.path))?.view;
   const open = [...navigation.views, ...navigation.pinned].find((candidate) =>
-    isWithin(pathname, candidate.path),
+    below === undefined ? isWithin(pathname, candidate.path) : candidate.view === below,
   );
   if (open === undefined) return { view: undefined, tab: undefined, onMorePage: false };
   return { view: open.view, tab: open.place === 'tab' ? open.view : 'more', onMorePage: false };
@@ -122,9 +130,16 @@ export interface TrailItem {
   readonly href?: string;
 }
 
-/** The breadcrumb of a top-level page: its entry's label, or the application's name without one. */
+/**
+ * The breadcrumb of a page: its view's label, or the application's name without one. A page below a
+ * view comes after a link to the view.
+ */
 export function trailFor(navigation: Navigation, pathname: string): TrailItem[] {
   const { view, onMorePage } = placeIn(navigation, pathname);
   if (onMorePage) return [{ label: MORE_TAB.label }];
-  return [{ label: EVERY_VIEW.find((known) => known.view === view)?.label ?? 'Barnegat' }];
+  const open = EVERY_VIEW.find((known) => known.view === view);
+  if (open === undefined) return [{ label: 'Barnegat' }];
+  const page = PAGES_BELOW_A_VIEW.find(({ path }) => isWithin(pathname, path));
+  if (page === undefined) return [{ label: open.label }];
+  return [{ label: open.label, href: open.path }, { label: page.label }];
 }

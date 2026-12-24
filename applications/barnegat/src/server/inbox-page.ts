@@ -47,7 +47,7 @@ export async function captureFromForm(form: FormData, { session, operations }: S
     );
   }
   const input = catalog['inbox.capture'].input.safeParse({ id: sent.captureId, text });
-  if (!input.success) return refuseUnsavable();
+  if (!input.success || captureProblem(text) !== undefined) return refuseUnsavable();
   try {
     const saved = await operations.call(catalog['inbox.capture'], input.data);
     // The next capture gets its own id.

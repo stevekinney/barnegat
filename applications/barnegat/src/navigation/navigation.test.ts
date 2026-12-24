@@ -82,6 +82,18 @@ describe('the place a page is at', () => {
     expect(labels(trailFor(everything, pathname))).toEqual([trail]);
   });
 
+  test('capture history is part of the Inbox, below it', () => {
+    expect(placeIn(shipped, '/history')).toEqual({
+      view: 'inbox',
+      tab: 'inbox',
+      onMorePage: false,
+    });
+    expect(trailFor(shipped, '/history')).toEqual([
+      { label: 'Inbox', href: '/inbox' },
+      { label: 'Capture history' },
+    ]);
+  });
+
   test('only the More page itself is the current page of the More tab', () => {
     expect(placeIn(everything, '/more').onMorePage).toBe(true);
     expect(placeIn(everything, '/settings/general').onMorePage).toBe(false);

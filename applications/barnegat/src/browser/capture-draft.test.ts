@@ -7,6 +7,7 @@ import {
   captureIdOf,
   captureProblem,
   keepDraft,
+  lengthCount,
   takeKeptDraft,
   type CaptureDraft,
   type DraftStorage,
@@ -90,8 +91,19 @@ describe('a draft kept while its person is signed out', () => {
 
 test.each([
   ['   ', 'Enter something to capture.'],
-  ['a'.repeat(10_001), 'A capture is at most 10,000 characters.'],
-  ['a'.repeat(10_000), undefined],
+  ['a'.repeat(500), undefined],
+  ['a'.repeat(501), 'Keep it under 500 characters.'],
 ])('says why words can’t be captured', (text, problem) => {
   expect(captureProblem(text)).toBe(problem);
+});
+
+test('the palette takes as much as a capture can hold', () => {
+  expect(captureProblem('a'.repeat(10_000), 10_000)).toBeUndefined();
+  expect(captureProblem('a'.repeat(10_001), 10_000)).toBe('Keep it under 10,000 characters.');
+});
+
+test('the field counts its characters once the limit is near', () => {
+  expect(lengthCount('a'.repeat(449))).toBeUndefined();
+  expect(lengthCount('a'.repeat(450))).toBe('450 / 500');
+  expect(lengthCount('a'.repeat(501))).toBe('501 / 500');
 });

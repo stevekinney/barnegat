@@ -581,8 +581,8 @@ describe('a signed-in person', () => {
     ['blank words', (ada: SignedIn) => captureForm(ada, '   '), 'Enter something to capture.'],
     [
       'too many words',
-      (ada: SignedIn) => captureForm(ada, 'a'.repeat(10_001)),
-      'at most 10,000 characters',
+      (ada: SignedIn) => captureForm(ada, 'a'.repeat(501)),
+      'Keep it under 500 characters.',
     ],
     ['no id and no person', () => ({ text: 'Neither' }), 'could not be saved'],
     [
