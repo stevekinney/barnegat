@@ -74,7 +74,7 @@
 
 <style>
   /* The working app's palette, which sits nearer the top than Cinder's and has its field flush with
-     its edges. Its one line of words is the placeholder, and the label says it to a screen reader. */
+     its edges. Its label stays in sight, so the field still says what it is once somebody types. */
   :global(.cinder-command-palette:has(> .palette)) {
     --cinder-overlay-blur: 0px;
   }
@@ -89,13 +89,17 @@
     padding-inline: 0;
   }
 
-  :global(.palette .cinder-command-palette__label) {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  /* In line with the field under it. */
+  :global(.palette.palette.palette .cinder-command-palette__label) {
+    padding: var(--cinder-space-3) var(--cinder-space-4) 0;
+  }
+
+  :global(
+    .cinder-command-palette[data-cinder-sheet]
+      > .palette.palette.palette
+      .cinder-command-palette__label
+  ) {
+    padding-block-start: var(--cinder-space-1);
   }
 
   :global(.palette.palette.palette .cinder-command-palette__search) {
@@ -106,8 +110,8 @@
     border: 0;
     border-radius: 0;
     background: transparent;
-    /* The edge that says the keyboard is here, as the working app draws it. */
-    box-shadow: inset 0 -1px 0 var(--cinder-border-muted);
+    /* The line that marks the field, as the working app draws it. */
+    box-shadow: inset 0 -1px 0 var(--cinder-border-control);
   }
 
   :global(.palette.palette.palette .cinder-command-palette__search:focus-within) {
@@ -121,6 +125,8 @@
   }
 
   :global(.palette.palette.palette .cinder-command-palette__input) {
+    /* As tall as the Close button beside it. */
+    min-block-size: var(--cinder-button-height-sm);
     padding: 0;
     font-size: var(--cinder-text-lg);
   }
@@ -143,7 +149,7 @@
     padding: 10px 10px 4px;
     color: var(--cinder-text-subtle);
     font-size: var(--cinder-text-xs);
-    font-weight: var(--cinder-font-semibold);
+    font-weight: var(--cinder-font-medium);
   }
 
   :global(.palette .cinder-command-item[aria-selected='true'] .cinder-command-item__leading) {

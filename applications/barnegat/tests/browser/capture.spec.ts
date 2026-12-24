@@ -435,6 +435,9 @@ test.describe('the palette', () => {
     await trigger(page).click();
     await expect(palette(page)).toHaveAttribute('aria-modal', 'true');
     await expect(query(page)).toHaveAttribute('placeholder', 'Capture or search');
+    // The placeholder goes once somebody types, so the label stays in sight (UI-041).
+    const label = await palette(page).locator('label').boundingBox();
+    expect(label?.height).toBeGreaterThan(10);
     await expect(query(page)).toHaveAttribute('aria-expanded', 'true');
     const list = palette(page).getByRole('listbox', { name: 'Results' });
     await expect(query(page)).toHaveAttribute('aria-controls', (await list.getAttribute('id'))!);
