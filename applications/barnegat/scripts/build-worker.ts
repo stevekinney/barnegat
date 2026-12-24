@@ -7,14 +7,15 @@ import { buildProduction } from '@lostgradient/velveteen/build';
 import { parse } from 'jsonc-parser';
 import { z } from 'zod';
 
+import { DEVELOPMENT_SEED_PATH } from '@barnegat/person-object/seed-captures';
 import { DEVELOPMENT_SIGN_IN_MARKERS } from '../src/development-sign-in.ts';
 import { UNRELEASED } from '../src/environment-configuration.ts';
 
 export const project = join(import.meta.dir, '..');
 
-/** The entry that is deployed. It has no way to sign in. */
+/** The entry that is deployed. It has no way to sign in, and none to seed captures. */
 export const PRODUCTION_ENTRY = 'worker.ts';
-/** The entry `velveteen dev` serves, with the development sign-in. Tests build it too. */
+/** The entry `velveteen dev` serves, with the development sign-in and seeding. Tests build it too. */
 export const DEVELOPMENT_ENTRY = 'worker.development.ts';
 
 export interface BuildOptions {
@@ -55,9 +56,11 @@ function prepared(section: Record<string, unknown>, commit: string): Record<stri
   return result;
 }
 
-/** The strings from the development sign-in that `bundle` contains. */
-export function developmentSignInMarkersIn(bundle: string): string[] {
-  return DEVELOPMENT_SIGN_IN_MARKERS.filter((marker) => bundle.includes(marker));
+/** The strings that `bundle` holds from code only development may have: its sign-in and seeding. */
+export function developmentMarkersIn(bundle: string): string[] {
+  return [...DEVELOPMENT_SIGN_IN_MARKERS, DEVELOPMENT_SEED_PATH].filter((marker) =>
+    bundle.includes(marker),
+  );
 }
 
 export async function buildWorker(options: BuildOptions = {}): Promise<BuiltWorker> {
@@ -103,10 +106,10 @@ export async function buildWorker(options: BuildOptions = {}): Promise<BuiltWork
   const worker = join(artifact, 'worker', 'worker.js');
 
   if (entry === PRODUCTION_ENTRY) {
-    const found = developmentSignInMarkersIn(await readFile(worker, 'utf8'));
+    const found = developmentMarkersIn(await readFile(worker, 'utf8'));
     if (found.length > 0) {
       throw new Error(
-        `The production Worker contains the development sign-in (${found.join(', ')}). Only ${DEVELOPMENT_ENTRY} may import it.`,
+        `The production Worker contains development-only code (${found.join(', ')}). Only ${DEVELOPMENT_ENTRY} may import it.`,
       );
     }
   }

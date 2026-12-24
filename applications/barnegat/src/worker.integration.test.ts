@@ -10,6 +10,11 @@ import {
   changeEventSchema,
   unaryEntries,
 } from '@barnegat/protocol';
+import {
+  DEVELOPMENT_SEED_PATH,
+  seedCapturesOutputSchema,
+  type SeedCapturesInput,
+} from '@barnegat/person-object/seed-captures';
 import type { CatalogFetch } from '@lostgradient/backchannel/client';
 import { createCatalogHost, createSubscription } from '@lostgradient/backchannel-svelte';
 import { QueryObserver } from '@tanstack/svelte-query';
@@ -18,7 +23,7 @@ import { z } from 'zod';
 import {
   DEVELOPMENT_ENTRY,
   PRODUCTION_ENTRY,
-  developmentSignInMarkersIn,
+  developmentMarkersIn,
 } from '../scripts/build-worker.ts';
 import {
   CAPTURE_ID_AND_PERSON_FIELD,
@@ -141,6 +146,17 @@ async function capture(person: SignedIn, text: string): Promise<string> {
   const reply = await rpc(person, 'inbox.capture', { id, text });
   expect(reply.error).toBeUndefined();
   return id;
+}
+
+/** Adds captures in states nothing in production leads to yet, as the development Worker allows. */
+async function seed(person: SignedIn, captures: SeedCapturesInput['captures']) {
+  const response = await from(person, `${API_PATH}${DEVELOPMENT_SEED_PATH}`, {
+    method: 'POST',
+    headers: { 'content-type': JSON_BODY },
+    body: JSON.stringify({ captures }),
+  });
+  expect(response.status).toBe(200);
+  return seedCapturesOutputSchema.parse(await response.json()).items;
 }
 
 /** What the Inbox page's own form sends, for the person the page was drawn for. */
@@ -895,6 +911,93 @@ describe('the live feed, through the page’s own client', () => {
   });
 });
 
+describe('what happens to a capture', () => {
+  test('from the Inbox to Done and back, with what is seeded shown to its own person only', async () => {
+    const ada = await signIn();
+    const bea = await signIn();
+    const [waiting, , dropped] = await seed(ada, [
+      { text: 'Fix the gate', draft: { stage: 'Details' } },
+      { text: 'Book the hall', closed: { state: 'clarified', at: '2026-11-09T10:00:00.000Z' } },
+      { text: 'Learn the harp', note: 'one day', closed: { state: 'discarded' } },
+    ]);
+    if (waiting === undefined || dropped === undefined) throw new Error('Nothing was seeded');
+    expect(await textsOf(ada)).toEqual(['Fix the gate']);
+    expect((await rpc(ada, 'inbox.count', {})).result).toMatchObject({
+      unprocessed: 1,
+      drafts: 1,
+      lastClarifiedAt: '2026-11-09T10:00:00.000Z',
+    });
+
+    const ticked = await rpc(ada, 'inbox.complete', { id: waiting.id, version: waiting.version });
+    expect(ticked.result?.['item']).toMatchObject({ id: waiting.id, state: 'done' });
+    const done = (await rpc(ada, 'done.list', {})).result;
+    expect(done).toMatchObject({ total: 2, items: [{ text: 'Fix the gate' }, {}] });
+
+    const restored = await rpc(ada, 'inbox.restore', { id: dropped.id, version: dropped.version });
+    expect(restored.result?.['item']).toMatchObject({ state: 'unprocessed', note: 'one day' });
+    expect(await textsOf(ada)).toEqual(['Learn the harp']);
+    expect((await rpc(ada, 'history.list', { query: 'GATE' })).result).toMatchObject({
+      total: 2,
+      items: [{ id: waiting.id }],
+    });
+
+    for (const [name, record] of [
+      ['inbox.complete', dropped],
+      ['inbox.reopen', waiting],
+      ['inbox.restore', dropped],
+      ['inbox.get', waiting],
+    ] as const) {
+      const theirs = await rpc(bea, name, {
+        id: record.id,
+        ...(name === 'inbox.get' ? {} : { version: record.version }),
+      });
+      expect([name, theirs.error?.data.weftCode]).toEqual([name, 'NotFound']);
+    }
+    expect((await rpc(bea, 'history.list', {})).result).toMatchObject({ items: [], total: 0 });
+  });
+
+  test('refreshes the count and every list another tab shows', async () => {
+    const ada = await signIn();
+    const [item] = await seed(ada, [{ text: 'Fix the gate' }]);
+    if (item === undefined) throw new Error('Nothing was seeded');
+    const tab = pageFor(ada);
+    // Queries that something watches, as a page's are, which is what makes them fetch again.
+    const shown = (['inbox.list', 'inbox.count', 'done.list', 'history.list'] as const).map(
+      (name) => {
+        const query = new QueryObserver(tab.cache, {
+          queryKey: tab.key(name, {}),
+          queryFn: async ({ signal }) => JSON.stringify(await tab.call(name, {}, signal)),
+          staleTime: Infinity,
+          retry: false,
+        });
+        return { query, stop: query.subscribe(() => {}) };
+      },
+    );
+    const answers = () => shown.map(({ query }) => query.getCurrentResult().data ?? '');
+    await within(() => (answers().every((answer) => answer !== '') ? true : undefined));
+
+    const following = changeSubscription(tab, item.version)
+      .connect()
+      .catch(() => {});
+    // Give the stream time to open, so the change below is a live event and not a replayed one.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    await rpc(ada, 'inbox.complete', { id: item.id, version: item.version });
+    await within(() => {
+      const [inbox = '', count = '', done = '', history = ''] = answers();
+      const refreshed =
+        inbox.includes('"items":[]') &&
+        count.includes('"unprocessed":0') &&
+        done.includes('Fix the gate') &&
+        history.includes('Fix the gate');
+      return refreshed ? true : undefined;
+    });
+
+    for (const { stop } of shown) stop();
+    tab.dispose();
+    await following;
+  });
+});
+
 describe('a tab whose place the feed no longer holds', () => {
   test('is told to reload by the published client, and refetches everything it shows', async () => {
     const ada = await signIn();
@@ -1138,6 +1241,7 @@ const privateRoutes: Array<[string, string]> = [
   ['GET', `${API_PATH}/openrpc.json`],
   ['GET', `${API_PATH}/asyncapi.json`],
   ['GET', `${API_PATH}/v1/health`],
+  ['POST', `${API_PATH}${DEVELOPMENT_SEED_PATH}`],
   ...OPERATION_NAMES.map((name): [string, string] => [
     'GET',
     `${API_PATH}/v1/subscriptions/${name}`,
@@ -1216,19 +1320,20 @@ function refusalsOf(worker: TestWorker) {
 describe('the production Worker', () => {
   refusalsOf(production);
 
-  test('is built without the development sign-in', async () => {
+  test('is built without the development sign-in or seeding', async () => {
     const bundle = await readFile(productionBuild.worker, 'utf8');
-    expect(developmentSignInMarkersIn(bundle)).toEqual([]);
+    expect(developmentMarkersIn(bundle)).toEqual([]);
     expect(bundle).not.toContain('Development sign-in');
   });
 
-  test('the same search finds the development sign-in in the development Worker', async () => {
-    // So an empty result above means the sign-in is absent, not that the search is blind.
+  test('the same search finds both in the development Worker', async () => {
+    // So an empty result above means they are absent, not that the search is blind.
     const bundle = await readFile(developmentBuild.worker, 'utf8');
-    expect(developmentSignInMarkersIn(bundle)).toEqual([
+    expect(developmentMarkersIn(bundle)).toEqual([
       'development-sign-in',
       DEVELOPMENT_SESSION_COOKIE,
       DEVELOPMENT_SIGN_IN_PATH,
+      DEVELOPMENT_SEED_PATH,
     ]);
   });
 
