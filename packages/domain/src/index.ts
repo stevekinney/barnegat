@@ -6,6 +6,24 @@
  */
 
 export {
+  CAPTURE_LINE_MAXIMUM_LENGTH,
+  captureLine,
+  matchesSearch,
+  plainTextOf,
+} from './capture-text.ts';
+export {
+  CAPTURE_EVENTS,
+  CAPTURE_SOURCES,
+  CLIENT_CAPTURE_SOURCES,
+  DEFAULT_CAPTURE_SOURCE,
+  captureEventInto,
+  decideCaptureEvent,
+  type CaptureDecision,
+  type CaptureEvent,
+  type CaptureSource,
+  type ClientCaptureSource,
+} from './captures.ts';
+export {
   DEFAULT_TIME_ZONE,
   endOfWholeDay,
   instantFromMilliseconds,
