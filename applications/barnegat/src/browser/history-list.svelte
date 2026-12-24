@@ -100,12 +100,11 @@
       before={list.before}
       shown={list.items.length}
       total={list.matching}
-      first={after === undefined
-        ? undefined
-        : { href: historyAddress({ show, search }), label: 'Newest' }}
-      next={next === undefined
-        ? undefined
-        : { href: historyAddress({ show, search, after: next }), label: 'Older' }}
+      previous={list.previousCursor}
+      next={list.nextCursor}
+      hrefOf={(place) => historyAddress({ show, search, after: place })}
+      previousLabel="Newer"
+      nextLabel="Older"
     />
   {/if}
 </div>

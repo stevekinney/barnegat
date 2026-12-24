@@ -602,6 +602,34 @@ describe('the Inbox', () => {
     expect(second.result).toMatchObject({ nextCursor: null, before: 3 });
   });
 
+  test('says where the page before starts, unless that is the first', async () => {
+    const closed = Array.from({ length: 8 }, (_, index) => ({
+      text: `closed ${index}`,
+      closed: { state: 'done' as const },
+    }));
+    const { name } = await having([
+      ...Array.from({ length: 8 }, (_, index) => ({ text: `waits ${index}` })),
+      ...closed,
+    ]);
+    const lists: ReadonlyArray<[string, Record<string, unknown>]> = [
+      ['inbox.list', {}],
+      ['done.list', {}],
+      ['history.list', {}],
+      ['history.list', { query: 'closed' }],
+    ];
+    for (const [operation, input] of lists) {
+      const read = async (cursor?: unknown) =>
+        rpc(name, operation, { ...input, limit: 3, ...(cursor ? { cursor } : {}) });
+      const one = await read();
+      const two = await read(one.result?.['nextCursor']);
+      const three = await read(two.result?.['nextCursor']);
+      expect(texts(three)).toHaveLength(2);
+      expect(one.result).toMatchObject({ previousCursor: null, before: 0 });
+      expect(two.result).toMatchObject({ previousCursor: null, before: 3 });
+      expect(texts(await read(three.result?.['previousCursor']))).toEqual(texts(two));
+    }
+  });
+
   test('says when a capture was last clarified, and only that', async () => {
     const { name } = await having([
       { text: 'a', closed: { state: 'clarified', at: '2026-11-09T10:00:00.000Z' } },

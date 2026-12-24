@@ -89,12 +89,11 @@
         before={list.before}
         shown={list.items.length}
         total={list.total}
-        first={after === undefined
-          ? undefined
-          : { href: inboxAddress({ show: 'done' }), label: 'Newest' }}
-        next={next === undefined
-          ? undefined
-          : { href: inboxAddress({ show: 'done', after: next }), label: 'Older' }}
+        previous={list.previousCursor}
+        next={list.nextCursor}
+        hrefOf={(place) => inboxAddress({ show: 'done', after: place })}
+        previousLabel="Newer"
+        nextLabel="Older"
       />
     {/if}
   {/if}

@@ -159,6 +159,8 @@ export type SettingsResult = {
 export type InboxPage = {
   readonly items: Capture[];
   readonly nextCursor: string | null;
+  /** Where the page before starts, unless that is the first page. */
+  readonly previousCursor: string | null;
   /** How many of the list come before this page. */
   readonly before: number;
   readonly version: number;
@@ -208,6 +210,13 @@ function isEarlier(place: readonly number[], other: readonly number[]): boolean 
 const CLOSED_STATES = CAPTURE_STATES.filter((state) => state !== 'unprocessed');
 /** The states "Done" shows. */
 const DONE_STATES: readonly CaptureState[] = ['done', 'clarified'];
+
+type InboxPlace = { readonly created_version: number; readonly position: number };
+type ClosedPlace = InboxPlace & { readonly closed_version: number | null };
+
+const inboxCursor = (row: InboxPlace): string => `${row.created_version}.${row.position}`;
+const closedCursor = (row: ClosedPlace): string =>
+  `${String(row.closed_version)}.${row.created_version}.${row.position}`;
 
 /** A cursor's numbers. Its schema has already refused anything that is not one. */
 const placeOf = (cursor: string): number[] => cursor.split('.').map(Number);
@@ -380,17 +389,25 @@ export function createStore(storage: StoreStorage, now: () => number = Date.now)
       .toArray();
     const page = rows.slice(0, limit);
     const last = page.at(-1);
-    return {
-      items: page.map(toCapture),
-      nextCursor: rows.length > limit && last ? `${last.created_version}.${last.position}` : null,
-      before:
-        input.cursor === undefined
-          ? 0
-          : countCaptures(
-              `${listed} AND (items.created_version, items.position) <= (?, ?)`,
+    const passed = `${listed} AND (items.created_version, items.position) <= (?, ?)`;
+    // The page before starts after the capture that is one page and one back from here.
+    const previous =
+      input.cursor === undefined
+        ? undefined
+        : sql
+            .exec<CaptureRow>(
+              `${SELECT_CAPTURES} ${passed}
+               ORDER BY items.created_version DESC, items.position DESC LIMIT 1 OFFSET ?`,
               after,
               position,
-            ),
+              limit,
+            )
+            .toArray()[0];
+    return {
+      items: page.map(toCapture),
+      nextCursor: rows.length > limit && last ? inboxCursor(last) : null,
+      previousCursor: previous ? inboxCursor(previous) : null,
+      before: input.cursor === undefined ? 0 : countCaptures(passed, after, position),
       version: version(),
     };
   }
@@ -404,15 +421,15 @@ export function createStore(storage: StoreStorage, now: () => number = Date.now)
     const query = input.query ?? '';
     const place = input.cursor === undefined ? [] : placeOf(input.cursor);
     const listed = closedIn(states);
-    const followsPlace =
-      place.length === 0
-        ? ''
-        : 'AND (items.closed_version, items.created_version, items.position) < (?, ?, ?)';
+    const key = '(items.closed_version, items.created_version, items.position)';
+    const followsPlace = place.length === 0 ? '' : `AND ${key} < (?, ?, ?)`;
     const order =
       'ORDER BY items.closed_version DESC, items.created_version DESC, items.position DESC';
     const found: CaptureRow[] = [];
     let before = 0;
     let matching = 0;
+    // The page before starts after the capture that is one page and one back from here.
+    let previous: ClosedPlace | undefined;
     if (query.trim() === '') {
       matching = countCaptures(listed, ...states);
       const following = countCaptures(`${listed} ${followsPlace}`, ...states, ...place);
@@ -425,25 +442,38 @@ export function createStore(storage: StoreStorage, now: () => number = Date.now)
           limit + 1,
         ),
       );
+      if (place.length > 0) {
+        previous = sql
+          .exec<CaptureRow>(
+            `${SELECT_CAPTURES} ${listed} AND ${key} >= (?, ?, ?)
+             ORDER BY items.closed_version, items.created_version, items.position
+             LIMIT 1 OFFSET ?`,
+            ...states,
+            ...place,
+            limit,
+          )
+          .toArray()[0];
+      }
     } else {
+      const passed: ClosedPlace[] = [];
       // SQLite can't search the way `matchesSearch` does, so a search reads the rows itself. It
       // reads them all, because the page says how many it found.
       for (const row of sql.exec<CaptureRow>(`${SELECT_CAPTURES} ${listed} ${order}`, ...states)) {
         if (!matchesSearch(row.text, query)) continue;
         matching += 1;
         const at = [Number(row.closed_version), row.created_version, row.position];
-        if (place.length > 0 && !isEarlier(at, place)) before += 1;
+        if (place.length > 0 && !isEarlier(at, place)) passed.push(row);
         else if (found.length <= limit) found.push(row);
       }
+      before = passed.length;
+      previous = passed.at(-1 - limit);
     }
     const page = found.slice(0, limit);
     const last = page.at(-1);
     return {
       items: page.map(toCapture),
-      nextCursor:
-        found.length > limit && last
-          ? `${String(last.closed_version)}.${last.created_version}.${last.position}`
-          : null,
+      nextCursor: found.length > limit && last ? closedCursor(last) : null,
+      previousCursor: previous ? closedCursor(previous) : null,
       before,
       matching,
       version: version(),

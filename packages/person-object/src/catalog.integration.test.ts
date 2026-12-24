@@ -194,7 +194,14 @@ const captureChange = (refusedWhen: 'discarded' | 'done'): OperationCase => ({
   },
 });
 
-const emptyClosedPage = { items: [], nextCursor: null, before: 0, total: 0, version: 0 };
+const emptyClosedPage = {
+  items: [],
+  nextCursor: null,
+  previousCursor: null,
+  before: 0,
+  total: 0,
+  version: 0,
+};
 const EMPTY_COUNT = {
   unprocessed: 0,
   drafts: 0,
@@ -271,7 +278,13 @@ const cases: Record<OperationName, OperationCase> = {
     valid: () => ({}),
     invalid: [{ limit: 0 }, { limit: 51 }, { cursor: '-1' }, { owner: 'someone' }],
     secondPerson: (reply) =>
-      expect(reply.result).toEqual({ items: [], nextCursor: null, before: 0, version: 0 }),
+      expect(reply.result).toEqual({
+        items: [],
+        nextCursor: null,
+        previousCursor: null,
+        before: 0,
+        version: 0,
+      }),
     faults: {},
   },
   'settings.get': {
@@ -338,7 +351,13 @@ describe.each(OPERATION_NAMES)('%s', (name) => {
     }
     // Nothing ran: the refused person still has no records and no version.
     const state = await rpc({ person }, 'inbox.list', {});
-    expect(state.result).toEqual({ items: [], nextCursor: null, before: 0, version: 0 });
+    expect(state.result).toEqual({
+      items: [],
+      nextCursor: null,
+      previousCursor: null,
+      before: 0,
+      version: 0,
+    });
   });
 
   it('accepts a caller who holds only that scope', async () => {
@@ -509,7 +528,13 @@ describe('one operation over each transport', () => {
     expect(read.result?.['item']).toEqual(body.item);
 
     const listed = await send({ person }, '/v1/inbox?limit=1');
-    expect(await listed.json()).toEqual({ items: [body.item], nextCursor: null, before: 0, version: 1 });
+    expect(await listed.json()).toEqual({
+      items: [body.item],
+      nextCursor: null,
+      previousCursor: null,
+      before: 0,
+      version: 1,
+    });
 
     const opened = await subscribe({ person }, { fromCursor: '0' });
     const frames = readFrames(streamOf(opened));

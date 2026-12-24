@@ -58,17 +58,17 @@ export const cursorSchema = z
 export const inboxPlaceSchema = z
   .string()
   .regex(/^(?:0|[1-9]\d{0,15})(?:\.(?:0|[1-9]\d{0,5}))?$/, {
-    error: 'A place is the `nextCursor` of the page before',
+    error: 'A place is a `nextCursor` or a `previousCursor` from another page',
   })
-  .meta({ description: 'A place in the Inbox, as the page before gave it.' });
+  .meta({ description: 'A place in the Inbox, as another page gave it.' });
 
 /** A place among closed captures: when the last one closed, then its place in the Inbox. */
 export const closedPlaceSchema = z
   .string()
   .regex(/^[1-9]\d{0,15}\.[1-9]\d{0,15}\.(?:0|[1-9]\d{0,5})$/, {
-    error: 'A place is the `nextCursor` of the page before',
+    error: 'A place is a `nextCursor` or a `previousCursor` from another page',
   })
-  .meta({ description: 'A place among closed captures, as the page before gave it.' });
+  .meta({ description: 'A place among closed captures, as another page gave it.' });
 
 const instantSchema = z
   .string()
@@ -288,26 +288,36 @@ const beforeSchema = countSchema.meta({
   description: 'How many of the list come before this page. Zero on the first page.',
 });
 
+/** The place to ask for the page before, which only the server can tell. */
+const previousCursorOf = <Place extends z.ZodType>(place: Place) =>
+  place.nullable().meta({
+    description:
+      'The `cursor` of the page before. Null when that is the first page, and on the first page itself.',
+  });
+
 export const inboxListInputSchema = z.object({
   filter: z.enum(INBOX_FILTERS).optional().meta({
     description:
       'Only the captures with a draft, or only the skipped ones. All of them by default.',
   }),
   cursor: inboxPlaceSchema.optional().meta({
-    description: 'The `nextCursor` of the page before. Leave it out for the first page.',
+    description:
+      'The `nextCursor` of the page before, or the `previousCursor` of the page after. Leave it out for the first page.',
   }),
   limit: pageLimitSchema,
 });
 export const inboxListOutputSchema = z.object({
   items: z.array(captureSchema).meta({ description: 'Unprocessed captures, oldest first.' }),
   nextCursor: inboxPlaceSchema.nullable().meta({ description: 'Null on the last page.' }),
+  previousCursor: previousCursorOf(inboxPlaceSchema),
   before: beforeSchema,
   version: versionSchema.meta({ description: "The person's version when the page was read." }),
 });
 
 export const doneListInputSchema = z.object({
   cursor: closedPlaceSchema.optional().meta({
-    description: 'The `nextCursor` of the page before. Leave it out for the first page.',
+    description:
+      'The `nextCursor` of the page before, or the `previousCursor` of the page after. Leave it out for the first page.',
   }),
   limit: pageLimitSchema,
 });
@@ -316,6 +326,7 @@ export const doneListOutputSchema = z.object({
     .array(captureSchema)
     .meta({ description: 'Captures checked off or clarified, the last one closed first.' }),
   nextCursor: closedPlaceSchema.nullable().meta({ description: 'Null on the last page.' }),
+  previousCursor: previousCursorOf(closedPlaceSchema),
   before: beforeSchema,
   total: countSchema.meta({ description: 'How many there are, over every page.' }),
   version: versionSchema.meta({ description: "The person's version when the page was read." }),
@@ -339,7 +350,8 @@ export const historyListInputSchema = z.object({
         "Only the captures whose words hold this. Case, accents, punctuation and one wrong letter in a word don't matter. A blank one doesn't narrow.",
     }),
   cursor: closedPlaceSchema.optional().meta({
-    description: 'The `nextCursor` of the page before. Leave it out for the first page.',
+    description:
+      'The `nextCursor` of the page before, or the `previousCursor` of the page after. Leave it out for the first page.',
   }),
   limit: pageLimitSchema,
 });
@@ -348,6 +360,7 @@ export const historyListOutputSchema = z.object({
     .array(captureSchema)
     .meta({ description: 'Captures that have left the Inbox, the last one closed first.' }),
   nextCursor: closedPlaceSchema.nullable().meta({ description: 'Null on the last page.' }),
+  previousCursor: previousCursorOf(closedPlaceSchema),
   before: beforeSchema,
   total: countSchema.meta({
     description:

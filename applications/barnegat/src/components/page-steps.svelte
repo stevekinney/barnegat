@@ -1,25 +1,35 @@
 <script lang="ts">
-  // The way through a long list: which part is open, back to its start, and on to the next part.
+  // The way through a long list: which part is open, and the pages before and after it. A page starts
+  // at a place that only its neighbour knows, so those and the first are the ones a link can open.
   import { Button } from '@lostgradient/cinder';
   import { getNavigation } from '@lostgradient/velveteen/navigation';
+
+  import { pageNumbers } from '../captures/page-numbers.ts';
 
   let {
     before,
     shown,
     total,
-    first,
+    previous,
     next,
+    hrefOf,
+    previousLabel,
+    nextLabel,
   }: {
-    /** How many of the list come before this part. */
+    /** How many of the list come before this page. */
     before: number;
-    /** How many this part shows. */
+    /** How many this page shows. */
     shown: number;
     /** How many there are in all, when that is known. */
     total: number | undefined;
-    /** The start of the list, unless this is it. */
-    first?: { readonly href: string; readonly label: string } | undefined;
-    /** What comes after this, if anything does. */
-    next?: { readonly href: string; readonly label: string } | undefined;
+    /** Where the page before starts, or null when it is the first. */
+    previous: string | null;
+    /** Where the next page starts, or null when this is the last. */
+    next: string | null;
+    /** The address of the page that starts at a place. The first page starts at none. */
+    hrefOf: (place: string | undefined) => string;
+    previousLabel: string;
+    nextLabel: string;
   } = $props();
 
   const { goto } = getNavigation();
@@ -29,8 +39,12 @@
     range === undefined || total === undefined ? range : `${range} of ${total}`,
   );
 
+  const numbers = $derived(pageNumbers({ before, hasNext: next !== null }));
+  const previousHref = $derived(before === 0 ? undefined : hrefOf(previous ?? undefined));
+  const nextHref = $derived(next === null ? undefined : hrefOf(next));
+
   /**
-   * Opens the part from here, so the page can put the keyboard on it. A link's own navigation takes
+   * Opens the page from here, so the page can put the keyboard on it. A link's own navigation takes
    * the keyboard to the top of the document. Any other kind of press is the browser's.
    */
   function step(event: MouseEvent, href: string): void {
@@ -41,30 +55,56 @@
   }
 </script>
 
+{#snippet number(page: number, href: string)}
+  <Button
+    variant="ghost"
+    aria-label={`Page ${page}`}
+    {href}
+    onclick={(event) => {
+      step(event, href);
+    }}
+  >
+    {page}
+  </Button>
+{/snippet}
+
 <nav aria-label="Pages">
-  <span>{words}</span>
+  <span class="range">{words}</span>
+  <div class="numbers">
+    {#if numbers.first !== undefined}
+      {@render number(numbers.first, hrefOf(undefined))}
+      {#if numbers.gap}<span aria-hidden="true">…</span>{/if}
+    {/if}
+    {#if numbers.previous !== undefined && previousHref !== undefined}
+      {@render number(numbers.previous, previousHref)}
+    {/if}
+    <span class="current" aria-current="page">{numbers.current}</span>
+    {#if numbers.next !== undefined && nextHref !== undefined}
+      {@render number(numbers.next, nextHref)}
+    {/if}
+  </div>
   <div>
-    {#if first}
+    {#if previousHref !== undefined}
       <Button
         variant="secondary"
-        href={first.href}
+        href={previousHref}
         onclick={(event) => {
-          step(event, first.href);
+          step(event, previousHref);
         }}
       >
         <span aria-hidden="true">←</span>
-        {first.label}
+        {previousLabel}
       </Button>
     {/if}
-    {#if next}
+    {#if nextHref !== undefined}
       <Button
         variant="secondary"
-        href={next.href}
+        href={nextHref}
         onclick={(event) => {
-          step(event, next.href);
+          step(event, nextHref);
         }}
       >
-        {next.label}
+        {nextLabel}
         <span aria-hidden="true">→</span>
       </Button>
     {/if}
@@ -77,10 +117,10 @@
     flex-wrap: wrap;
     gap: var(--cinder-space-2) var(--cinder-space-4);
     align-items: center;
-    justify-content: space-between;
   }
 
-  nav > span {
+  .range {
+    margin-inline-end: auto;
     color: var(--cinder-text-subtle);
     font-size: var(--cinder-text-sm);
     font-variant-numeric: tabular-nums;
@@ -90,5 +130,22 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--cinder-space-2);
+    align-items: center;
+  }
+
+  .numbers {
+    gap: var(--cinder-space-1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .current {
+    min-inline-size: 32px;
+    padding: var(--cinder-space-1) var(--cinder-space-2);
+    border-radius: var(--cinder-radius-md);
+    background: var(--cinder-surface-inset);
+    color: var(--cinder-text-default);
+    font-size: var(--cinder-text-sm);
+    font-weight: var(--cinder-font-medium);
+    text-align: center;
   }
 </style>
