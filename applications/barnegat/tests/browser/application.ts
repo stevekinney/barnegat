@@ -30,11 +30,11 @@ export async function signIn(page: Page): Promise<string> {
     response?.status(),
     'The browser tests need a development server, which has the development sign-in',
   ).toBe(200);
-  await page.locator('input[name="displayName"]').fill(name);
-  await page
-    .locator('form', { has: page.locator('input[name="displayName"]') })
-    .getByRole('button')
-    .click();
+  // Every run leaves its people on this page, so its button is a long scroll away. Enter in the
+  // field sends the same form without waiting for that scroll to stop.
+  const displayName = page.locator('input[name="displayName"]');
+  await displayName.fill(name);
+  await displayName.press('Enter');
   await page.waitForURL('**/inbox');
   await started(page);
   return name;
