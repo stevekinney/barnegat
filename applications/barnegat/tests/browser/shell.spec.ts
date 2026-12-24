@@ -387,6 +387,33 @@ test.describe('a page left open while the session changes in another tab', () =>
     await expect(field(page)).toHaveValue('');
   });
 
+  test('to nobody and back after a refused capture, lets the form work again', async ({
+    page,
+    context,
+  }) => {
+    await signIn(page);
+    const other = await context.newPage();
+    await open(other, '/inbox');
+    // Only the save is refused, so nothing but another save would say the session is back.
+    await page.route('**/api/jsonrpc', (route) =>
+      route.request().postData()?.includes('inbox.capture') === true
+        ? route.fulfill({ status: 401, json: {} })
+        : route.continue(),
+    );
+    await field(page).fill('Half a thought');
+    await field(page).press('Enter');
+    await expect(page.getByRole('alert')).toContainText('Your session ended');
+    await expect(field(page)).toBeDisabled();
+
+    await page.unroute('**/api/jsonrpc');
+    await capture(other, 'From another tab');
+    await expect(captures(page)).toContainText('From another tab');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(field(page)).toHaveValue('Half a thought');
+    await send(page);
+    await expect(captures(page)).toContainText('Half a thought');
+  });
+
   test('to nobody, says so in one bordered line on a wide page, as the design does', async ({
     page,
   }) => {
@@ -460,6 +487,33 @@ test.describe('an Inbox that can’t be reached', () => {
     await expect(field(page)).toBeFocused();
     await open(page, '/inbox');
     await expect(captures(page)).toHaveText('Water the plants');
+  });
+
+  test('hands back a capture that failed after the person left the page', async ({ page }) => {
+    await signIn(page);
+    const left = Promise.withResolvers<void>();
+    await page.route('**/api/jsonrpc', async (route) => {
+      if (route.request().postData()?.includes('inbox.capture') !== true) return route.continue();
+      await left.promise;
+      return route.abort();
+    });
+    const failed = page.waitForEvent('requestfailed');
+    await field(page).fill('Water the plants');
+    await field(page).press('Enter');
+    await main(page).getByRole('link', { name: 'Home' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Home');
+    left.resolve();
+    await failed;
+    await page.unroute('**/api/jsonrpc');
+
+    await main(page)
+      .getByRole('link', { name: /^Inbox/ })
+      .click();
+    await expect(field(page)).toHaveValue('Water the plants');
+    await send(page);
+    await expect(captures(page)).toHaveText('Water the plants');
+    await open(page, '/inbox');
+    await expect(field(page)).toHaveValue('');
   });
 
   test('says it is saving, stays pressable, and saves a double press once', async ({ page }) => {
@@ -652,11 +706,11 @@ test.describe('the theme', () => {
       });
       for (const path of ['/', '/inbox', '/settings/general', '/more']) {
         await open(page, path);
-        const [colors, painted] = await Promise.all([
-          page.evaluate('colorsSoFar()'),
-          page.evaluate(() => performance.getEntriesByName('first-paint').length),
-        ]);
-        expect([colors, painted]).toEqual([[expected], 1]);
+        // The page can be ready before the browser has recorded that it painted.
+        await expect
+          .poll(() => page.evaluate(() => performance.getEntriesByName('first-paint').length))
+          .toBe(1);
+        expect(await page.evaluate('colorsSoFar()')).toEqual([expected]);
       }
 
       const plain = await browser.newContext({

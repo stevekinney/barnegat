@@ -72,6 +72,8 @@
   /** Why the last save failed, when the words were fine. */
   let failure: unknown = $state.raw();
   let saving = $state(false);
+  /** The person has followed a link away, so nothing here can be seen any more. */
+  let gone = false;
   let captured = $state('');
 
   let page: HTMLElement | undefined = $state();
@@ -112,6 +114,15 @@
   onMount(() => {
     const back = takeKeptDraft(tabStorage, host.scope);
     if (back !== undefined && draft.text === '') draft = back;
+    return () => {
+      gone = true;
+    };
+  });
+
+  // A list read after a save was refused shows the session is this person's again.
+  $effect(() => {
+    void list.data;
+    if (untrack(() => sessionChangeIn(failure)) !== undefined) failure = undefined;
   });
 
   // Once the session is gone, what was typed waits for this person to be back. If this page finds
@@ -151,10 +162,12 @@
       } else {
         failure = reason;
       }
+      // Nobody is here to be told, so the words wait in the field for the next visit.
+      if (gone) keepDraft(tabStorage, host.scope, $state.snapshot(draft));
     } finally {
       saving = false;
     }
-    if (!blocked) keepKeyboard();
+    if (!blocked && !gone) keepKeyboard();
   }
 
   async function refresh(): Promise<void> {
