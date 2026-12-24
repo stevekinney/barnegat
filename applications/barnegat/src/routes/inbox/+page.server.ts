@@ -12,7 +12,8 @@ function signedIn({ session, operations }: RequestEvent['locals']): SignedIn {
   return { session, operations };
 }
 
-export const load = (({ locals }) => readInboxPage(signedIn(locals))) satisfies PageServerLoad;
+export const load = (({ locals, url }) =>
+  readInboxPage(signedIn(locals), url)) satisfies PageServerLoad;
 
 export const actions = {
   default: async ({ request, locals }: RequestEvent) => {

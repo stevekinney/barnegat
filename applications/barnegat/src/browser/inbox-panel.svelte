@@ -1,20 +1,19 @@
 <script lang="ts">
-  // A plain Inbox: a capture form and the list, kept current by the live feed. The finished
-  // Inbox screen is a later issue's; this shows that a capture reaches every open tab.
-  import { catalog, type OperationOutput } from '@barnegat/protocol';
+  // The Inbox: a field that captures, what waits under its filters, and what is done. The page
+  // stays while its address changes, so what is typed and what can be undone outlive a filter.
+  import { INBOX_FILTERS, catalog, type Capture, type OperationOutput } from '@barnegat/protocol';
+  import { captureLine } from '@barnegat/domain';
   import { activateResource, getCatalogHost } from '@lostgradient/backchannel-svelte';
-  import {
-    Alert,
-    Button,
-    DataList,
-    EmptyState,
-    Input,
-    PageHeader,
-    StackedListItem,
-    VisuallyHidden,
-  } from '@lostgradient/cinder';
-  import { onMount, untrack } from 'svelte';
+  import { Alert, Button, Input, Tab, TabList, Tabs, VisuallyHidden } from '@lostgradient/cinder';
+  import { useToast } from '@lostgradient/cinder/toast-region';
+  import { getNavigation } from '@lostgradient/velveteen/navigation';
+  import { onMount, tick as rendered, untrack } from 'svelte';
+  import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 
+  import { inboxAddress, type InboxAddress, type InboxFilter } from '../captures/addresses.ts';
+  import { waitingLabel } from '../captures/capture-words.ts';
+  import InboxHeader from '../components/inbox-header.svelte';
+  import { changeCapture } from './capture-change.ts';
   import {
     CAPTURE_CONFLICT,
     afterConflict,
@@ -24,25 +23,32 @@
     captureProblem,
     draftAfterForm,
     keepDraft,
+    lengthCount,
+    named,
     takeKeptDraft,
     type CaptureAnswer,
   } from './capture-draft.ts';
   import { CAPTURE_ID_AND_PERSON_FIELD, writeCaptureIdAndPerson } from './capture-form.ts';
-  import ApplicationIcon from '../components/application-icon.svelte';
-  import { catalogRead, isFault, seedPageRead } from './catalog.ts';
-  import { getChanges } from './changes-context.ts';
+  import { captureSourceHere } from './capture-source.ts';
+  import { catalogRead, isFault } from './catalog.ts';
+  import { getClock } from './clock-context.ts';
+  import InboxDone from './inbox-done.svelte';
+  import InboxWaiting from './inbox-waiting.svelte';
+  import { readsChangedBy } from './live-updates.ts';
   import SessionAlert from './session-alert.svelte';
   import { SESSION_ALERT_ID, sessionChangeIn } from './session-change.ts';
 
-  type Inbox = OperationOutput<'inbox.list'>;
-
   let {
-    inbox,
+    address,
+    waiting,
+    done,
     captureId,
     form,
   }: {
-    /** What the server read, unless it couldn't. */
-    inbox: Inbox | undefined;
+    address: InboxAddress;
+    /** What the server read for the address, unless it couldn't. */
+    waiting: OperationOutput<'inbox.list'> | undefined;
+    done: OperationOutput<'done.list'> | undefined;
     captureId: string;
     /** What the form's action answered, when the page's script didn't send it. */
     form: CaptureAnswer | null | undefined;
@@ -50,38 +56,38 @@
 
   const FIELD_ID = 'capture-text';
 
+  const LIST_ID = 'inbox-list';
+
   const host = getCatalogHost();
+  const clock = getClock();
+  const toast = useToast();
+  const { goto } = getNavigation();
 
-  // What the server rendered with. The cache and the feed take over from here, so a later
-  // render's props are not read again.
-  const rendered = untrack(() => ({ inbox, form, captureId }));
+  // What the server drew the form with. What is typed takes over from here, so a later render's
+  // props are not read again.
+  const drawn = untrack(() => ({ form, captureId }));
 
-  // The page starts with what the server read, and the frame's feed keeps it current.
-  if (rendered.inbox) {
-    seedPageRead(host, catalog['inbox.list'], {}, rendered.inbox, getChanges().version);
-  }
-  const list = catalogRead(host, catalog['inbox.list'], () => ({}));
-  const items = $derived((list.data ?? inbox)?.items);
+  const countRead = catalogRead(host, catalog['inbox.count'], () => ({}));
+  /** Counts that couldn't be refreshed may be wrong, so they are left out. */
+  const count = $derived(countRead.refreshError == null ? countRead.data : undefined);
+  /** What the open list last failed with, and what it last held. */
+  let listFailure: unknown = $state.raw();
+  let list: OperationOutput<'inbox.list'> | undefined = $state.raw();
 
   // A capture's id is made before it is sent, so sending it again saves it once.
-  let draft = $state(draftAfterForm(rendered.form, rendered.captureId));
+  let draft = $state(draftAfterForm(drawn.form, drawn.captureId));
   /** What is wrong with the words themselves. */
-  let problem = $state(
-    rendered.form && 'message' in rendered.form ? rendered.form.message : undefined,
-  );
+  let problem = $state(drawn.form && 'message' in drawn.form ? drawn.form.message : undefined);
   /** Why the last save failed, when the words were fine. */
   let failure: unknown = $state.raw();
   let saving = $state(false);
   /** The person has followed a link away, so nothing here can be seen any more. */
   let gone = false;
-  let captured = $state('');
+  let captured: { readonly id: string; readonly text: string } | undefined = $state.raw();
 
   let page: HTMLElement | undefined = $state();
-  let refreshing = $state(false);
 
-  const sessionChange = $derived(
-    sessionChangeIn(failure) ?? sessionChangeIn(list.initialError ?? list.refreshError),
-  );
+  const sessionChange = $derived(sessionChangeIn(failure) ?? sessionChangeIn(listFailure));
   let kept = $state(false);
   // Nothing can be captured until the session is this person's again, so the form stops.
   const blocked = $derived(sessionChange !== undefined);
@@ -119,11 +125,12 @@
     };
   });
 
-  // A list read after a save was refused shows the session is this person's again.
-  $effect(() => {
-    void list.data;
-    if (untrack(() => sessionChangeIn(failure)) !== undefined) failure = undefined;
-  });
+  function hearList(why: unknown, read?: OperationOutput<'inbox.list'>): void {
+    listFailure = why;
+    list = read;
+    // A list read after a save was refused shows the session is this person's again.
+    if (why === undefined && sessionChangeIn(failure) !== undefined) failure = undefined;
+  }
 
   // Once the session is gone, what was typed waits for this person to be back. If this page finds
   // them back first, it still has the words, so there is nothing to hand back later.
@@ -139,21 +146,22 @@
   async function save(): Promise<void> {
     if (saving || blocked) return;
     problem = captureProblem(draft.text);
-    captured = '';
+    captured = undefined;
     if (problem !== undefined) {
       focusField();
       return;
     }
-    const input = { id: captureIdOf(draft), text: draft.text };
+    const input = { id: captureIdOf(draft), text: draft.text, source: captureSourceHere() };
     draft = afterSending(draft, crypto.randomUUID());
     saving = true;
     try {
       await host.call(catalog['inbox.capture'].name, input);
       failure = undefined;
       draft = afterSaving(draft);
-      captured = input.text.length > 60 ? `${input.text.slice(0, 59)}…` : input.text;
+      captured = { id: input.id, text: named(input.text) };
       // This tab shows its own capture without waiting for the feed to say so.
-      host.invalidate([catalog['inbox.list'].name, catalog['inbox.count'].name]);
+      host.invalidate(readsChangedBy('capture'));
+      if (!gone && address.show !== 'all') await show('all');
     } catch (reason) {
       if (isFault(reason, 'Conflict')) {
         failure = undefined;
@@ -170,26 +178,134 @@
     if (!blocked && !gone) keepKeyboard();
   }
 
-  async function refresh(): Promise<void> {
-    refreshing = true;
-    try {
-      await list.refresh();
-      keepKeyboard();
-    } catch {
-      // The alert that offered this says so for as long as it is true.
-    } finally {
-      refreshing = false;
+  function show(filter: InboxFilter): Promise<void> {
+    return goto(inboxAddress({ show: filter }), { noScroll: true, keepFocus: true });
+  }
+
+  function pick(value: string): string {
+    const filter = INBOX_FILTERS.find((candidate) => candidate === value);
+    if (filter !== undefined && filter !== address.show) void show(filter);
+    // The tab changes when the page does.
+    return address.show;
+  }
+
+  // A page of the list that a link in the list opened takes the keyboard, since the link is gone.
+  let opened = untrack(() => address.after);
+  $effect(() => {
+    if (address.after === opened) return;
+    opened = address.after;
+    if (document.activeElement === document.body) document.getElementById(LIST_ID)?.focus();
+  });
+
+  /** The captures being checked off now. */
+  const ticking = new SvelteSet<string>();
+  /** The version each one left at. The list still holds them until it is read again. */
+  const left = new SvelteMap<string, number>();
+  /** What couldn't be checked off, for another try at exactly the same thing. */
+  let unticked: { item: Capture; beside: Capture | undefined } | undefined = $state.raw();
+
+  const lineOf = (item: Capture): string => captureLine(item.text, 60);
+
+  async function checkOff(item: Capture, beside: Capture | undefined): Promise<void> {
+    if (blocked || ticking.has(item.id)) return;
+    ticking.add(item.id);
+    unticked = undefined;
+    const outcome = await changeCapture(host, 'inbox.complete', item);
+    if (outcome.kind === 'changed') {
+      const { version } = outcome.item;
+      moveOn(item, beside);
+      left.set(item.id, version);
+      toast.show(`Checked off “${lineOf(item)}”.`, {
+        variant: 'success',
+        undo: () => void putBack(outcome.item),
+      });
+    } else if (outcome.kind === 'refused') {
+      failure = outcome.reason;
+    } else if (outcome.kind === 'overtaken') {
+      sayOvertaken(item);
+    } else {
+      unticked = { item, beside };
+    }
+    ticking.delete(item.id);
+  }
+
+  /** The row is going away, so the keyboard goes to the one beside it. */
+  function moveOn(item: Capture, beside: Capture | undefined): void {
+    const row = document.getElementById(`inbox-box-${item.id}`)?.closest('li');
+    if (!row?.contains(document.activeElement)) return;
+    if (beside === undefined) focusField();
+    else document.getElementById(`inbox-box-${beside.id}`)?.focus();
+  }
+
+  function sayOvertaken(item: Capture): void {
+    toast.show(`“${lineOf(item)}” was changed somewhere else, so it was left as it is.`, {
+      variant: 'warning',
+    });
+  }
+
+  async function putBack(item: Capture): Promise<void> {
+    const outcome = await changeCapture(host, 'inbox.reopen', item);
+    if (outcome.kind === 'changed') {
+      left.delete(item.id);
+      await rendered();
+      if (!gone && document.activeElement === document.body) focusField();
+    } else if (outcome.kind === 'refused') {
+      failure = outcome.reason;
+    } else if (outcome.kind === 'overtaken') {
+      sayOvertaken(item);
+    } else {
+      toast.show(`Couldn’t put “${lineOf(item)}” back.`, {
+        variant: 'danger',
+        action: { label: 'Try again', onAction: () => void putBack(item) },
+      });
     }
   }
+
+  // An Undo is for the page it was offered on.
+  onMount(() => () => {
+    toast.dismissUndo();
+  });
+
+  const saidInFull = $derived(
+    // A long list, or another filter, may not show what was just captured. These words do.
+    captured !== undefined &&
+      (list === undefined || listFailure !== undefined || list.nextCursor !== null),
+  );
+  const counted = $derived(lengthCount(draft.text));
 </script>
 
-<div class="inbox" bind:this={page} {@attach activateResource(list)}>
-  <PageHeader title="Inbox" />
+<div class="inbox" bind:this={page} {@attach activateResource(countRead)}>
+  <InboxHeader
+    done={address.show === 'done'}
+    waiting={count
+      ? count.unprocessed > 0
+        ? waitingLabel(count, clock)
+        : undefined
+      : countRead.initialError == null && countRead.refreshError == null
+        ? 'Loading'
+        : undefined}
+  />
 
   {#if sessionChange}
-    <SessionAlert change={sessionChange} address="/inbox" {kept} />
+    <SessionAlert change={sessionChange} address={inboxAddress(address)} {kept} />
   {/if}
 
+  {#if address.show === 'done'}
+    {#key address.after}
+      <InboxDone
+        after={address.after}
+        answer={done}
+        ended={blocked}
+        onRead={hearList}
+        {keepKeyboard}
+      />
+    {/key}
+  {:else}
+    {@render toDo(address.show)}
+  {/if}
+</div>
+
+{#snippet toDo(filter: InboxFilter)}
   <!-- Without the page's script the form goes to the page's action, which saves it the same way. -->
   <form
     method="post"
@@ -207,6 +323,9 @@
       labelVisible={false}
       placeholder="What’s on your mind?"
       bind:value={draft.text}
+      oninput={() => {
+        problem = undefined;
+      }}
       error={problem}
       autocomplete="off"
       {...stopped}
@@ -228,11 +347,11 @@
         />
       {/snippet}
     </Input>
-    {#snippet said()}{#if captured}Captured “{captured}”.{/if}{/snippet}
-    <!-- A current list shows what was captured. Without one, these words are all that says so. -->
+    {#if counted}<p class="counted">{counted}</p>{/if}
+    {#snippet said()}{#if captured}Captured “{captured.text}”.{/if}{/snippet}
     <div role="status">
-      {#if items && !list.refreshError}<VisuallyHidden>{@render said()}</VisuallyHidden>
-      {:else if captured}<p class="captured">{@render said()}</p>{/if}
+      {#if saidInFull}<p class="captured">{@render said()}</p>
+      {:else}<VisuallyHidden>{@render said()}</VisuallyHidden>{/if}
     </div>
   </form>
 
@@ -245,47 +364,57 @@
     </Alert>
   {/if}
 
-  {#snippet readAgain()}
-    <Button
-      size="sm"
-      variant="secondary"
-      label="Try again"
-      loading={refreshing}
-      onclick={() => void refresh()}
-    />
-  {/snippet}
-  {#if sessionChange}
-    <!-- The alert above says what to do, and reading again can't help until then. -->
-  {:else if items === undefined}
-    <Alert variant="danger" heading="The Inbox didn’t load" actions={readAgain}>
+  {#if unticked && !blocked}
+    {const { item, beside } = $derived(unticked)}
+    <Alert variant="danger" heading={`Couldn’t check off “${lineOf(item)}”`}>
       Check your connection, then try again.
-    </Alert>
-  {:else if list.refreshError}
-    <Alert variant="warning" actions={readAgain}>
-      The Inbox couldn’t be refreshed. It shows what was last read.
+      {#snippet actions()}
+        <Button
+          size="sm"
+          variant="secondary"
+          label="Try again"
+          onclick={() => {
+            // The button is going away with the message, and the box is what it was for.
+            document.getElementById(`inbox-box-${item.id}`)?.focus();
+            void checkOff(item, beside);
+          }}
+        />
+      {/snippet}
     </Alert>
   {/if}
 
-  {#if items?.length === 0}
-    <EmptyState class="inbox-clear" title="Your Inbox is clear" headingLevel={2}>
-      {#snippet illustration()}<ApplicationIcon name="inbox" size={28} />{/snippet}
-    </EmptyState>
-    <div class="next">
-      <Button variant="secondary" label="Capture something" {...stopped} onclick={focusField} />
-      <Button variant="secondary" href="/" label="Go to Home" />
-    </div>
-  {:else if items}
-    <div class="captures">
-      <DataList {items} key={(item) => item.id} aria-label="Inbox tasks">
-        {#snippet children(item)}
-          <StackedListItem>
-            {#snippet title()}<span class="capture">{item.text}</span>{/snippet}
-          </StackedListItem>
-        {/snippet}
-      </DataList>
-    </div>
-  {/if}
-</div>
+  <Tabs value={filter} onValueChangeRequest={pick} collapseOnOverflow={false} class="filters">
+    <TabList label="Inbox filter">
+      {@render tab('all', 'All', count?.unprocessed)}
+      {@render tab('drafts', 'Drafts', count?.drafts)}
+      {@render tab('skipped', 'Skipped', count?.skipped)}
+    </TabList>
+  </Tabs>
+  <div id={LIST_ID} role="tabpanel" aria-labelledby={`inbox-tab-${filter}`} tabindex="-1">
+    {#key `${filter} ${address.after}`}
+      <InboxWaiting
+        {filter}
+        after={address.after}
+        answer={waiting}
+        {count}
+        ended={blocked}
+        {stopped}
+        isTicked={(item) => ticking.has(item.id)}
+        isGone={(item) => (left.get(item.id) ?? 0) >= item.version}
+        onTick={(item, beside) => void checkOff(item, beside)}
+        onRead={hearList}
+        {focusField}
+        {keepKeyboard}
+      />
+    {/key}
+  </div>
+{/snippet}
+
+{#snippet tab(value: InboxFilter, label: string, waits: number | undefined)}
+  <Tab {value} id={`inbox-tab-${value}`} controls={LIST_ID}>
+    {waits === undefined ? label : `${label} ${waits}`}
+  </Tab>
+{/snippet}
 
 <style>
   .inbox {
@@ -356,47 +485,37 @@
     overflow-wrap: anywhere;
   }
 
-  .captures {
-    --cinder-data-list-inline-inset: var(--cinder-space-4);
-
-    padding-block: 6px;
-    border: 1px solid var(--cinder-border);
-    border-radius: var(--cinder-radius-lg);
-    background: var(--cinder-surface-raised);
+  .counted {
+    margin: var(--cinder-space-2) 0 0;
+    color: var(--cinder-text-subtle);
+    font-size: var(--cinder-text-sm);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
   }
 
-  .capture {
-    display: block;
-    max-inline-size: 50ch;
-    font-size: var(--cinder-text-base);
-    font-weight: var(--cinder-font-medium);
-    overflow-wrap: anywhere;
-    white-space: pre-line;
+  [role='tabpanel']:focus {
+    outline: none;
   }
 
-  /* A capture has no page of its own yet, so its whole text is here. */
-  .captures :global(.cinder-stacked-list-item__title) {
-    -webkit-line-clamp: none;
-    line-clamp: none;
+  /* The line under the open filter carries the accent, and its words stay as dark as any. */
+  .inbox :global(.filters [role='tab']) {
+    font-variant-numeric: tabular-nums;
   }
 
-  .inbox :global(.inbox-clear) {
+  .inbox :global(.filters [role='tab'][aria-selected='true']) {
+    color: var(--cinder-text-default);
+  }
+
+  .inbox :global(.inbox-empty) {
     flex-grow: 0;
     padding: var(--cinder-space-8) var(--cinder-space-5);
     border: 1px solid var(--cinder-border-muted);
-    border-radius: var(--cinder-radius-lg);
+    border-radius: var(--cinder-radius-xl);
     background: transparent;
   }
 
-  .inbox :global(.inbox-clear .cinder-empty-state-illustration) {
+  .inbox :global(.inbox-empty .cinder-empty-state-illustration) {
     margin: 0;
-  }
-
-  .next {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--cinder-space-2);
-    justify-content: center;
   }
 
   /* The message under the field, as every refused field in the design has it. */

@@ -96,11 +96,19 @@ describe('the Inbox page, when the records can’t be reached', () => {
     logged.mockRestore();
   });
 
-  test('still opens, with a form that can be used and no list', async () => {
-    const page = await readInboxPage({ operations });
-    expect(page.inbox).toBeUndefined();
-    expect(page.captureId).toMatch(/^[0-9a-f-]{36}$/);
-  });
+  test.each(['all', 'done'] as const)(
+    'still opens at %s, with a form that can be used and no list',
+    async (show) => {
+      const address = new URL(`https://barnegat.test/inbox?show=${show}`);
+      const page = await readInboxPage({ operations }, address);
+      expect(page).toMatchObject({
+        address: { show, after: undefined },
+        waiting: undefined,
+        done: undefined,
+      });
+      expect(page.captureId).toMatch(/^[0-9a-f-]{36}$/);
+    },
+  );
 
   test('hands back what was typed when it can’t be saved, and writes the failure down', async () => {
     logged.mockClear();

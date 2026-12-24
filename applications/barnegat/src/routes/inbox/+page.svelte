@@ -6,4 +6,10 @@
   let { data, form }: PageProps = $props();
 </script>
 
-<InboxPanel inbox={data.inbox} captureId={data.captureId} {form} />
+<InboxPanel
+  address={data.address}
+  waiting={data.waiting}
+  done={data.done}
+  captureId={data.captureId}
+  {form}
+/>

@@ -4,6 +4,12 @@
 import { catalog, type OperationOutput } from '@barnegat/protocol';
 import { fail } from '@lostgradient/velveteen/server';
 
+import {
+  doneListInput,
+  inboxListInput,
+  readInboxAddress,
+  type InboxAddress,
+} from '../captures/addresses.ts';
 import { CAPTURE_CONFLICT, captureProblem } from '../browser/capture-draft.ts';
 import { CAPTURE_ID_AND_PERSON_FIELD, readCaptureIdAndPerson } from '../browser/capture-form.ts';
 import type { ServerOperations } from './operations.ts';
@@ -14,16 +20,26 @@ export interface SignedIn {
   readonly operations: ServerOperations;
 }
 
-export async function readInboxPage({ operations }: Pick<SignedIn, 'operations'>): Promise<{
-  /** The list, unless it couldn't be read. The page says so in its place. */
-  inbox: OperationOutput<'inbox.list'> | undefined;
+/** What the open view of the Inbox shows, read for the address it is at. */
+export async function readInboxPage(
+  { operations }: Pick<SignedIn, 'operations'>,
+  url: URL,
+): Promise<{
+  address: InboxAddress;
+  /** What waits, unless it couldn't be read or isn't what is open. The page reads it itself then. */
+  waiting: OperationOutput<'inbox.list'> | undefined;
+  /** What is done, likewise. */
+  done: OperationOutput<'done.list'> | undefined;
   /** The id of the capture this page will make. A form sent twice names it twice and saves it once. */
   captureId: string;
 }> {
-  return {
-    inbox: await operations.callIfPossible(catalog['inbox.list'], {}),
-    captureId: crypto.randomUUID(),
-  };
+  const address = readInboxAddress(url);
+  const { show, after } = address;
+  const [waiting, done] =
+    show === 'done'
+      ? [undefined, await operations.callIfPossible(catalog['done.list'], doneListInput(after))]
+      : [await operations.callIfPossible(catalog['inbox.list'], inboxListInput(show, after))];
+  return { address, waiting, done, captureId: crypto.randomUUID() };
 }
 
 /** Saves what the form holds. Whatever stops it, the answer hands the words back. */
