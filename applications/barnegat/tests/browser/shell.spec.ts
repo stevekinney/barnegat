@@ -19,9 +19,15 @@ async function signOutElsewhere(page: Page): Promise<void> {
   await other.close();
 }
 
+/** A control that can't be used, drawn at half strength as the design draws every one of them. */
+async function expectDimmed(control: Locator): Promise<void> {
+  await expect(control).toBeDisabled();
+  await expect(control).toHaveCSS('opacity', '0.5');
+}
+
 /** The control has stopped, and the notice on the page is the reason a screen reader is given. */
 async function expectStopped(control: Locator, reason: string): Promise<void> {
-  await expect(control).toBeDisabled();
+  await expectDimmed(control);
   await expect(control).toHaveAccessibleDescription(new RegExp(reason));
   await expect(control).toHaveAttribute('title', new RegExp(reason));
 }
@@ -273,7 +279,7 @@ test.describe('a page left open while the session changes in another tab', () =>
     const alert = page.getByRole('alert').filter({ hasText: 'Someone else signed in' });
     await expect(alert).toContainText('That change wasn’t saved. Nothing more can be saved here.');
     await expect(page.getByRole('radio', { name: 'System' })).toBeChecked();
-    await expect(page.getByRole('radio', { name: 'Dark' })).toBeDisabled();
+    for (const position of await page.getByRole('radio').all()) await expectDimmed(position);
     await alert.getByRole('link', { name: 'Reload the page' }).click();
     await started(page);
     await expect(page.getByRole('radio', { name: 'System' })).toBeChecked();
@@ -289,7 +295,7 @@ test.describe('a page left open while the session changes in another tab', () =>
     await expect(alert).toContainText('That change wasn’t saved. Sign in again to keep working.');
     await expect(alert.getByRole('link', { name: 'Sign in again' })).toBeFocused();
     await expect(page.getByRole('radiogroup')).toHaveAccessibleDescription(/Sign in again/);
-    await expect(page.getByRole('radio', { name: 'Dark' })).toBeDisabled();
+    for (const position of await page.getByRole('radio').all()) await expectDimmed(position);
     // The connection is fine and another try can't help, so the row says neither. It shows what
     // is saved.
     await expect(page.getByRole('radio', { name: 'System' })).toBeChecked();

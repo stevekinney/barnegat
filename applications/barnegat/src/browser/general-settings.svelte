@@ -115,4 +115,10 @@
     flex-direction: column;
     gap: var(--page-gap);
   }
+
+  /* The design's stopped controls: their own colors at half strength. */
+  .general :global(.cinder-theme-switch__option:disabled) {
+    color: var(--cinder-text-default);
+    opacity: 0.5;
+  }
 </style>
