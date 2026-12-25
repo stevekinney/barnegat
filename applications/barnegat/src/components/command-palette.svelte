@@ -15,6 +15,8 @@
     query = $bindable(''),
     status,
     onAdd,
+    onWriteLonger,
+    onExitComplete,
   }: {
     open?: boolean;
     query?: string;
@@ -22,6 +24,10 @@
     status?: CommandPaletteStatus | undefined;
     /** Adds the words in the field, exactly as they were typed. */
     onAdd: () => void;
+    /** Carries on in the capture sheet, with the words in the field. */
+    onWriteLonger: () => void;
+    /** The palette has closed and left the page. */
+    onExitComplete: () => void;
   } = $props();
 
   const shown = $derived(query.trim());
@@ -31,37 +37,38 @@
   bind:open
   bind:query
   label="Capture or search"
-  placeholder="Capture or search"
+  placeholder=""
   listLabel="Results"
   sheetBelow="760px"
   closeButtonVisible
   closeLabel="Close"
   escapeHint={false}
   {status}
+  onShiftEnter={onWriteLonger}
+  {onExitComplete}
   class="palette"
 >
   {#snippet items()}
     <li role="presentation" class="cinder-command-group">
       <span class="cinder-command-group__label palette-group" id="palette-capture">Capture</span>
       <ul role="group" aria-labelledby="palette-capture">
-        {#if shown === ''}
-          <CommandItem
-            value="add"
-            disabled
-            onSelect={onAdd}
-            accessibleLabel="Add to the Inbox. Type something first."
-          >
-            {#snippet leading()}<ApplicationIcon name="plus" />{/snippet}
-            {#snippet trailing()}<span class="palette-hint">Type something first</span>{/snippet}
-            Add to the Inbox
-          </CommandItem>
-        {:else}
+        {#if shown !== ''}
           <CommandItem value="add" onSelect={onAdd} accessibleLabel={`Add “${shown}” to the Inbox`}>
             {#snippet leading()}<ApplicationIcon name="plus" />{/snippet}
             {#snippet trailing()}<span class="palette-key">↵</span>{/snippet}
             Add “{shown}” to the Inbox
           </CommandItem>
         {/if}
+        <CommandItem
+          value="longer"
+          onSelect={onWriteLonger}
+          accessibleLabel="Write a longer capture"
+          keyboardShortcut="Shift+Enter"
+        >
+          {#snippet leading()}<ApplicationIcon name="pen" />{/snippet}
+          {#snippet trailing()}<span class="palette-key">⇧↵</span>{/snippet}
+          Write a longer capture
+        </CommandItem>
       </ul>
     </li>
   {/snippet}
@@ -154,10 +161,6 @@
 
   :global(.palette .cinder-command-item[aria-selected='true'] .cinder-command-item__leading) {
     color: var(--cinder-accent-text);
-  }
-
-  .palette-hint {
-    color: var(--cinder-text-muted);
   }
 
   .palette-key {

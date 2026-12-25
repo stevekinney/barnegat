@@ -263,6 +263,15 @@ test.describe('the Inbox', () => {
     await expect(summary(page)).not.toContainText(/unprocessed|waiting/i);
     await expect(page.getByRole('link', { name: 'Capture history' })).toBeVisible();
     await expect(tasks(page)).toHaveCount(0);
+    await expect(page.getByRole('main').getByRole('link', { name: 'Go to Home' })).toHaveAttribute(
+      'href',
+      '/',
+    );
+    await page.getByRole('button', { name: 'Capture something' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Capture', exact: true });
+    await expect(sheet.getByRole('textbox', { name: 'What has your attention?' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(sheet).toHaveCount(0);
     await field(page).fill('A');
     await field(page).press('Enter');
     await expect(titles(page)).toHaveCount(1);
@@ -434,8 +443,9 @@ test.describe('the palette', () => {
     }
     await trigger(page).click();
     await expect(palette(page)).toHaveAttribute('aria-modal', 'true');
-    await expect(query(page)).toHaveAttribute('placeholder', 'Capture or search');
-    // The placeholder goes once somebody types, so the label stays in sight (UI-041).
+    // A placeholder goes once somebody types, so the label stays in sight and there is no other
+    // (UI-041).
+    await expect(query(page)).toHaveAttribute('placeholder', '');
     const label = await palette(page).locator('label').boundingBox();
     expect(label?.height).toBeGreaterThan(10);
     await expect(query(page)).toHaveAttribute('aria-expanded', 'true');
@@ -451,19 +461,24 @@ test.describe('the palette', () => {
   }) => {
     await withCaptures(page, FIVE, '/');
     await page.keyboard.press('c');
-    const option = palette(page).getByRole('option');
-    await expect(option).toHaveAccessibleName('Add to the Inbox. Type something first.');
-    await expect(option).toHaveAttribute('aria-disabled', 'true');
-    await page.keyboard.press('Enter');
-    await expect(palette(page)).toBeVisible();
+    const options = palette(page).getByRole('option');
+    // There is nothing to add yet, so a longer capture is all there is to choose.
+    await expect(options).toHaveCount(1);
+    await expect(options).toHaveAccessibleName('Write a longer capture');
+    await expect(options).toHaveAttribute('aria-selected', 'true');
     await page.keyboard.type('Buy  stamps/c');
-    await expect(option).toHaveCount(1);
+    await expect(options).toHaveCount(2);
+    const option = options.first();
+    await expect(option).toHaveAccessibleName('Add “Buy  stamps/c” to the Inbox');
     await expect(option).toHaveAttribute('aria-selected', 'true');
     await expect(query(page)).toHaveAttribute(
       'aria-activedescendant',
       (await option.getAttribute('id'))!,
     );
     await page.keyboard.press('ArrowDown');
+    await expect(options.last()).toHaveAttribute('aria-selected', 'true');
+    await expect(options.last()).toContainText('⇧↵');
+    await page.keyboard.press('ArrowUp');
     await expect(option).toHaveAttribute('aria-selected', 'true');
     await page.keyboard.press('Enter');
     await expect(palette(page)).toHaveCount(0);
@@ -529,7 +544,7 @@ test.describe('the palette', () => {
     expect(await css(sheet.locator('.palette'), 'border-top-left-radius')).not.toBe('0px');
     await expect(sheet.getByText('add to Inbox')).toBeHidden();
     await query(page).fill('Bought on the way home');
-    const option = sheet.getByRole('option');
+    const option = sheet.getByRole('option').first();
     expect((await box(option)).height).toBeGreaterThanOrEqual(44);
     await expect(option.getByText('↵')).toBeHidden();
     await option.tap();

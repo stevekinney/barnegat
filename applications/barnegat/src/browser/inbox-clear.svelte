@@ -4,6 +4,7 @@
 
   import { lastClarifiedLabel, type PersonClock } from '../captures/capture-words.ts';
   import ApplicationIcon from '../components/application-icon.svelte';
+  import { getLongerCapture } from './longer-capture-context.ts';
 
   let {
     lastClarifiedAt,
@@ -12,6 +13,8 @@
     lastClarifiedAt: string | null;
     clock: PersonClock;
   } = $props();
+
+  const longerCapture = getLongerCapture();
 </script>
 
 <EmptyState class="inbox-empty" title="Your Inbox is clear" headingLevel={2}>
@@ -19,7 +22,10 @@
 </EmptyState>
 <div class="next">
   {#if lastClarifiedAt !== null}<p>{lastClarifiedLabel(lastClarifiedAt, clock)}</p>{/if}
-  <Button variant="secondary" href="/" label="Go to Home" />
+  <div class="actions">
+    <Button variant="secondary" label="Capture something" onclick={() => longerCapture.open()} />
+    <Button variant="secondary" href="/" label="Go to Home" />
+  </div>
 </div>
 
 <style>
@@ -29,6 +35,13 @@
     gap: 10px;
     align-items: center;
     text-align: center;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cinder-space-2);
+    justify-content: center;
   }
 
   p {

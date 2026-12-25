@@ -25,6 +25,7 @@
   import { captureSourceHere } from './capture-source.ts';
   import { isFault } from './catalog.ts';
   import { readsChangedBy } from './live-updates.ts';
+  import { getLongerCapture } from './longer-capture-context.ts';
   import { sessionChangeIn } from './session-change.ts';
 
   let { open = $bindable(false) }: { open?: boolean } = $props();
@@ -32,6 +33,7 @@
   const host = getCatalogHost();
   const toast = useToast();
   const { goto } = getNavigation();
+  const longerCapture = getLongerCapture();
   const tabStorage = () => sessionStorage;
   /** The Inbox's own field keeps its words apart from these. */
   const slot = `${host.scope}.palette`;
@@ -41,6 +43,8 @@
   let waiting: { draft: CaptureDraft; status: CommandPaletteStatus | undefined } | undefined;
   let status: CommandPaletteStatus | undefined = $state.raw();
   let saving = false;
+  /** The palette is closing to open the sheet with its words. */
+  let handing = false;
 
   onMount(() => {
     const kept = takeKeptDraft(tabStorage, slot);
@@ -50,6 +54,7 @@
   // The palette opens empty. What an earlier try couldn't save goes back once it has.
   $effect(() => {
     if (!open) return;
+    handing = false;
     status = undefined;
     void restore();
   });
@@ -71,6 +76,22 @@
   function say(next: CommandPaletteStatus | undefined): void {
     judged = draft.text;
     status = next;
+  }
+
+  /** Carries on in the capture sheet. A save that is under way still belongs to the palette. */
+  function writeLonger(): void {
+    if (saving) return;
+    handing = true;
+    open = false;
+  }
+
+  // The sheet opens once the palette is gone, so the keyboard goes back past both when it closes.
+  function handOver(): void {
+    if (!handing) return;
+    handing = false;
+    const { text, sent } = $state.snapshot(draft);
+    draft = { text: '', freshId: crypto.randomUUID(), sent: undefined };
+    longerCapture.open({ text, sent });
   }
 
   async function add(): Promise<void> {
@@ -152,4 +173,11 @@
   }
 </script>
 
-<CommandPalette bind:open bind:query={draft.text} {status} onAdd={() => void add()} />
+<CommandPalette
+  bind:open
+  bind:query={draft.text}
+  {status}
+  onAdd={() => void add()}
+  onWriteLonger={writeLonger}
+  onExitComplete={handOver}
+/>
