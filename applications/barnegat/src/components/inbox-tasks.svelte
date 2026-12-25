@@ -43,7 +43,7 @@
             aria-labelledby={`inbox-title-${item.id}`}
             aria-describedby={`inbox-captured-${item.id} inbox-source-${item.id}`}
             bind:checked={() => isTicked(item), () => onTick(item)}
-            onValueChangeRequest={() => true}
+            onCheckedChangeRequest={() => true}
             {...stopped}
           />
           <!-- A press anywhere on the words checks the box. The first line names it, and the others

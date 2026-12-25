@@ -22,11 +22,11 @@
         "@barnegat/protocol": "workspace:*",
         "@lostgradient/backchannel": "0.5.0",
         "@lostgradient/backchannel-svelte": "0.5.0",
-        "@lostgradient/cinder": "0.39.0",
-        "@lostgradient/editor": "0.21.0",
+        "@lostgradient/cinder": "0.41.0",
+        "@lostgradient/editor": "0.22.0",
         "@lostgradient/environmentalist": "0.2.2",
         "@lostgradient/markdown": "0.8.0",
-        "@lostgradient/velveteen": "0.9.0",
+        "@lostgradient/velveteen": "0.10.0",
         "@tanstack/svelte-query": "6.4.12",
         "svelte": "5.63.0",
         "zod": "4.6.7",
@@ -296,11 +296,11 @@
 
     "@lostgradient/backchannel-svelte": ["@lostgradient/backchannel-svelte@0.5.0", "", { "peerDependencies": { "@lostgradient/backchannel": "0.5.0", "@tanstack/svelte-query": "^6.2.1", "svelte": "^5.61.1" } }, "sha512-EtldmnpSPoiCfTwpjmrB28v5M8jXkaNGqAObfB7OYHZLfFXQysIr07Q/8tyNySk9mBeN6KaCSghY2dZxiC0Lgw=="],
 
-    "@lostgradient/cinder": ["@lostgradient/cinder@0.39.0", "", { "dependencies": { "@codemirror/autocomplete": "6.20.3", "@codemirror/commands": "6.11.1", "@codemirror/lang-json": "6.0.2", "@codemirror/language": "6.13.1", "@codemirror/lint": "6.9.7", "@codemirror/state": "6.7.6", "@codemirror/view": "6.43.14", "@floating-ui/dom": "1.7.6", "@lezer/highlight": "1.2.3", "@lostgradient/markdown": ">=0.8.0 <1.0.0", "@lucide/svelte": "^1.56.0", "@shikijs/engine-oniguruma": "^3.21.0", "@shikijs/langs": "^3.21.0", "@shikijs/themes": "^3.21.0", "@shikijs/types": "^3.21.0", "@tanstack/virtual-core": "^3.17.1", "culori": "^4.0.2", "esm-env": "^1.2.0", "json-schema-library": "11.6.2", "libphonenumber-js": "^1.13.3", "postcss-value-parser": "^4.2.0", "qrcode": "^1.5.4", "shiki": "^3.21.0", "zod": "^4.6.6" }, "peerDependencies": { "svelte": "^5.61.1" } }, "sha512-YvMSL3BcgtT01JQi4KG9dxLxineGYbmNioKFYd3EOgCuWzXPeXLIfn5Wr5hEJ013eTzAOG1tp77DPhLnrdAGfA=="],
+    "@lostgradient/cinder": ["@lostgradient/cinder@0.41.0", "", { "dependencies": { "@codemirror/autocomplete": "6.20.3", "@codemirror/commands": "6.11.1", "@codemirror/lang-json": "6.0.2", "@codemirror/language": "6.13.1", "@codemirror/lint": "6.9.7", "@codemirror/state": "6.7.6", "@codemirror/view": "6.43.14", "@floating-ui/dom": "1.7.6", "@lezer/highlight": "1.2.3", "@lostgradient/markdown": ">=0.8.0 <1.0.0", "@lucide/svelte": "^1.56.0", "@shikijs/engine-oniguruma": "^3.21.0", "@shikijs/langs": "^3.21.0", "@shikijs/themes": "^3.21.0", "@shikijs/types": "^3.21.0", "@tanstack/virtual-core": "^3.17.1", "culori": "^4.0.2", "esm-env": "^1.2.0", "json-schema-library": "11.6.2", "libphonenumber-js": "^1.13.3", "postcss-value-parser": "^4.2.0", "qrcode": "^1.5.4", "shiki": "^3.21.0", "zod": "^4.6.6" }, "peerDependencies": { "svelte": "^5.61.1" } }, "sha512-Ypt3+SNM5x7x+NVMw1UeqB98KzqEFdbj+WpRyFSdEEbOoBGw6RkUnI2yj82+YSAWj/+DI4OKBWIehq7ZNbxeSg=="],
 
     "@lostgradient/credentials": ["@lostgradient/credentials@0.3.0", "", { "dependencies": { "@lostgradient/storage": "0.1.0", "openid-client": "6.9.1" } }, "sha512-UM6PxYjw4xTrcmy/FBpoG/EvNZfR+OxdPnPzf0oFlhnvYLUigrNfNWIcO3QYEhsGEJKaT9zhIjrvfV35kBfUtw=="],
 
-    "@lostgradient/editor": ["@lostgradient/editor@0.21.0", "", { "dependencies": { "@floating-ui/dom": "1.7.6", "@lostgradient/markdown": ">=0.8.0 <1.0.0", "@lucide/svelte": "^1.56.0", "@milkdown/ctx": "^7.17.3", "@milkdown/kit": "^7.17.3", "@milkdown/prose": "^7.17.3", "@noble/hashes": "^2.4.0", "esm-env": "^1.2.0", "prosemirror-inputrules": "^1.5.1", "prosemirror-model": "^1.25.4", "prosemirror-state": "^1.4.4", "prosemirror-view": "^1.41.3" }, "peerDependencies": { "@lostgradient/cinder": ">=0.38.0 <1.0.0", "svelte": "^5.61.1" } }, "sha512-skzqKYdVc3tDqeL0QjW1fjCEw6/yynJVpP/rJduU+EmVUc9pRVgKLHYJ89f4BjNfXUQAjNJWxyFoYUzCvlK/dw=="],
+    "@lostgradient/editor": ["@lostgradient/editor@0.22.0", "", { "dependencies": { "@floating-ui/dom": "1.7.6", "@lostgradient/markdown": ">=0.8.0 <1.0.0", "@lucide/svelte": "^1.56.0", "@milkdown/ctx": "^7.17.3", "@milkdown/kit": "^7.17.3", "@milkdown/prose": "^7.17.3", "@noble/hashes": "^2.4.0", "esm-env": "^1.2.0", "prosemirror-inputrules": "^1.5.1", "prosemirror-model": "^1.25.4", "prosemirror-state": "^1.4.4", "prosemirror-view": "^1.41.3" }, "peerDependencies": { "@lostgradient/cinder": ">=0.41.0 <1.0.0", "svelte": "^5.61.1" } }, "sha512-lgjsLbpWiMrBeKJ8bTb31gYFz/8aqvqgnXBopY5SjV2vrCkD6aPL9qvNHf7KHJK2OZZKKQdZXTEV0FoOLJ4txg=="],
 
     "@lostgradient/environmentalist": ["@lostgradient/environmentalist@0.2.2", "", { "dependencies": { "change-case": "^5.4.4", "dotenv": "^17.2.0", "jiti": "^2.4.2", "toml": "^5.0.0", "yaml": "^2.8.0" }, "optionalDependencies": { "ts-morph": "^28.0.0" }, "peerDependencies": { "react": ">=18", "svelte": ">=5", "zod": "^4" }, "optionalPeers": ["react", "svelte"], "bin": { "environmentalist": "dist/cli.js" } }, "sha512-mW290COl0vEDJ+g6ZI/ne23UPWtAfMGajPpaEHGEnWuLQyKDe7B3jsZBVOo2meDvY703d4kW1rQ8XRcnSLuxKA=="],
 
@@ -308,7 +308,7 @@
 
     "@lostgradient/storage": ["@lostgradient/storage@0.1.0", "", {}, "sha512-MboU64wUdUxgxmqP2kiubpw2W4tqIjpSlPS6s5jJamAtckJrunpexUb7kJ/6RZ4D4F8emzKWeoJvgCSvjpp7DA=="],
 
-    "@lostgradient/velveteen": ["@lostgradient/velveteen@0.9.0", "", { "dependencies": { "@jridgewell/remapping": "2.3.5", "devalue": "5.9.4", "typescript": "6.0.3" }, "peerDependencies": { "svelte": "^5.61.1", "wrangler": "^4.169.1" }, "optionalPeers": ["wrangler"], "bin": { "velveteen": "src/development/cli.ts" } }, "sha512-yVw4+nd2ScLU0lryqVZFmyKgrZdYRjv8VQyxyo6kpxlWrA5vfZ10ydsQ0BJHqjhl/KUrMq6ZyFZFp5JDnywOVA=="],
+    "@lostgradient/velveteen": ["@lostgradient/velveteen@0.10.0", "", { "dependencies": { "@jridgewell/remapping": "2.3.5", "devalue": "5.9.4", "typescript": "6.0.3" }, "peerDependencies": { "svelte": "^5.61.1", "wrangler": "^4.169.1" }, "optionalPeers": ["wrangler"], "bin": { "velveteen": "src/development/cli.ts" } }, "sha512-p3J5RIDkniMXgCQzo7URPrcbaGObbF9oujPM6kwqH3x76pl+4b8xaUEsza/AHuD9/4wyz81T+AAezu6q1tHmUg=="],
 
     "@lostgradient/workerd-testing": ["@lostgradient/workerd-testing@0.7.0", "", { "dependencies": { "expect": "30.5.2", "jest-mock": "30.5.2", "miniflare": "^5.20261210.1" } }, "sha512-VT96cDUbvrNPJ5/RPMzwiOugicvCXF4AkbqPK/Rt7ioLCpT05jB8SPm4qAwvXtnubgj6XZpMXnVG4H/Cf6Hc/A=="],
 

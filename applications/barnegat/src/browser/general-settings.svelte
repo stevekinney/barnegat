@@ -131,7 +131,7 @@
             descriptionVisible={false}
             checked={keys.value}
             disabled={change !== undefined}
-            onValueChangeRequest={(next) => {
+            onCheckedChangeRequest={(next) => {
               singleKeys.pick(next);
               // The switch follows what is picked, and goes back if that can't be saved.
               return next;
