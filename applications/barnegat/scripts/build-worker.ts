@@ -76,6 +76,8 @@ export async function buildWorker(options: BuildOptions = {}): Promise<BuiltWork
     // Server code runs in workerd, so build it for Workers: packages resolve to their Workers build
     // through the `workerd` and `worker` export conditions.
     runtime: 'workers',
+    // The editor's styles are for the capture sheet, so they load with it and not with every page.
+    deferStylesheets: true,
   });
 
   await rm(artifact, { recursive: true, force: true });

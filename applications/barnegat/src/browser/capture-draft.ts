@@ -107,34 +107,46 @@ const draftSchema = z.object({
 export type DraftStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 /** Each person's own, so nobody who signs in next is handed it. */
-const storageKey = (personId: string): string => `barnegat.capture-draft.${personId}`;
+const storageKey = (key: string): string => `barnegat.capture-draft.${key}`;
 
-/** Keeps the draft for when this person is back, and says whether it could. */
-export function keepDraft(
-  storage: () => DraftStorage,
-  personId: string,
-  draft: Readonly<CaptureDraft>,
-): boolean {
+/** Keeps `draft` in the tab under `key`, and says whether the browser let it. */
+export function keep(storage: () => DraftStorage, key: string, draft: object): boolean {
   try {
-    storage().setItem(storageKey(personId), JSON.stringify(draft));
+    storage().setItem(storageKey(key), JSON.stringify(draft));
     return true;
   } catch {
     return false;
   }
 }
 
+/** What was kept under `key`, which is then no longer kept. */
+export function takeKept<Draft>(
+  storage: () => DraftStorage,
+  key: string,
+  schema: z.ZodType<Draft>,
+): Draft | undefined {
+  try {
+    const kept = storage().getItem(storageKey(key));
+    if (kept === null) return undefined;
+    storage().removeItem(storageKey(key));
+    return schema.parse(JSON.parse(kept));
+  } catch {
+    return undefined;
+  }
+}
+
+/** Keeps the draft for when this person is back, and says whether it could. */
+export const keepDraft = (
+  storage: () => DraftStorage,
+  personId: string,
+  draft: Readonly<CaptureDraft>,
+): boolean => keep(storage, personId, draft);
+
 /** The draft kept for this person, which is then no longer kept. */
 export function takeKeptDraft(
   storage: () => DraftStorage,
   personId: string,
 ): CaptureDraft | undefined {
-  try {
-    const kept = storage().getItem(storageKey(personId));
-    if (kept === null) return undefined;
-    storage().removeItem(storageKey(personId));
-    const { sent, ...draft } = draftSchema.parse(JSON.parse(kept));
-    return { ...draft, sent };
-  } catch {
-    return undefined;
-  }
+  const kept = takeKept(storage, personId, draftSchema);
+  return kept && { text: kept.text, freshId: kept.freshId, sent: kept.sent };
 }

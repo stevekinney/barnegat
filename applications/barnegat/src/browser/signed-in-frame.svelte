@@ -14,6 +14,8 @@
 
   import CapturePalette from './capture-palette.svelte';
   import { setClock } from './clock-context.ts';
+  import { setLongerCapture } from './longer-capture-context.ts';
+  import LongerCapture from './longer-capture.svelte';
   import {
     isApplePlatform,
     opensPalette,
@@ -126,6 +128,9 @@
     }
   }
 
+  let longerCapture: LongerCapture | undefined = $state();
+  setLongerCapture({ open: (handed) => longerCapture?.show(handed) });
+
   let paletteOpen = $state(false);
   /** Only the browser knows which keys the device has, so the page says them once it runs. */
   let apple: boolean | undefined = $state();
@@ -174,6 +179,7 @@
   <ToastRegion>
     <Shell {navigation} {pathname} {unprocessed} {palette} {children} />
     <CapturePalette bind:open={paletteOpen} />
+    <LongerCapture bind:this={longerCapture} />
   </ToastRegion>
 </div>
 
