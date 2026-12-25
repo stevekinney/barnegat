@@ -38,7 +38,9 @@ export function fetchAsPagePerson(
     headers.set(PAGE_PERSON_HEADER, personId);
     const response = await send(input, { ...init, headers });
     const change = CHANGE_BY_STATUS.get(response.status);
-    if (change !== undefined) throw new SessionChangedError(change);
-    return response;
+    if (change === undefined) return response;
+    // Nobody reads this answer's body. Left alone, the browser counts the request as still open.
+    void response.body?.cancel().catch(() => {});
+    throw new SessionChangedError(change);
   };
 }
