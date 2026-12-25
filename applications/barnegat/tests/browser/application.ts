@@ -9,6 +9,19 @@ export const WIDTHS = {
   desktop: { width: 1280, height: 900 },
 } as const;
 
+/**
+ * How wide the page can be. The window keeps room at its edge for a scrollbar where the system
+ * gives one a place of its own, as Linux does and a Mac and a phone don't.
+ */
+export const pageWidth = (page: Page): Promise<number> =>
+  page.evaluate(() => document.body.getBoundingClientRect().width);
+
+/** How far past its own width the page scrolls sideways. */
+export const sideways = (page: Page): Promise<number> =>
+  page.evaluate(
+    () => document.documentElement.scrollWidth - document.body.getBoundingClientRect().width,
+  );
+
 /** Opens an address and waits until the page's own code runs. Before that a click is lost. */
 export async function open(page: Page, path: string): Promise<void> {
   await page.goto(path);

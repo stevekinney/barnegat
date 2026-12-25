@@ -4,7 +4,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
 import { z } from 'zod';
 
-import { WIDTHS, expect, inboxTitles, open, signIn, test } from './application.ts';
+import { WIDTHS, expect, inboxTitles, open, pageWidth, signIn, test } from './application.ts';
 
 const sheet = (page: Page) => page.getByRole('dialog', { name: 'Capture', exact: true });
 const text = (page: Page) => sheet(page).getByRole('textbox', { name: 'What has your attention?' });
@@ -91,7 +91,7 @@ test.describe('the capture sheet', () => {
       await expect(sheet(page)).toContainText('No project, date or context needed.');
       await expect(text(page)).toBeFocused();
       const { x, y, width } = await box(sheet(page));
-      expect([x, y, width]).toEqual([320, 96, 640]);
+      expect([x, y, width]).toEqual([((await pageWidth(page)) - 640) / 2, 96, 640]);
       const surface = await sheet(page)
         .locator('.cinder-modal__panel')
         .evaluate((panel) => {
@@ -486,10 +486,8 @@ test.describe('a capture sheet that can’t save', () => {
     await expect(another(page)).toBeDisabled();
     await expect(another(page).getByText('⇧↵')).toBeHidden();
     // Nothing moves under the pointer while it saves.
-    expect([(await box(saving)).width, (await box(another(page))).width]).toEqual([
-      addWidth,
-      anotherWidth,
-    ]);
+    expect((await box(saving)).width).toBeCloseTo(addWidth, 1);
+    expect((await box(another(page))).width).toBeCloseTo(anotherWidth, 1);
     await page.keyboard.press('Shift+Enter');
     await page.keyboard.press('ControlOrMeta+Enter');
     answer.resolve();

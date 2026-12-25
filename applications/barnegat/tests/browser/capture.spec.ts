@@ -11,6 +11,7 @@ import {
   open,
   pageAlert,
   seed,
+  sideways,
   signIn,
   test,
   type Seed,
@@ -257,7 +258,7 @@ test.describe('the Inbox', () => {
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Your Inbox is clear');
     await expect(page.getByText('Last capture clarified')).toHaveCount(0);
     await seed(page, LEFT);
-    await page.reload();
+    await open(page, '/inbox');
     await expect(page.getByText(/^Last capture clarified .+, \d+:\d\d\s[ap]m\.$/)).toBeVisible();
     await expect(page.getByRole('tab')).toHaveText(['All 0', 'Drafts 0', 'Skipped 0']);
     await expect(summary(page)).not.toContainText(/unprocessed|waiting/i);
@@ -339,10 +340,7 @@ test.describe('the Inbox', () => {
           })),
         );
       expect(children.every(({ missing }) => Math.abs(missing) < 1)).toBe(true);
-      const sideways = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(sideways).toBe(0);
+      expect(await sideways(page)).toBe(0);
     }
     expect((await box(summary(page).getByText(/unprocessed/))).x).toBe(16);
   });
@@ -510,7 +508,7 @@ test.describe('the palette', () => {
     await page.keyboard.press('c');
     await page.keyboard.press('/');
     await expect(palette(page)).toHaveCount(0);
-    await expect(trigger(page)).not.toHaveAttribute('aria-keyshortcuts', /C/);
+    await expect(trigger(page)).not.toHaveAttribute('aria-keyshortcuts', /\bC\b/);
     await page.keyboard.press('ControlOrMeta+k');
     await expect(palette(page)).toBeVisible();
   });
@@ -749,11 +747,7 @@ test.describe('Capture history', () => {
     const words = await box(records(page).last().getByText('Discarded, nothing saved'));
     const restore = await box(page.getByRole('button', { name: /^Restore/ }));
     expect(restore.y).toBeGreaterThan(words.bottom);
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      ),
-    ).toBe(0);
+    expect(await sideways(page)).toBe(0);
   });
 });
 

@@ -3,7 +3,7 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
 
-import { WIDTHS, expect, test } from './application.ts';
+import { WIDTHS, expect, pageWidth, sideways, test } from './application.ts';
 
 const VIEWS = [
   ['Home', '/'],
@@ -715,11 +715,7 @@ test.describe('the way from the Inbox into Clarify, which ships with Clarify', (
       const button = await box(row.getByRole('link'));
       expect(button.right).toBeLessThanOrEqual(WIDTHS.phone.width - 16);
     }
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      ),
-    ).toBe(0);
+    expect(await sideways(page)).toBe(0);
   });
 });
 
@@ -764,7 +760,7 @@ test.describe('status banners', () => {
         expect(Math.abs(label.left - words.left)).toBeLessThanOrEqual(1);
       } else {
         expect(label.left, `${width}`).toBeGreaterThan(words.left);
-        expect((await box(dismiss)).right, `${width}`).toBe(width - 16);
+        expect((await box(dismiss)).right, `${width}`).toBe((await pageWidth(page)) - 16);
       }
     }
   });
@@ -786,7 +782,7 @@ test.describe('status banners', () => {
       const beside = width === WIDTHS.phone.width ? 0 : navigation.right;
       // The sidebar's own edge is one pixel past the navigation inside it, at most.
       expect(Math.abs(status.x - beside), `${width}`).toBeLessThanOrEqual(1);
-      expect([status.y, status.right]).toEqual([0, width]);
+      expect([status.y, status.right]).toEqual([0, await pageWidth(page)]);
       expect((await box(banner)).y).toBe(status.bottom);
       // Their words start where the trail under them does.
       const words = await box(page.getByText('You’re offline.', { exact: true }));
