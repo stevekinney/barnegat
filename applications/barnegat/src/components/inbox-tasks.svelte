@@ -116,7 +116,6 @@
   }
 
   .title {
-    max-inline-size: 50ch;
     font-size: var(--cinder-text-base);
     font-weight: var(--cinder-font-medium);
   }

@@ -91,7 +91,6 @@
   }
 
   .words {
-    max-inline-size: 50ch;
     font-size: var(--cinder-text-base);
     line-height: 1.5;
     overflow-wrap: anywhere;

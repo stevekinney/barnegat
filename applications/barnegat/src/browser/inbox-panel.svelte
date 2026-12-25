@@ -539,7 +539,7 @@
     flex-grow: 0;
     padding: var(--cinder-space-8) var(--cinder-space-5);
     border: 1px solid var(--cinder-border-muted);
-    border-radius: var(--cinder-radius-xl);
+    border-radius: 1rem;
     background: transparent;
   }
 
