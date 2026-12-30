@@ -553,11 +553,12 @@ test.describe('the frame of Settings', () => {
     expect(Math.abs(word.y + word.height / 2 - control.y - control.height / 2)).toBeLessThan(3);
 
     await draw(page, '/settings/general?failed');
-    const alert = page.getByRole('alert').nth(1);
-    await expect(alert).toHaveText('Couldn’t save this. Check your connection and try again.');
     const field = page.getByRole('textbox', { name: 'Second setting' });
     await expect(field).toHaveValue('Typed');
     await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(field).toHaveAccessibleDescription(
+      /Couldn’t save this\. Check your connection and try again\.$/,
+    );
     await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(2);
     await expect(saved).toHaveCount(0);
   });

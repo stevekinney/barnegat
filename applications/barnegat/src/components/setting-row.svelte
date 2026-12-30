@@ -1,21 +1,26 @@
 <script lang="ts">
   // One setting: its name, what it does, and its control. A setting with no Save button saves when
-  // it is changed, and this row is the one place that says how that went, for every section.
-  import { Button } from '@lostgradient/cinder';
+  // it is changed, and this row is the one place that says how that went, for every section. Cinder's
+  // row names and describes the control, with what the setting does and why it couldn't be saved.
+  import { Button, SettingRow } from '@lostgradient/cinder';
   import type { Snippet } from 'svelte';
+  import { MediaQuery } from 'svelte/reactivity';
 
   let {
+    id,
     label,
-    controlId,
+    group = false,
     description,
     saved = false,
     failed = false,
     onRetry,
     control,
   }: {
+    /** The control's id. */
+    id: string;
     label: string;
-    /** The id of a control a label can name, such as a field or a switch. A group names itself. */
-    controlId?: string | undefined;
+    /** The control is a group, which no label can name, so it names itself. */
+    group?: boolean | undefined;
     description?: string | undefined;
     /** What was last picked is saved. */
     saved?: boolean | undefined;
@@ -23,13 +28,11 @@
     failed?: boolean | undefined;
     /** Saves what was picked again. */
     onRetry?: (() => void) | undefined;
-    /** The control. It is told whether its value could not be saved, to mark itself invalid, and the
-     * id of what says so, to be described by it. */
-    control: Snippet<[{ invalid: boolean; describedBy: string | undefined }]>;
+    /** A Cinder control, which takes its description from the row. */
+    control: Snippet;
   } = $props();
 
-  const rowId = $props.id();
-  const failureId = `${rowId}-failure`;
+  const narrow = new MediaQuery('max-width: 560px', false);
 
   let held: HTMLElement | undefined;
 
@@ -42,68 +45,51 @@
   }
 </script>
 
-<div class="row">
-  <div class="words">
-    {#if controlId === undefined}
-      <span class="label">{label}</span>
-    {:else}
-      <label class="label" for={controlId} id={`${controlId}-name`}>{label}</label>
-    {/if}
-    {#if description}<span class="description">{description}</span>{/if}
-    {#if failed}
-      <span class="failure" role="alert" id={failureId}>
-        Couldn’t save this. Check your connection and try again.
-      </span>
-    {/if}
-  </div>
+<SettingRow
+  {id}
+  {label}
+  labelAsCaption={group}
+  {description}
+  error={failed ? 'Couldn’t save this. Check your connection and try again.' : undefined}
+  controlWidth="17rem"
+  stacked={narrow.current}
+  class="setting-row"
+  control={settable}
+/>
+
+{#snippet settable()}
   <div class="control">
     <!-- Always here, so that what it comes to say is announced. -->
     <span class="status" role="status">{saved ? 'Saved' : ''}</span>
     {#if failed && onRetry}
       <Button size="sm" variant="secondary" label="Try again" onclick={retry} />
     {/if}
-    <div class="held" bind:this={held}>
-      {@render control({
-        invalid: failed,
-        describedBy: failed ? failureId : undefined,
-      })}
-    </div>
+    <div class="held" bind:this={held}>{@render control()}</div>
   </div>
-</div>
+{/snippet}
 
 <style>
-  .row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--cinder-space-4);
-    align-items: center;
+  :global(.setting-row) {
+    --cinder-setting-row-max-inline-size: none;
+    --cinder-font-semibold: var(--cinder-font-medium);
+
     padding-block: var(--cinder-space-3);
     border-block-start: 1px solid var(--cinder-border-muted);
   }
 
-  .words {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-inline-size: 0;
-  }
-
-  .label {
-    font-size: var(--cinder-text-base);
-    font-weight: var(--cinder-font-medium);
-  }
-
-  .description {
-    max-inline-size: 52ch;
-    color: var(--cinder-text-muted);
+  /* As large as what the setting does, which it comes after. */
+  :global(.setting-row .cinder-form-field__error) {
     font-size: var(--cinder-text-sm);
-    line-height: 1.45;
   }
 
-  .failure {
-    max-inline-size: 52ch;
-    color: var(--cinder-status-danger-text);
-    font-size: var(--cinder-text-sm);
+  /* A name with nothing under it is centered on its control. */
+  @media (min-width: 561px) {
+    :global(
+      .setting-row:not(:has(.cinder-form-field__description, [data-cinder-error]))
+        .cinder-form-field__label
+    ) {
+      min-block-size: 2rem;
+    }
   }
 
   .control {
@@ -115,18 +101,10 @@
     gap: 6px;
     align-items: center;
     justify-content: flex-end;
-    /* Controls of any width end together, at the end of the row. */
-    justify-self: end;
   }
 
   .held {
     display: contents;
-  }
-
-  /* The row shows what the setting does. A switch brings its own hidden copy, which is still read
-     with the switch from here, and not a second time after it. */
-  .held :global(.cinder-toggle-field > .cinder-sr-only) {
-    display: none;
   }
 
   .status {
@@ -140,15 +118,9 @@
   }
 
   @media (max-width: 560px) {
-    .row {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
     .control {
       /* The control first, with what became of it beside it, or below when there is no room. */
       flex-flow: row-reverse wrap-reverse;
-      justify-content: flex-end;
-      justify-self: stretch;
     }
   }
 </style>

@@ -762,25 +762,36 @@ test.describe('Settings', () => {
   });
 });
 
+const NOT_SAVED = 'Couldn’t save this. Check your connection and try again.';
+const refuseSettings = (page: Page) =>
+  page.route('**/api/jsonrpc', (route) =>
+    route.request().postData()?.includes('settings.update') === true
+      ? route.abort()
+      : route.continue(),
+  );
+/** What is said once it happens, wherever the keyboard is. */
+const announced = (page: Page) => page.locator('main [aria-live="polite"]', { hasText: NOT_SAVED });
+
 test.describe('Settings that could not be saved', () => {
   // The browser itself logs a request that fails, here and for the missing page below.
   test.use({ quiet: undefined });
 
-  test('says so, keeps the pick, and saves it on another try', async ({ page }) => {
+  test('says so, keeps the pick, and saves it on another try (AC-10, B25-081)', async ({
+    page,
+  }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await signIn(page);
     await open(page, '/settings/general');
+    const theme = page.getByRole('radiogroup', { name: 'Appearance' });
     const dark = page.getByRole('radio', { name: 'Dark' });
-    await page.route('**/api/jsonrpc', (route) =>
-      route.request().postData()?.includes('settings.update') === true
-        ? route.abort()
-        : route.continue(),
-    );
+    await expect(theme).not.toHaveAttribute('aria-invalid');
+    await expect(theme).toHaveAccessibleDescription('');
+    await refuseSettings(page);
     await dark.focus();
     await dark.press('Enter');
-    await expect(pageAlert(page)).toHaveText(
-      'Couldn’t save this. Check your connection and try again.',
-    );
+    await expect(announced(page)).toBeVisible();
+    await expect(theme).toHaveAttribute('aria-invalid', 'true');
+    await expect(theme).toHaveAccessibleDescription(NOT_SAVED);
     await expect(dark).toBeChecked();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toHaveCount(0);
@@ -790,9 +801,33 @@ test.describe('Settings that could not be saved', () => {
     // The button goes away, and the keyboard stays with the setting.
     await expect(dark).toBeFocused();
     await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
-    await expect(pageAlert(page)).toHaveCount(0);
+    await expect(announced(page)).toHaveCount(0);
+    await expect(theme).not.toHaveAttribute('aria-invalid');
+    await expect(theme).toHaveAccessibleDescription('');
     await open(page, '/settings/general');
     await expect(dark).toBeChecked();
+  });
+
+  test('describes a switch once, with what it does and why it wasn’t saved (B25-016, 081)', async ({
+    page,
+  }) => {
+    const HELP = 'C and / open “Capture or search” when you aren’t typing.';
+    /** How often a screen reader comes to these words as it reads the page. */
+    const read = async (words: string) =>
+      (await page.getByRole('main').ariaSnapshot()).split(words).length - 1;
+    await signIn(page);
+    await open(page, '/settings/general');
+    const keys = page.getByRole('switch', { name: 'Single-key shortcuts' });
+    await expect(keys).toHaveAccessibleDescription(HELP);
+    await expect(page.getByText(HELP)).toBeVisible();
+    expect(await read(HELP)).toBe(1);
+
+    await refuseSettings(page);
+    await keys.press('Space');
+    await expect(announced(page)).toBeVisible();
+    await expect(keys).toHaveAccessibleDescription(`${HELP} ${NOT_SAVED}`);
+    expect([await read(HELP), await read(NOT_SAVED)]).toEqual([1, 1]);
+    await expect(keys).not.toBeChecked();
   });
 });
 

@@ -18,8 +18,6 @@
   const preview = getAppearancePreview();
   const settings = catalogRead(host, catalog['settings.get'], () => ({}));
 
-  const SHORTCUTS_HELP = 'C and / open “Capture or search” when you aren’t typing.';
-
   type Settings = OperationOutput<'settings.get'>['settings'];
 
   /**
@@ -92,21 +90,22 @@
     {const keys = $derived(shownSetting(singleKeys.progress, saved.singleKeyShortcuts))}
     <SettingGroup>
       <SettingRow
+        id="appearance"
         label="Appearance"
+        group
         saved={theme.saved}
         failed={appearance.progress.status === 'failed'}
         onRetry={() => {
           appearance.retry();
         }}
       >
-        {#snippet control({ invalid, describedBy })}
+        {#snippet control()}
           <ThemeSwitch
             id="appearance"
             label="Appearance"
             value={theme.value}
             disabled={change !== undefined}
-            aria-invalid={invalid || undefined}
-            aria-describedby={change === undefined ? describedBy : SESSION_ALERT_ID}
+            aria-describedby={change === undefined ? undefined : SESSION_ALERT_ID}
             onValueChange={(value) => {
               appearance.pick(value);
             }}
@@ -114,9 +113,9 @@
         {/snippet}
       </SettingRow>
       <SettingRow
+        id="single-key-shortcuts"
         label="Single-key shortcuts"
-        controlId="single-key-shortcuts"
-        description={SHORTCUTS_HELP}
+        description="C and / open “Capture or search” when you aren’t typing."
         saved={keys.saved}
         failed={singleKeys.progress.status === 'failed'}
         onRetry={() => {
@@ -127,9 +126,6 @@
           <Toggle
             id="single-key-shortcuts"
             label="Single-key shortcuts"
-            labelVisible={false}
-            description={SHORTCUTS_HELP}
-            descriptionVisible={false}
             checked={keys.value}
             disabled={change !== undefined}
             onCheckedChangeRequest={(next) => {

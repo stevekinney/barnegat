@@ -109,24 +109,20 @@
         {#each ['First', 'Second'] as title (title)}
           <SettingGroup title={`${title} group`}>
             <SettingRow
+              id={title.toLowerCase()}
               label={`${title} setting`}
-              controlId={title === 'Second' ? 'second' : undefined}
+              group={title === 'First'}
               description="Anything bigger is offered as steps. A description can run past the width of a phone and wraps when it does, up to sixty-five characters on a line."
               saved={words.has('saved') && title === 'First'}
               failed={words.has('failed')}
               onRetry={() => undefined}
             >
-              {#snippet control({ invalid })}
+              {#snippet control()}
                 {#if title === 'First'}
-                  <ThemeSwitch id="theme" label="Appearance" />
+                  <ThemeSwitch id="first" label="Appearance" />
                 {:else}
                   <div style:inline-size="160px">
-                    <Input
-                      id="second"
-                      aria-labelledby="second-name"
-                      value="Typed"
-                      aria-invalid={invalid}
-                    />
+                    <Input id="second" value="Typed" />
                   </div>
                 {/if}
               {/snippet}
