@@ -770,7 +770,8 @@ const refuseSettings = (page: Page) =>
       : route.continue(),
   );
 /** What is said once it happens, wherever the keyboard is. */
-const announced = (page: Page) => page.locator('main [aria-live="polite"]', { hasText: NOT_SAVED });
+const announced = (page: Page) =>
+  page.getByRole('main').getByRole('alert').filter({ hasText: NOT_SAVED });
 
 test.describe('Settings that could not be saved', () => {
   // The browser itself logs a request that fails, here and for the missing page below.
@@ -827,6 +828,21 @@ test.describe('Settings that could not be saved', () => {
     await expect(announced(page)).toBeVisible();
     await expect(keys).toHaveAccessibleDescription(`${HELP} ${NOT_SAVED}`);
     expect([await read(HELP), await read(NOT_SAVED)]).toEqual([1, 1]);
+    // Both start on the switch's own label (UI-284).
+    const [label, help, failure] = await Promise.all(
+      ['Single-key shortcuts', HELP, NOT_SAVED].map((words) =>
+        page
+          .getByRole('main')
+          .getByText(words)
+          .last()
+          .evaluate((element) => {
+            const range = document.createRange();
+            range.selectNodeContents(element);
+            return range.getClientRects()[0]?.left;
+          }),
+      ),
+    );
+    expect([help, failure]).toEqual([label, label]);
     await expect(keys).not.toBeChecked();
   });
 });

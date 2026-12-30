@@ -231,27 +231,23 @@ test.describe('the Inbox', () => {
     }
   });
 
-  test('gives what the field says a place of its own, and moves the filters only for it (B02-007 to 009, UI-290)', async ({
+  test('gives what the field says a line of its own, and keeps its filters still (B02-007 to 009, UI-290)', async ({
     page,
   }) => {
     for (const viewport of [WIDTHS.desktop, WIDTHS.phone]) {
       await page.setViewportSize(viewport);
       await withCaptures(page, FIVE.slice(0, 2));
       const filters = page.getByRole('tablist', { name: 'Inbox filter' });
-      const capture = page.locator('.capture-field');
-      const navigation = main(page).first();
-      const rest = { filters: (await box(filters)).y, navigation: await box(navigation) };
-      const gap = rest.filters - (await box(capture)).bottom;
+      const rest = await box(filters);
+      const above = (await box(page.locator('.capture-field'))).bottom;
 
-      /** The filters are down by the message and one more gap, and the main navigation isn't. */
+      /** It is clear of the field and of the filters, which are where they were. */
       const expectRoomFor = async (message: Locator) => {
         await expect(message).toBeVisible();
-        const { y, bottom, height } = await box(message);
-        expect(Math.abs(y - (await box(capture)).bottom - gap)).toBeLessThanOrEqual(1);
-        const now = (await box(filters)).y;
-        expect(Math.abs(now - bottom - gap)).toBeLessThanOrEqual(1);
-        expect(Math.abs(now - rest.filters - gap - height)).toBeLessThanOrEqual(1);
-        expect(await box(navigation)).toEqual(rest.navigation);
+        const { y, bottom } = await box(message);
+        expect(y - above).toBeGreaterThanOrEqual(8);
+        expect(rest.y - bottom).toBeGreaterThanOrEqual(8);
+        expect(await box(filters)).toEqual(rest);
       };
 
       await field(page).press('Enter');
@@ -261,9 +257,7 @@ test.describe('the Inbox', () => {
       await field(page).fill('word '.repeat(110));
       await field(page).press('Enter');
       await expectRoomFor(page.getByText('Keep it under 500 characters.'));
-      await expect(page.getByText('550 / 500')).toBeVisible();
-      await field(page).fill('');
-      await expect.poll(async () => (await box(filters)).y).toBe(rest.filters);
+      await expectRoomFor(page.getByText('550 / 500'));
     }
   });
 
@@ -348,20 +342,24 @@ test.describe('the Inbox', () => {
     await expect(titles(page)).toHaveCount(50);
     const pages = page.getByRole('navigation', { name: 'Pages' });
     await expect(pages).toContainText('1 to 50 of 53');
-    // A capture joins the end, which this page doesn't show, so the page says it was saved.
-    await field(page).fill('Task 54');
+    // A capture joins the end, which this page doesn't show, so the page says it was saved. The
+    // filters stay put for it, on a phone too, however long it is.
+    await page.setViewportSize(WIDTHS.phone);
+    const filters = page.getByRole('tablist', { name: 'Inbox filter' });
+    const rest = await box(filters);
+    await field(page).fill(
+      'Task 54 is a long one, with more words than a line of a phone can hold',
+    );
     await field(page).press('Enter');
-    const said = page.getByRole('main').getByText('Captured “Task 54”.');
+    const said = page.getByRole('main').getByText(/^Captured “Task 54 is a long one/);
     await expect(said).toBeInViewport();
-    // It has a place of its own, between the field and the filters.
-    const above = (await box(said)).y - (await box(page.locator('.capture-field'))).bottom;
-    const below = (await box(page.getByRole('tablist'))).y - (await box(said)).bottom;
-    expect(above).toBeGreaterThanOrEqual(16);
-    expect(Math.abs(above - below)).toBeLessThanOrEqual(1);
+    expect(rest.y - (await box(said)).bottom).toBeGreaterThanOrEqual(8);
+    expect((await box(filters)).y).toBe(rest.y);
+    await page.setViewportSize(WIDTHS.desktop);
     await expect(tab(page, 'All 54')).toBeVisible();
     await pages.getByRole('link', { name: 'Newer tasks' }).press('Enter');
     await expect(titles(page)).toHaveCount(4);
-    await expect(titles(page).last()).toHaveAccessibleName('Task 54');
+    await expect(titles(page).last()).toHaveAccessibleName(/^Task 54 is/);
     await expect(page.locator('#inbox-list')).toBeFocused();
     await expect(pages).toContainText('51 to 54 of 54');
     await expect(pages.locator('[aria-current="page"]')).toHaveText('2');

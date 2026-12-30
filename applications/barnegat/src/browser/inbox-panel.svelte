@@ -270,7 +270,7 @@
     toast.dismissUndo();
   });
 
-  const saidInFull = $derived(
+  const saidInSight = $derived(
     // A long list, or another filter, may not show what was just captured. These words do.
     captured !== undefined &&
       (list === undefined || listFailure !== undefined || list.nextCursor !== null),
@@ -355,19 +355,18 @@
         />
       {/snippet}
     </Input>
-    {#snippet said()}{#if captured}Captured “{captured.text}”.{/if}{/snippet}
-    {#if problem || counted}
-      <div class="notes">
-        {#if problem}<p class="problem" id={PROBLEM_ID} role="alert">{problem}</p>{/if}
-        {#if counted}<p class="counted">{counted}</p>{/if}
+    <div class="notes">
+      {#if problem}<p class="problem" id={PROBLEM_ID} role="alert">{problem}</p>{/if}
+      <div role="status">
+        {#if captured && saidInSight}
+          <p>Captured “{captureLine(captured.text, 30)}”.</p>
+        {:else}
+          <VisuallyHidden>
+            {#if captured}Captured “{captured.text}”.{/if}
+          </VisuallyHidden>
+        {/if}
       </div>
-    {/if}
-    <div role="status">
-      {#if saidInFull}
-        <p class="said">{@render said()}</p>
-      {:else}
-        <VisuallyHidden>{@render said()}</VisuallyHidden>
-      {/if}
+      {#if counted}<p class="counted">{counted}</p>{/if}
     </div>
   </form>
 
@@ -500,28 +499,22 @@
     color: var(--cinder-accent-contrast);
   }
 
-  /* What the field has to say is as far from it as the page's other parts are from each other. The
-     filters move down for it and back once it goes. */
-  .notes,
-  .said {
-    margin-block-start: var(--page-gap);
-    font-size: var(--cinder-text-sm);
-    line-height: 1.25;
-  }
-
+  /* What the field has to say has a line of its own below it. The line is there from the start, so
+     the filters stay where they are when it is used. */
   .notes {
     display: flex;
     flex-wrap: wrap;
     gap: 0 var(--cinder-space-3);
     justify-content: space-between;
+    min-block-size: calc(1.25em + 2 * var(--cinder-space-2));
+    margin-block-end: calc(-1 * var(--page-gap));
+    padding-block: var(--cinder-space-2);
+    font-size: var(--cinder-text-sm);
+    line-height: 1.25;
   }
 
   .notes p {
     margin: 0;
-  }
-
-  .said {
-    margin-block-end: 0;
     overflow-wrap: anywhere;
   }
 

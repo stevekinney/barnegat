@@ -1,7 +1,8 @@
 <script lang="ts">
   // One setting: its name, what it does, and its control. A setting with no Save button saves when
   // it is changed, and this row is the one place that says how that went, for every section. Cinder's
-  // row names and describes the control, with what the setting does and why it couldn't be saved.
+  // row names and describes the control. Why a setting couldn't be saved ends its description, so a
+  // control is described by both, and where there is no description the control is given the words.
   import { Button, SettingRow } from '@lostgradient/cinder';
   import type { Snippet } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
@@ -28,9 +29,14 @@
     failed?: boolean | undefined;
     /** Saves what was picked again. */
     onRetry?: (() => void) | undefined;
-    /** A Cinder control, which takes its description from the row. */
-    control: Snippet;
+    /**
+     * A Cinder control, which takes its description from the row. One that can be marked invalid
+     * takes both of these, and a switch, which can't, takes neither.
+     */
+    control: Snippet<[{ invalid: boolean; describedBy: string | undefined }]>;
   } = $props();
+
+  const failureId = $derived(`${id}-failure`);
 
   const narrow = new MediaQuery('max-width: 560px', false);
 
@@ -50,12 +56,19 @@
   {label}
   labelAsCaption={group}
   {description}
-  error={failed ? 'Couldn’t save this. Check your connection and try again.' : undefined}
+  descriptionAction={failed ? failure : undefined}
+  disclosure={failed && description === undefined ? failure : undefined}
   controlWidth="17rem"
   stacked={narrow.current}
   class="setting-row"
   control={settable}
 />
+
+{#snippet failure()}
+  <span class="failure" role="alert" id={failureId}>
+    Couldn’t save this. Check your connection and try again.
+  </span>
+{/snippet}
 
 {#snippet settable()}
   <div class="control">
@@ -64,7 +77,12 @@
     {#if failed && onRetry}
       <Button size="sm" variant="secondary" label="Try again" onclick={retry} />
     {/if}
-    <div class="held" bind:this={held}>{@render control()}</div>
+    <div class="held" bind:this={held}>
+      {@render control({
+        invalid: failed,
+        describedBy: failed && description === undefined ? failureId : undefined,
+      })}
+    </div>
   </div>
 {/snippet}
 
@@ -77,17 +95,17 @@
     border-block-start: 1px solid var(--cinder-border-muted);
   }
 
-  /* As large as what the setting does, which it comes after. */
-  :global(.setting-row .cinder-form-field__error) {
+  .failure {
+    display: block;
+    max-inline-size: 52ch;
+    color: var(--cinder-status-danger-text);
     font-size: var(--cinder-text-sm);
+    line-height: var(--cinder-leading-normal);
   }
 
   /* A name with nothing under it is centered on its control. */
   @media (min-width: 561px) {
-    :global(
-      .setting-row:not(:has(.cinder-form-field__description, [data-cinder-error]))
-        .cinder-form-field__label
-    ) {
+    :global(.setting-row:not(:has(.cinder-form-field__description)) .cinder-form-field__label) {
       min-block-size: 2rem;
     }
   }
