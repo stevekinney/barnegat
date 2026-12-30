@@ -966,7 +966,7 @@ test.describe('Capture history that can’t be read or changed', () => {
       return route.abort();
     });
     await withoutThePageRead(page, 'history');
-    await page.getByRole('link', { name: 'Capture history' }).click();
+    await page.getByRole('link', { name: 'Find an earlier capture' }).click();
     await expect(page.getByRole('status', { name: 'Loading capture history' })).toBeVisible();
     await expect(page.getByText('Nothing has been checked off')).toHaveCount(0);
     answer.resolve();
