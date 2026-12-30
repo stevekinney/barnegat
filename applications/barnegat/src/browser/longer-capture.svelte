@@ -8,7 +8,10 @@
   import { onMount, untrack } from 'svelte';
 
   import { INBOX_PATH } from '../captures/addresses.ts';
-  import CaptureSheet, { type SheetTrouble } from '../components/capture-sheet.svelte';
+  import CaptureSheet, {
+    type SaveKind,
+    type SheetTrouble,
+  } from '../components/capture-sheet.svelte';
   import { CAPTURE_CONFLICT, named } from './capture-draft.ts';
   import { captureSourceHere } from './capture-source.ts';
   import { isFault } from './catalog.ts';
@@ -16,6 +19,7 @@
   import {
     EMPTY_DRAFT,
     afterConflict,
+    afterFailing,
     afterSaving,
     afterSending,
     attemptAt,
@@ -40,6 +44,7 @@
   /** The Inbox's own field and the palette keep their words apart from these. */
   const slot = `${host.scope}.sheet`;
 
+  let sheet: CaptureSheet | undefined = $state();
   let draft: LongerDraft = $state.raw(EMPTY_DRAFT);
   let round = $state(0);
   let saving = $state(false);
@@ -85,24 +90,28 @@
 
   /** Opens the sheet, with these words after any it was keeping. */
   export function show(handed?: HandedWords): void {
+    const before = draft;
     if (handed !== undefined) draft = withHandedWords(draft, handed);
+    // What was wrong was about the words before.
+    if (draft !== before) forgetTrouble();
     round += 1;
     added = false;
     open = true;
   }
 
-  function hear({ text, note }: CaptureWords): void {
-    if (text === draft.text && note === draft.note) return;
-    draft = { ...draft, text, note };
-    // What was wrong was about the words before.
+  function forgetTrouble(): void {
     problems = {};
     failure = undefined;
   }
 
-  /** What happens after a save: go and see it in the Inbox, or write the next one. */
-  type Next = 'inbox' | 'another';
+  function hear({ text, note }: CaptureWords): void {
+    if (text === draft.text && note === draft.note) return;
+    draft = { ...draft, text, note };
+    forgetTrouble();
+  }
 
-  async function save(next: Next, lines?: readonly string[]): Promise<void> {
+  /** Saves the words, whole or as the lines they hold now. */
+  async function save(kind: SaveKind, lines: readonly string[] | undefined): Promise<void> {
     if (saving) return;
     problems = wordProblems(draft);
     added = false;
@@ -120,27 +129,43 @@
         const captures = lines.map((line, index) => ({ id: attempt.ids[index], text: line }));
         await host.call(catalog['inbox.split'].name, { captures, ...rest });
       }
-      ended = undefined;
-      draft = afterSaving(draft);
-      host.invalidate(readsChangedBy('capture'));
+    } catch (reason) {
+      if (settle(afterFailing)) round += 1;
+      refuse(reason, kind, text);
+      saving = false;
+      return;
+    }
+    ended = undefined;
+    const changed = settle(afterSaving);
+    host.invalidate(readsChangedBy('capture'));
+    try {
       await finish(
-        next,
+        kind,
+        changed,
         lines === undefined
           ? `Captured “${named(text)}”.`
           : `Added ${String(lines.length)} captures to the Inbox.`,
       );
-    } catch (reason) {
-      refuse(reason, () => void save(next, lines));
     } finally {
       saving = false;
     }
   }
 
-  async function finish(next: Next, said: string): Promise<void> {
-    const left = holdsWords(draft);
-    if (open && (next === 'another' || left)) {
+  /**
+   * Moves the draft on now that a save has ended, with whatever has been typed up to now, and says
+   * whether the fields have to start again from it.
+   */
+  function settle(next: (draft: LongerDraft) => LongerDraft): boolean {
+    sheet?.read();
+    const { text, note } = draft;
+    draft = next(draft);
+    return draft.text !== text || draft.note !== note;
+  }
+
+  async function finish(kind: SaveKind, changed: boolean, said: string): Promise<void> {
+    if (open && (kind === 'another' || holdsWords(draft))) {
       added = true;
-      if (!left) round += 1;
+      if (changed) round += 1;
       return;
     }
     toast.show(said, { variant: 'success' });
@@ -150,7 +175,7 @@
     if (location.pathname + location.search !== INBOX_PATH) await goto(INBOX_PATH);
   }
 
-  function refuse(reason: unknown, again: () => void): void {
+  function refuse(reason: unknown, kind: SaveKind, text: string): void {
     ended = sessionChangeIn(reason);
     if (ended === undefined) {
       const conflict = isFault(reason, 'Conflict');
@@ -158,11 +183,12 @@
       failure = {
         title: 'Couldn’t save this capture',
         description: conflict ? CAPTURE_CONFLICT : 'Your text is still here. Nothing was added.',
-        action: { label: 'Try again', onSelect: again },
+        // It saves what the sheet holds when it is pressed, which can be other words by then.
+        action: { label: 'Try again', onSelect: () => sheet?.save(kind) },
       };
     }
     if (open) return;
-    toast.show(`Couldn’t capture “${named(draft.text)}”.`, {
+    toast.show(`Couldn’t capture “${named(text)}”.`, {
       variant: 'danger',
       action: { label: 'Open it', onAction: () => show() },
     });
@@ -170,6 +196,7 @@
 </script>
 
 <CaptureSheet
+  bind:this={sheet}
   bind:open
   words={draft}
   {round}
@@ -178,7 +205,5 @@
   {trouble}
   {added}
   onWords={hear}
-  onAdd={() => void save('inbox')}
-  onAddAnother={() => void save('another')}
-  onSplit={(lines) => void save('inbox', lines)}
+  onSave={(kind, lines) => void save(kind, lines)}
 />

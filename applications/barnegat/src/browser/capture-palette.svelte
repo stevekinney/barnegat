@@ -6,7 +6,7 @@
   import type { CommandPaletteStatus } from '@lostgradient/cinder';
   import { useToast } from '@lostgradient/cinder/toast-region';
   import { getNavigation } from '@lostgradient/velveteen/navigation';
-  import { onMount, tick } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
 
   import { INBOX_PATH } from '../captures/addresses.ts';
   import CommandPalette from '../components/command-palette.svelte';
@@ -38,33 +38,65 @@
   /** The Inbox's own field keeps its words apart from these. */
   const slot = `${host.scope}.palette`;
 
-  let draft: CaptureDraft = $state({ text: '', freshId: crypto.randomUUID(), sent: undefined });
-  /** Words that failed to save, waiting for the palette to open again. */
-  let waiting: { draft: CaptureDraft; status: CommandPaletteStatus | undefined } | undefined;
+  interface Unsaved {
+    readonly draft: CaptureDraft;
+    readonly status: CommandPaletteStatus | undefined;
+  }
+
+  const emptyDraft = (): CaptureDraft => ({
+    text: '',
+    freshId: crypto.randomUUID(),
+    sent: undefined,
+  });
+
+  let draft: CaptureDraft = $state(emptyDraft());
+  /** Words that weren't saved, waiting for the palette to open again. Each has the field in turn. */
+  const waiting: Unsaved[] = [];
   let status: CommandPaletteStatus | undefined = $state.raw();
-  let saving = false;
+  /** The save of the words in the field. Once other words can be there, a save is on its own. */
+  let saving: symbol | undefined;
+  /** The words in the field were to be added, and may not have been. */
+  let tried = false;
   /** The palette is closing to open the sheet with its words. */
   let handing = false;
 
   onMount(() => {
     const kept = takeKeptDraft(tabStorage, slot);
-    if (kept !== undefined) waiting = { draft: kept, status: undefined };
+    if (kept !== undefined) waiting.push({ draft: kept, status: undefined });
   });
 
   // The palette opens empty. What an earlier try couldn't save goes back once it has.
   $effect(() => {
-    if (!open) return;
-    handing = false;
-    status = undefined;
-    void restore();
+    if (open) untrack(start);
+    else untrack(leave);
   });
+
+  function start(): void {
+    // Opened again before the sheet could take its words, so they stay here.
+    if (handing) waiting.unshift({ draft: $state.snapshot(draft), status: undefined });
+    handing = false;
+    saving = undefined;
+    status = undefined;
+    tried = false;
+    draft = emptyDraft();
+    void restore();
+  }
 
   async function restore(): Promise<void> {
     await tick();
-    if (waiting === undefined) return;
-    ({ draft, status } = waiting);
+    if (draft.text !== '') return;
+    const next = waiting.shift();
+    if (next === undefined) return;
+    ({ draft, status } = next);
     judged = draft.text;
-    waiting = undefined;
+    tried = true;
+  }
+
+  /** Keeps words that were tried and not saved. Words nobody asked to add go with the palette. */
+  function leave(): void {
+    if (handing || saving !== undefined || !tried) return;
+    if (draft.text.trim() !== '') waiting.push({ draft: $state.snapshot(draft), status });
+    draft = emptyDraft();
   }
 
   // A message is about the words that were in the field.
@@ -80,7 +112,7 @@
 
   /** Carries on in the capture sheet. A save that is under way still belongs to the palette. */
   function writeLonger(): void {
-    if (saving) return;
+    if (saving !== undefined) return;
     handing = true;
     open = false;
   }
@@ -90,12 +122,12 @@
     if (!handing) return;
     handing = false;
     const { text, sent } = $state.snapshot(draft);
-    draft = { text: '', freshId: crypto.randomUUID(), sent: undefined };
+    draft = emptyDraft();
     longerCapture.open({ text, sent });
   }
 
   async function add(): Promise<void> {
-    if (saving || draft.text.trim() === '') return;
+    if (saving !== undefined || draft.text.trim() === '') return;
     const problem = captureProblem(draft.text, CAPTURE_TEXT_MAXIMUM_LENGTH);
     if (problem !== undefined) {
       say({ kind: 'error', title: problem });
@@ -103,73 +135,97 @@
     }
     const input = { id: captureIdOf(draft), text: draft.text, source: captureSourceHere() };
     draft = afterSending(draft, crypto.randomUUID());
-    saving = true;
+    const sent = $state.snapshot(draft);
+    const mine = Symbol('save');
+    saving = mine;
+    tried = true;
+    const isInField = (): boolean => saving === mine;
     say(undefined);
     // Most saves are over before anybody could read this.
     const slow = setTimeout(() => {
-      say({ kind: 'loading', title: 'Adding to the Inbox…' });
+      if (isInField()) say({ kind: 'loading', title: 'Adding to the Inbox…' });
     }, 400);
     try {
       await host.call(catalog['inbox.capture'].name, input);
-      clearTimeout(slow);
-      draft = afterSaving(draft);
-      status = undefined;
-      host.invalidate(readsChangedBy('capture'));
-      toast.show(`Captured “${named(input.text)}”.`, { variant: 'success' });
-      // Somebody who has closed the palette already has gone back to what they were doing.
-      if (!open) return;
-      open = false;
-      if (location.pathname + location.search !== INBOX_PATH) await goto(INBOX_PATH);
     } catch (reason) {
       clearTimeout(slow);
-      refuse(reason);
-    } finally {
-      saving = false;
+      const inField = isInField();
+      const unsaved = refused(reason, inField ? $state.snapshot(draft) : sent);
+      if (inField) {
+        saving = undefined;
+        if (open) {
+          draft = unsaved.draft;
+          say(unsaved.status);
+          return;
+        }
+      }
+      waiting.push(unsaved);
+      toast.show(`Couldn’t capture “${named(input.text)}”.`, {
+        variant: 'danger',
+        action: { label: 'Open it', onAction: openWaiting },
+      });
+      return;
     }
+    clearTimeout(slow);
+    host.invalidate(readsChangedBy('capture'));
+    toast.show(`Captured “${named(input.text)}”.`, { variant: 'success' });
+    if (!isInField()) return;
+    saving = undefined;
+    status = undefined;
+    tried = false;
+    draft = afterSaving(draft);
+    // Somebody who has closed the palette already has gone back to what they were doing, and
+    // somebody who has typed more isn't done.
+    if (!open || draft.text.trim() !== '') return;
+    open = false;
+    if (location.pathname + location.search !== INBOX_PATH) await goto(INBOX_PATH);
   }
 
-  function refuse(reason: unknown): void {
+  function openWaiting(): void {
+    if (open) void restore();
+    else open = true;
+  }
+
+  /** The words a save was refused for, with what to say about it. */
+  function refused(reason: unknown, words: CaptureDraft): Unsaved {
     if (isFault(reason, 'Conflict')) {
-      draft = afterConflict(draft);
-      say({ kind: 'error', title: CAPTURE_CONFLICT });
-    } else {
-      const change = sessionChangeIn(reason);
-      if (change === undefined) {
-        say({
+      return { draft: afterConflict(words), status: { kind: 'error', title: CAPTURE_CONFLICT } };
+    }
+    const change = sessionChangeIn(reason);
+    if (change === undefined) {
+      return {
+        draft: words,
+        status: {
           kind: 'error',
           title: 'Couldn’t capture that',
           description: 'Your text is still in the box. Nothing was added.',
           action: { label: 'Try again', onSelect: () => void add() },
-        });
-      } else {
-        const kept = keepDraft(tabStorage, slot, $state.snapshot(draft));
-        say({
-          kind: 'error',
-          title: change === 'signed-out' ? 'Your session ended' : 'Someone else signed in',
-          description: kept
-            ? 'What you typed is kept on this device until you’re back.'
-            : 'Copy what you typed before you go.',
-          action: {
-            label: change === 'signed-out' ? 'Sign in again' : 'Reload the page',
-            // The session is the browser's, so the browser loads the page.
-            onSelect: () => {
-              location.assign(change === 'signed-out' ? '/' : location.href);
-            },
-          },
-        });
-      }
+        },
+      };
     }
-    if (open) return;
-    waiting = { draft: $state.snapshot(draft), status };
-    toast.show(`Couldn’t capture “${named(draft.text)}”.`, {
-      variant: 'danger',
-      action: {
-        label: 'Open it',
-        onAction: () => {
-          open = true;
+    return {
+      draft: words,
+      status: {
+        kind: 'error',
+        title: change === 'signed-out' ? 'Your session ended' : 'Someone else signed in',
+        description: keepAll(words)
+          ? 'What you typed is kept on this device until you’re back.'
+          : 'Copy what you typed before you go.',
+        action: {
+          label: change === 'signed-out' ? 'Sign in again' : 'Reload the page',
+          // The session is the browser's, so the browser loads the page.
+          onSelect: () => {
+            location.assign(change === 'signed-out' ? '/' : location.href);
+          },
         },
       },
-    });
+    };
+  }
+
+  /** Keeps these words on the device, after any others that are waiting. */
+  function keepAll(words: CaptureDraft): boolean {
+    const text = [...waiting.map((unsaved) => unsaved.draft.text), words.text].join(' ');
+    return keepDraft(tabStorage, slot, waiting.length === 0 ? words : { ...words, text });
   }
 </script>
 

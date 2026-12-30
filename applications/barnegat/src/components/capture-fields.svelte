@@ -1,3 +1,9 @@
+<script lang="ts" module>
+  /** The lines `text` would split into. With no line break it is one capture whatever is in it. */
+  export const linesIn = (text: string): string[] | undefined =>
+    text.includes('\n') ? captureLinesOf(text) : undefined;
+</script>
+
 <script lang="ts">
   // The capture sheet's two editors. They are most of the sheet's weight, so the sheet loads this
   // file only when it opens. What they hold goes to the form named by `form` as it is typed.
@@ -43,9 +49,6 @@
   const start = untrack(() => words);
 
   // Reading Markdown takes time that grows with its length, so it waits for a pause in typing.
-  // Words with no line break are one capture whatever is in them.
-  const linesIn = (text: string): string[] | undefined =>
-    text.includes('\n') ? captureLinesOf(text) : undefined;
   untrack(() => onLines(linesIn(start.text)));
 
   /** Puts the cursor after what is written, so typing carries on from it. */

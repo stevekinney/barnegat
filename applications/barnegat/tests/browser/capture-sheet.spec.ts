@@ -72,6 +72,235 @@ async function watchSaves(
   return saves;
 }
 
+/** Holds every save the page sends from now on until the test answers it, the first one first. */
+async function holdSaves(page: Page) {
+  const saves: Sent[] = [];
+  const waiting: ((answer: 'save' | 'refuse' | 'lose the answer') => Promise<void>)[] = [];
+  await page.route('**/api/jsonrpc', async (route) => {
+    const body = route.request().postData() ?? '';
+    if (!/inbox\.(capture|split)/.test(body)) {
+      await route.continue();
+      return;
+    }
+    saves.push(
+      ...z
+        .union([sentSchema.array(), sentSchema.transform((one) => [one])])
+        .parse(JSON.parse(body)),
+    );
+    waiting.push(async (answer) => {
+      if (answer === 'lose the answer') await route.fetch();
+      await (answer === 'save' ? route.continue() : route.abort());
+    });
+  });
+  return {
+    saves,
+    async answer(answer: 'save' | 'refuse' | 'lose the answer'): Promise<void> {
+      await expect.poll(() => waiting.length).toBeGreaterThan(0);
+      await waiting.shift()?.(answer);
+    },
+  };
+}
+
+/** Types these lines in the sheet, each as a paragraph. */
+async function typeLines(page: Page, ...lines: string[]): Promise<void> {
+  for (const [index, line] of lines.entries()) {
+    if (index > 0) await page.keyboard.press('Enter');
+    await page.keyboard.type(line);
+  }
+}
+
+test.describe('words written around a save', () => {
+  // The browser itself logs a request that fails.
+  test.use({ quiet: undefined });
+
+  test('splits what is written when the button is pressed, however late it was typed (CAP-03)', async ({
+    page,
+  }) => {
+    await signIn(page);
+    const saves = await watchSaves(page);
+    await openSheet(page);
+    await typeLines(page, 'Alpha', 'Beta');
+    const split = button(page, 'Split into 2 captures');
+    await expect(split).toBeVisible();
+    await page.keyboard.type(' by Friday');
+    // The press comes in the same moment as the last letter, before the editor has settled.
+    await split.evaluate((element: HTMLElement) => {
+      element.click();
+    });
+    await expect(sheet(page)).toHaveCount(0);
+    expect(saves[0]?.params.captures?.map((one) => one.text)).toEqual(['Alpha', 'Beta by Friday']);
+    await expect(inboxTitles(page)).toHaveText(['Alpha', 'Beta by Friday']);
+  });
+
+  test('splits into as many as there are when the button is pressed (CAP-03)', async ({ page }) => {
+    await signIn(page);
+    const saves = await watchSaves(page);
+    await openSheet(page);
+    await typeLines(page, 'Alpha', 'Beta');
+    const split = button(page, 'Split into 2 captures');
+    await expect(split).toBeVisible();
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('Gamma');
+    await split.evaluate((element: HTMLElement) => {
+      element.click();
+    });
+    await expect(sheet(page)).toHaveCount(0);
+    await expect(inboxTitles(page)).toHaveText(['Alpha', 'Beta', 'Gamma']);
+
+    await openSheet(page);
+    await typeLines(page, 'Delta', 'E');
+    await expect(split).toBeVisible();
+    // The second line goes, so what is left is one capture.
+    await page.keyboard.press('Backspace');
+    await page.keyboard.press('Backspace');
+    await split.evaluate((element: HTMLElement) => {
+      element.click();
+    });
+    await expect(inboxTitles(page)).toHaveText(['Alpha', 'Beta', 'Gamma', 'Delta']);
+    expect(saves.map(({ method }) => method)).toEqual(['inbox.split', 'inbox.capture']);
+  });
+
+  test('tries again with what is written by then', async ({ page }) => {
+    await signIn(page);
+    const held = await holdSaves(page);
+    await openSheet(page);
+    await typeLines(page, 'Alpha', 'Beta');
+    await button(page, 'Split into 2 captures').click();
+    await held.answer('refuse');
+    const again = button(page, 'Try again');
+    await expect(again).toBeFocused();
+    await text(page).press('ControlOrMeta+End');
+    // The last letters and the press come one after the other, before the message can go.
+    await again.evaluate(async (element: HTMLElement) => {
+      document.execCommand('insertText', false, ' by Friday');
+      await Promise.resolve();
+      element.click();
+    });
+    await held.answer('save');
+    await expect(inboxTitles(page)).toHaveText(['Alpha', 'Beta by Friday']);
+  });
+
+  test('leaves no old failure over words that were handed over since', async ({ page }) => {
+    await signIn(page);
+    const held = await holdSaves(page);
+    await openSheet(page);
+    await typeLines(page, 'Alpha', 'Beta');
+    await button(page, 'Split into 2 captures').click();
+    await held.answer('refuse');
+    await expect(sheet(page).getByRole('alert')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(sheet(page)).toHaveCount(0);
+
+    await openSheet(page, 'Gamma');
+    await expect(text(page).locator('p')).toHaveText(['Alpha', 'Beta', 'Gamma']);
+    await expect(sheet(page).getByRole('alert')).toHaveCount(0);
+    await button(page, 'Split into 3 captures').click();
+    await held.answer('save');
+    await expect(inboxTitles(page)).toHaveText(['Alpha', 'Beta', 'Gamma']);
+  });
+
+  for (const [answer, left, inbox] of [
+    ['save', ['Beta'], ['Alpha', 'Beta']],
+    ['refuse', ['Alpha', 'Beta'], ['Alpha Beta']],
+  ] as const) {
+    test(`keeps words handed over during a slow save, answered with ${answer}`, async ({
+      page,
+    }) => {
+      await signIn(page);
+      const held = await holdSaves(page);
+      await openSheet(page, 'Alpha');
+      await add(page).click();
+      await page.keyboard.press('Escape');
+      await expect(sheet(page)).toHaveCount(0);
+      await openSheet(page, 'Beta');
+      // Only what isn't on its way is here to be written in.
+      await expect(text(page).locator('p')).toHaveText(['Beta']);
+      await held.answer(answer);
+      await expect(sheet(page).getByRole(answer === 'save' ? 'status' : 'alert')).toContainText(
+        answer === 'save' ? 'Added to Inbox.' : 'Couldn’t save this capture',
+      );
+      await expect(text(page).locator('p')).toHaveText([...left]);
+      await add(page).click();
+      await held.answer('save');
+      await expect(sheet(page)).toHaveCount(0);
+      await expect(inboxTitles(page)).toHaveText([...inbox]);
+      await open(page, '/inbox');
+      await expect(inboxTitles(page)).toHaveText([...inbox]);
+    });
+  }
+
+  test('keeps a line written while the one before it was saved, and nothing else', async ({
+    page,
+  }) => {
+    await signIn(page);
+    const held = await holdSaves(page);
+    await openSheet(page, 'Alpha');
+    await add(page).click();
+    await text(page).press('ControlOrMeta+End');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('Beta');
+    await held.answer('save');
+    await expect(sheet(page).getByRole('status')).toContainText('Added to Inbox.');
+    await expect(text(page).locator('p')).toHaveText(['Beta']);
+    await expect(text(page)).toBeFocused();
+    await add(page).click();
+    await held.answer('save');
+    await expect(inboxTitles(page)).toHaveText(['Alpha', 'Beta']);
+  });
+
+  test('keeps the palette’s words when it opens again during a slow save', async ({ page }) => {
+    await signIn(page);
+    const held = await holdSaves(page);
+    const addInPalette = async (words: string) => {
+      await page.keyboard.press('ControlOrMeta+k');
+      await expect(query(page)).toBeFocused();
+      await expect(query(page)).toHaveValue('');
+      await page.keyboard.type(words);
+      await page.keyboard.press('Enter');
+    };
+    await addInPalette('Alpha');
+    await page.keyboard.press('Escape');
+    await expect(palette(page)).toHaveCount(0);
+    await addInPalette('Beta');
+    await held.answer('refuse');
+    // The first one's failure is not about the words that are there now.
+    await expect(query(page)).toHaveValue('Beta');
+    await held.answer('save');
+    await expect(palette(page)).toHaveCount(0);
+    await expect(inboxTitles(page)).toHaveText(['Beta']);
+    await page.keyboard.press('ControlOrMeta+k');
+    await expect(query(page)).toHaveValue('Alpha');
+    await expect(palette(page)).toContainText('Couldn’t capture that');
+    // Looking at them and closing it again doesn't lose them either.
+    await page.keyboard.press('Escape');
+    await expect(palette(page)).toHaveCount(0);
+    await page.keyboard.press('ControlOrMeta+k');
+    await expect(query(page)).toHaveValue('Alpha');
+    await page.keyboard.press('Enter');
+    await held.answer('save');
+    await expect(inboxTitles(page)).toHaveText(['Beta', 'Alpha']);
+  });
+
+  test('keeps what is typed in the palette while the words before it are saved', async ({
+    page,
+  }) => {
+    await signIn(page);
+    const held = await holdSaves(page);
+    await page.keyboard.press('ControlOrMeta+k');
+    await expect(query(page)).toBeFocused();
+    await page.keyboard.type('Alpha');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type(' and Beta');
+    await held.answer('save');
+    await expect(toast(page, 'Captured “Alpha”.')).toBeVisible();
+    await page.keyboard.type(' too');
+    await expect(query(page)).toHaveValue('Alpha and Beta too');
+    await page.keyboard.press('Enter');
+    await held.answer('save');
+    await expect(inboxTitles(page)).toHaveText(['Alpha', 'Alpha and Beta too']);
+  });
+});
+
 test.describe('the capture sheet', () => {
   test('opens over any page and closes back to it (B03-001, 002, 012, 015, 025, 026)', async ({
     page,

@@ -1,3 +1,14 @@
+<script lang="ts" module>
+  export interface SheetTrouble {
+    readonly title: string;
+    readonly description: string;
+    readonly action?: { readonly label: string; readonly onSelect: () => void } | undefined;
+  }
+
+  /** What to do with the words: save them and go to the Inbox, write the next one, or split them. */
+  export type SaveKind = 'inbox' | 'another' | 'split';
+</script>
+
 <script lang="ts">
   // The capture sheet: words as long as they need to be, with an optional note. It draws and it
   // reports; whoever opens it does the saving.
@@ -19,12 +30,6 @@
     type WordProblems,
   } from '../browser/longer-capture-draft.ts';
 
-  export interface SheetTrouble {
-    readonly title: string;
-    readonly description: string;
-    readonly action?: { readonly label: string; readonly onSelect: () => void } | undefined;
-  }
-
   let {
     open = $bindable(false),
     words,
@@ -34,9 +39,7 @@
     trouble,
     added,
     onWords,
-    onAdd,
-    onAddAnother,
-    onSplit,
+    onSave,
   }: {
     open?: boolean;
     /** What the fields hold now. */
@@ -51,16 +54,16 @@
     added: boolean;
     /** The words changed, or are about to be needed. */
     onWords: (words: CaptureWords) => void;
-    onAdd: () => void;
-    onAddAnother: () => void;
-    onSplit: (lines: readonly string[]) => void;
+    /** Saves the words, or the lines they hold when they are to be split. */
+    onSave: (kind: SaveKind, lines: readonly string[] | undefined) => void;
   } = $props();
 
   const FORM_ID = 'longer-capture';
 
   let form: HTMLFormElement | undefined = $state();
   let content: HTMLElement | undefined = $state();
-  let Fields: typeof import('./capture-fields.svelte').default | undefined = $state.raw();
+  let editor: typeof import('./capture-fields.svelte') | undefined = $state.raw();
+  const Fields = $derived(editor?.default);
   let unloaded = $state(false);
   let formatting = $state({ text: true, note: true });
   let noteOpen = $state(false);
@@ -82,10 +85,10 @@
 
   // The editor is large, so nobody waits for it until they write a longer capture.
   async function load(): Promise<void> {
-    if (Fields !== undefined) return;
+    if (editor !== undefined) return;
     unloaded = false;
     try {
-      ({ default: Fields } = await import('./capture-fields.svelte'));
+      editor = await import('./capture-fields.svelte');
     } catch {
       unloaded = true;
     }
@@ -96,23 +99,28 @@
     if (problems.note !== undefined) noteOpen = true;
   });
 
-  /** What the editors hold at this moment. They tell the page about a change only once it settles. */
-  function take(): void {
-    if (form === undefined) return;
+  /**
+   * Reports what the editors hold at this moment. They tell the page about a change only once it
+   * settles, so this comes before anything is done with the words.
+   */
+  export function read(): void {
+    // Closing reads them for the last time. They stay a moment longer, and may be out of date.
+    if (!open || form === undefined) return;
     const held = new FormData(form);
     const [text, note] = [held.get('text'), held.get('note')];
     if (typeof text !== 'string' || typeof note !== 'string') return;
     onWords({ text: asMarkdown(text), note: asMarkdown(note) });
   }
 
-  function send(how: () => void): void {
+  /** Saves what is written now. The lines come from it too, not from what the last pause left. */
+  export function save(kind: SaveKind): void {
     if (saving) return;
-    take();
-    how();
+    read();
+    onSave(kind, kind === 'split' ? editor?.linesIn(words.text) : undefined);
   }
 
   function close(): void {
-    take();
+    read();
     open = false;
   }
 
@@ -126,7 +134,7 @@
       key === 'Escape'
         ? close
         : key === 'Enter' && shiftKey !== command
-          ? () => send(shiftKey ? onAddAnother : onAdd)
+          ? () => save(shiftKey ? 'another' : 'inbox')
           : undefined;
     if (act === undefined || event.target.closest('button, a, input, summary') !== null) return;
     event.preventDefault();
@@ -190,10 +198,10 @@
     hidden
     onsubmit={(event) => {
       event.preventDefault();
-      send(onAdd);
+      save('inbox');
     }}
   ></form>
-  <div class="content" bind:this={content} oninputcapture={() => requestAnimationFrame(take)}>
+  <div class="content" bind:this={content} oninputcapture={() => requestAnimationFrame(read)}>
     {#if trouble}
       <Alert variant="danger" heading={trouble.title}>
         {trouble.description}
@@ -223,7 +231,7 @@
               size="sm"
               variant="primary"
               label={`Split into ${String(offer.length)} captures`}
-              onclick={() => send(() => onSplit(offer))}
+              onclick={() => save('split')}
             />
             <Button
               size="sm"
@@ -250,7 +258,7 @@
           bind:formatting
           bind:noteOpen
           {takeFocus}
-          onChange={take}
+          onChange={read}
           onLines={(next) => {
             lines = next;
             if (next === undefined) whole = false;
@@ -278,7 +286,7 @@
         variant="secondary"
         disabled={saving}
         aria-keyshortcuts="Shift+Enter"
-        onclick={() => send(onAddAnother)}
+        onclick={() => save('another')}
       >
         Add and capture another
         <span class={['key', { saving }]} aria-hidden="true">⇧↵</span>

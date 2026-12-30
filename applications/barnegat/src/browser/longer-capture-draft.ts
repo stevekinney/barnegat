@@ -18,8 +18,15 @@ export interface CaptureAttempt extends CaptureWords {
 }
 
 export interface LongerDraft extends CaptureWords {
-  /** The last try, until it is saved or refused. */
+  /** The last try at the words in the fields, until it is saved or its ids are refused. */
   readonly sent: CaptureAttempt | undefined;
+  /** The try on its way now. */
+  readonly saving?: CaptureAttempt | undefined;
+  /**
+   * What is being saved and is no longer in the fields, because the palette handed over other words
+   * since. It goes once it is saved, and comes back before them if it isn't.
+   */
+  readonly ahead?: CaptureWords | undefined;
 }
 
 export const EMPTY_DRAFT: LongerDraft = { text: '', note: '', sent: undefined };
@@ -42,13 +49,47 @@ export const afterSending = (draft: LongerDraft, attempt: CaptureAttempt): Longe
   text: draft.text,
   note: draft.note,
   sent: attempt,
+  saving: attempt,
 });
 
-/** The draft once its last try is saved. What was written since then stays in the fields. */
-export function afterSaving(draft: LongerDraft): LongerDraft {
-  if (draft.sent !== undefined && sameWords(draft.sent, draft)) return EMPTY_DRAFT;
-  return { ...draft, sent: undefined };
+/** One text after another, as paragraphs of their own. */
+const following = (first: string, next: string): string =>
+  [first, next].filter((text) => !isBlankCapture(text)).join('\n\n');
+
+/**
+ * What is left to save of `now` once `saved` is. Lines written under the saved ones are captures of
+ * their own, so only they are left. A line that was changed is another version of its capture, and
+ * half of it would say nothing, so then everything is left.
+ */
+function leftAfter(saved: CaptureWords, now: CaptureWords): CaptureWords {
+  if (sameWords(saved, now)) return EMPTY_DRAFT;
+  // The palette's words are kept as typed, and the editor drops the spaces round them.
+  const [before, text] = [saved.text.trim(), now.text.trimStart()];
+  if (!text.startsWith(`${before}\n`)) return now;
+  return {
+    text: text.slice(before.length).replace(/^\n+/, ''),
+    note: now.note === saved.note ? '' : now.note,
+  };
 }
+
+/** The draft once the try on its way is saved. What was written since then is still to be saved. */
+export function afterSaving({ text, note, sent, saving, ahead }: LongerDraft): LongerDraft {
+  if (ahead !== undefined || saving === undefined) return { text, note, sent };
+  const left = leftAfter(saving, { text, note });
+  return { text: left.text, note: left.note, sent: undefined };
+}
+
+/** The draft once the try on its way failed: everything is in the fields, in the order written. */
+export function afterFailing(draft: LongerDraft): LongerDraft {
+  // The try may have been saved with only its answer lost, so the same words keep its ids.
+  return { ...allWords(draft), sent: draft.saving ?? draft.sent };
+}
+
+/** Everything somebody wrote that isn't saved yet. */
+export const allWords = ({ text, note, ahead }: LongerDraft): CaptureWords => ({
+  text: ahead === undefined ? text : following(ahead.text, text),
+  note: ahead === undefined ? note : following(ahead.note, note),
+});
 
 /** The draft once an id turned out to belong to other words, so the next try gets new ones. */
 export const afterConflict = (draft: LongerDraft): LongerDraft => ({ ...draft, sent: undefined });
@@ -60,11 +101,25 @@ export interface HandedWords {
 }
 
 /** The draft with the palette's words in it. Words the sheet was already keeping come first. */
-export function withHandedWords(draft: LongerDraft, { text, sent }: HandedWords): LongerDraft {
-  if (isBlankCapture(text)) return draft;
-  if (!isBlankCapture(draft.text))
-    return { ...draft, text: `${draft.text}\n\n${text}`, sent: undefined };
-  const { note } = draft;
+export function withHandedWords(draft: LongerDraft, handed: HandedWords): LongerDraft {
+  if (isBlankCapture(handed.text)) return draft;
+  const { saving } = draft;
+  if (saving !== undefined && draft.ahead === undefined) {
+    const left = leftAfter(saving, draft);
+    if (left !== draft) {
+      // A note that was changed since is with what is left, and the one before it is out of date.
+      const ahead = { text: saving.text, note: saving.note === draft.note ? saving.note : '' };
+      return { ...joined({ ...left, sent: undefined }, handed), saving, ahead };
+    }
+  }
+  return { ...draft, ...joined(draft, handed) };
+}
+
+function joined(kept: LongerDraft, { text, sent }: HandedWords): LongerDraft {
+  const { note } = kept;
+  if (!isBlankCapture(kept.text)) {
+    return { text: following(kept.text, text), note, sent: kept.sent };
+  }
   // The palette sends no note, so only words without one can be the same capture.
   const tried = sent?.text === text && note === '' ? { text, note, ids: [sent.id] } : undefined;
   return { text, note, sent: tried };
@@ -124,7 +179,10 @@ export const keepLongerDraft = (
   storage: () => DraftStorage,
   key: string,
   draft: LongerDraft,
-): boolean => keep(storage, key, draft);
+): boolean => {
+  const { text, note } = allWords(draft);
+  return keep(storage, key, { text, note, sent: draft.saving ?? draft.sent });
+};
 
 /** The draft kept for this person, which is then no longer kept. */
 export function takeKeptLongerDraft(

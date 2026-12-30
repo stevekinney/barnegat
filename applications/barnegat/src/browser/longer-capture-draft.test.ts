@@ -4,6 +4,7 @@ import type { DraftStorage } from './capture-draft.ts';
 import {
   EMPTY_DRAFT,
   afterConflict,
+  afterFailing,
   afterSaving,
   afterSending,
   asMarkdown,
@@ -104,6 +105,16 @@ describe('the fields once a longer capture is saved', () => {
       left: { text: 'Alpha and more', note: 'Why' },
     },
     {
+      name: 'a line written under them while they were being saved is all that is left',
+      since: { text: 'Alpha\n\nBeta' },
+      left: { text: 'Beta', note: '' },
+    },
+    {
+      name: 'that line keeps a note written for it',
+      since: { text: 'Alpha\n\nBeta', note: 'Why not' },
+      left: { text: 'Beta', note: 'Why not' },
+    },
+    {
       name: 'a note changed while it was being saved stays, with its words',
       since: { note: 'Why not' },
       left: { text: 'Alpha', note: 'Why not' },
@@ -114,6 +125,222 @@ describe('the fields once a longer capture is saved', () => {
     expect(saved).toEqual({ ...left, sent: undefined });
     // What is left has not been sent, even when somebody types the saved words again.
     expect(attemptAt({ ...saved, text: 'Alpha', note: 'Why' }, 1, newId).ids).toEqual(['id-2']);
+  });
+});
+
+/**
+ * What can happen to the sheet, in any order. Each step that writes uses words of its own:
+ *
+ * - `line` writes a line under the others, and `more` adds to the last one.
+ * - `hand` closes the sheet and hands it words from the palette, which can come during a save.
+ * - `add` and `split` press the buttons, or "Try again" after a failure. Nothing else is sent
+ *   while a save is on its way.
+ * - `saved`, `refused` and `lost` answer that save. `lost` saves the words and says it failed.
+ */
+type Step = 'line' | 'more' | 'hand' | 'add' | 'split' | 'saved' | 'refused' | 'lost';
+
+/** The sheet with a server that saves each id once, which is what the real one promises. */
+function sheetAndServer() {
+  const server = new Map<string, string>();
+  const newId = maker();
+  let made = 0;
+  let held = EMPTY_DRAFT;
+  let pressed: 'add' | 'split' = 'add';
+  let onItsWay: ReadonlyMap<string, string> | undefined;
+
+  const send = (split: boolean): void => {
+    if (onItsWay !== undefined || held.text === '') return;
+    pressed = split ? 'split' : 'add';
+    const lines = split ? held.text.split(/\n+/) : [held.text];
+    const attempt = attemptAt(held, lines.length, newId);
+    held = afterSending(held, attempt);
+    onItsWay = new Map(attempt.ids.map((id, index) => [id, lines[index] ?? '']));
+  };
+  const answer = (saves: boolean, says: 'saved' | 'failed'): void => {
+    if (onItsWay === undefined) return;
+    if (saves) for (const [id, words] of onItsWay) server.set(id, words);
+    onItsWay = undefined;
+    held = says === 'saved' ? afterSaving(held) : afterFailing(held);
+  };
+  const word = (): string => `w${String((made += 1))}`;
+  const steps: Record<Step, () => void> = {
+    line: () => {
+      held = { ...held, text: held.text === '' ? word() : `${held.text}\n\n${word()}` };
+    },
+    more: () => {
+      if (held.text !== '') held = { ...held, text: `${held.text} ${word()}` };
+    },
+    hand: () => {
+      held = withHandedWords(held, { text: word() });
+    },
+    add: () => {
+      send(false);
+    },
+    split: () => {
+      send(true);
+    },
+    saved: () => {
+      answer(true, 'saved');
+    },
+    refused: () => {
+      answer(false, 'failed');
+    },
+    lost: () => {
+      answer(true, 'failed');
+    },
+  };
+  return {
+    server: () => [...server.values()],
+    text: () => held.text,
+    words: () => Array.from({ length: made }, (_, index) => `w${String(index + 1)}`),
+    take: (step: Step) => {
+      steps[step]();
+    },
+    /** Lets the last save through, and saves what is left the same way. */
+    finish: () => {
+      for (const step of ['saved', pressed, 'saved'] as const) steps[step]();
+    },
+  };
+}
+
+describe('no order of writing, closing, handing over, failing and trying again loses a word', () => {
+  test.each<{ name: string; steps: Step[]; left: string; server: string[] }>([
+    {
+      name: 'handed over before anything is sent',
+      steps: ['line', 'hand', 'add', 'saved'],
+      left: '',
+      server: ['w1\n\nw2'],
+    },
+    {
+      name: 'handed over during a save that works, so only the new words are left',
+      steps: ['line', 'add', 'hand', 'saved'],
+      left: 'w2',
+      server: ['w1'],
+    },
+    {
+      name: 'handed over during a save that fails, so both are left in order',
+      steps: ['line', 'add', 'hand', 'refused'],
+      left: 'w1\n\nw2',
+      server: [],
+    },
+    {
+      name: 'handed over twice during a save, and more typed after',
+      steps: ['line', 'add', 'hand', 'more', 'hand', 'saved'],
+      left: 'w2 w3\n\nw4',
+      server: ['w1'],
+    },
+    {
+      name: 'a line written during a save, then words handed over',
+      steps: ['line', 'add', 'line', 'hand', 'saved'],
+      left: 'w2\n\nw3',
+      server: ['w1'],
+    },
+    {
+      name: 'the same, and the save fails',
+      steps: ['line', 'add', 'line', 'hand', 'refused'],
+      left: 'w1\n\nw2\n\nw3',
+      server: [],
+    },
+    {
+      name: 'handed over during a split that works',
+      steps: ['line', 'line', 'split', 'hand', 'saved'],
+      left: 'w3',
+      server: ['w1', 'w2'],
+    },
+    {
+      name: 'handed over after a split that failed, and split again',
+      steps: ['line', 'line', 'split', 'refused', 'hand', 'split', 'saved'],
+      left: '',
+      server: ['w1', 'w2', 'w3'],
+    },
+    {
+      name: 'changed to one line after a split that failed, and saved as what it says',
+      steps: ['line', 'split', 'refused', 'more', 'split', 'saved'],
+      left: '',
+      server: ['w1 w2'],
+    },
+    {
+      name: 'a split whose answer was lost, tried again unchanged, adds nothing',
+      steps: ['line', 'line', 'split', 'lost', 'split', 'saved'],
+      left: '',
+      server: ['w1', 'w2'],
+    },
+    {
+      name: 'a second press during a save sends nothing',
+      steps: ['line', 'add', 'split', 'add', 'saved'],
+      left: '',
+      server: ['w1'],
+    },
+    {
+      name: 'a line changed during a save is another version of it, and is left whole',
+      steps: ['line', 'add', 'more', 'saved'],
+      left: 'w1 w2',
+      server: ['w1'],
+    },
+    {
+      // Nothing says whether they were saved, and they can't be told apart from words that weren't.
+      name: 'words changed after an answer was lost are another capture',
+      steps: ['line', 'add', 'lost', 'hand', 'add', 'saved'],
+      left: '',
+      server: ['w1', 'w1\n\nw2'],
+    },
+  ])('$name', ({ steps, left, server }) => {
+    const sheet = sheetAndServer();
+    for (const step of steps) sheet.take(step);
+    expect(sheet.text()).toBe(left);
+    expect(sheet.server()).toEqual(server);
+  });
+
+  test('in every order of seven steps', () => {
+    const STEPS: Step[] = ['line', 'more', 'hand', 'add', 'split', 'saved', 'refused', 'lost'];
+    /**
+     * Whether these steps can save a word twice, for the two reasons in the table above: a line
+     * changed while it was being saved, and words that aren't the same once an answer was lost.
+     */
+    const mayRepeat = (steps: readonly Step[]): boolean => {
+      let press: 'add' | 'split' | undefined;
+      let isOnItsWay = false;
+      let changed = false;
+      let isLost = false;
+      for (const step of steps) {
+        if (step === 'add' || step === 'split') {
+          if (isOnItsWay) continue;
+          if (isLost && (changed || step !== press)) return true;
+          press = step;
+          isOnItsWay = true;
+          changed = false;
+        } else if (step === 'line' || step === 'more' || step === 'hand') {
+          if (step === 'more' && isOnItsWay) return true;
+          changed = true;
+        } else if (isOnItsWay) {
+          isOnItsWay = false;
+          isLost = step === 'lost' || (isLost && step === 'refused');
+        }
+      }
+      return isLost && changed;
+    };
+    const wrong: string[] = [];
+    let orders = 0;
+    const follow = (steps: readonly Step[]): void => {
+      if (steps.length === 7) {
+        orders += 1;
+        const sheet = sheetAndServer();
+        for (const step of steps) sheet.take(step);
+        sheet.finish();
+        const saved = sheet.server().join(' ').split(/\s+/);
+        for (const word of sheet.words()) {
+          const times = saved.filter((one) => one === word).length;
+          if (times === 0 || (times > 1 && !mayRepeat(steps))) {
+            wrong.push(`${steps.join(', ')}: ${word} saved ${String(times)} times`);
+          }
+        }
+        return;
+      }
+      for (const step of STEPS) follow([...steps, step]);
+    };
+    follow(['line']);
+    expect(orders).toBe(STEPS.length ** 6);
+    expect(wrong.slice(0, 5)).toEqual([]);
   });
 });
 
@@ -197,11 +424,18 @@ const storage = (): (() => DraftStorage) => {
 describe('a longer draft kept while its person is signed out', () => {
   test('comes back once with its note and the ids it was sent with', () => {
     const tab = storage();
-    const sent = sentOnce(draft('Alpha\n\nBeta', 'Why'), 2, maker());
+    const sent = afterFailing(sentOnce(draft('Alpha\n\nBeta', 'Why'), 2, maker()));
     expect(keepLongerDraft(tab, 'ada', sent)).toBe(true);
     expect(takeKeptLongerDraft(tab, 'grace')).toBeUndefined();
     expect(takeKeptLongerDraft(tab, 'ada')).toEqual(sent);
     expect(takeKeptLongerDraft(tab, 'ada')).toBeUndefined();
+  });
+
+  test('comes back whole when part of it was still being saved', () => {
+    const tab = storage();
+    const saving = sentOnce(draft('Alpha', 'Why'), 1, maker());
+    keepLongerDraft(tab, 'ada', withHandedWords(saving, { text: 'Beta' }));
+    expect(takeKeptLongerDraft(tab, 'ada')).toMatchObject({ text: 'Alpha\n\nBeta', note: 'Why' });
   });
 
   test('what is not one is not read as one', () => {
