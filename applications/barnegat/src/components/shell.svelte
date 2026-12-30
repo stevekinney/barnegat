@@ -16,7 +16,7 @@
   import {
     Breadcrumbs,
     Kbd,
-    NavigationBar,
+    Navigation,
     NavigationItem,
     Sidebar,
     SkipLink,
@@ -27,7 +27,7 @@
   import {
     placeIn,
     trailFor,
-    type Navigation,
+    type Navigation as NavigationLinks,
     type NavigationEntry,
     type TrailItem,
   } from '../navigation/navigation.ts';
@@ -43,7 +43,7 @@
     palette,
     children,
   }: {
-    navigation: Navigation;
+    navigation: NavigationLinks;
     /** The path of the open page. */
     pathname: string;
     /** How many captures wait in the Inbox. Leave it out while that isn't known. */
@@ -111,7 +111,7 @@
     {/snippet}
   </Sidebar>
 
-  <NavigationBar placement="bottom" label="Main" class="shell-tabs">
+  <Navigation placement="bottom" label="Main" class="shell-tabs">
     {#snippet items({ variant })}
       {#each links.tabs as tab (tab.tab)}
         <NavigationItem
@@ -126,7 +126,7 @@
         </NavigationItem>
       {/each}
     {/snippet}
-  </NavigationBar>
+  </Navigation>
   <span id="more-views" hidden>
     {links.more
       .flat()
@@ -603,7 +603,7 @@
       background: var(--cinder-surface);
     }
 
-    .shell :global(.shell-tabs .cinder-navigation-bar__items) {
+    .shell :global(.shell-tabs .cinder-navigation__items) {
       flex: 1;
       margin: 0;
       padding: 0;

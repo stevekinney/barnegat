@@ -145,6 +145,8 @@ export function createWorker(options: WorkerOptions): ExportedHandler<WorkerBind
       registry: options.registry,
       assets: fetchAssetSource(bindings.ASSETS),
       platform: bindings,
+      // The one address pages are served at.
+      publicOrigin: context.settings.publicOrigin,
       // The address that canonical links, Open Graph tags and the sitemap name.
       origin: context.settings.publicOrigin,
       hooks,

@@ -7,7 +7,7 @@ How a request becomes a record, and where each part of that lives. The design bo
 One Worker serves everything. `applications/barnegat/src/server/worker.ts` takes each request through the same steps, and stops at the first that answers:
 
 1. It gives the request an id, which goes out in the `x-request-id` header and in the request's one log line.
-2. It refuses a request for a host that isn't the public origin's, with 421. In development it also answers on loopback addresses.
+2. It refuses a request for a host that isn't the public origin's, with 421. In development it also accepts loopback addresses, where the health check and the API answer and a page is redirected to the public origin.
 3. It answers `/health` with the commit the Worker was built from and the environment's name.
 4. It refuses a write whose `Origin` isn't this site, with 403.
 5. It lets the session provider answer its own routes, such as the development sign-in.

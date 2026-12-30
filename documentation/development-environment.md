@@ -67,7 +67,7 @@ Each checkout keeps its own data in `applications/barnegat/.wrangler/state`, whi
 
 To keep records you care about, set `BARNEGAT_DATA_DIRECTORY` to an absolute path outside the checkout before `bun run dev`. The server then keeps its data in a folder there named for the branch, such as `main`, so a worktree started with the same setting never opens the main checkout's files. A path inside the checkout is refused, and the task fails with the reason in its log.
 
-The Worker also answers at `http://127.0.0.1:<port>` and `http://localhost:<port>` in development, which is how a tool that doesn't trust Portless's certificate reaches it.
+In development the Worker's health check and API also answer at `http://127.0.0.1:<port>` and `http://localhost:<port>`, which is how a tool that doesn't trust Portless's certificate reaches them. Velveteen serves pages at one address, so a page requested there is redirected to this checkout's named address.
 
 ## Worktrees
 

@@ -1077,17 +1077,31 @@ describe('a tab whose place the feed no longer holds', () => {
 
 describe('the address a request is sent to', () => {
   test.each([
-    ['another name pointed at the server', 'http://attacker.test', 421],
-    ['another checkout’s name', 'http://other.barnegat.localhost', 421],
-    ['the loopback address', 'http://127.0.0.1:6368', 200],
-    ['localhost', 'http://localhost:6368', 200],
-  ])('%s', async (_label, address, status) => {
+    ['another name pointed at the server', 'http://attacker.test'],
+    ['another checkout’s name', 'http://other.barnegat.localhost'],
+  ])('%s is refused', async (_label, address) => {
     for (const path of ['/', '/health']) {
       const response = await development.request(path, { address });
-      expect(response.status).toBe(status);
-      if (status === 421) expect(await response.text()).toBe('{"error":"unrecognized_host"}');
+      expect(response.status).toBe(421);
+      expect(await response.text()).toBe('{"error":"unrecognized_host"}');
     }
   });
+
+  test.each([
+    ['the loopback address', 'http://127.0.0.1:6368'],
+    ['localhost', 'http://localhost:6368'],
+  ])(
+    '%s answers the health check and sends a page to the public address',
+    async (_label, address) => {
+      expect((await development.request('/health', { address })).status).toBe(200);
+      const page = await development.request('/inbox', {
+        address,
+        headers: { accept: 'text/html' },
+      });
+      expect(page.status).toBe(307);
+      expect(page.headers.get('location')).toBe('https://main.barnegat.localhost/inbox');
+    },
+  );
 
   test('a signed-in person is still refused at a name the server does not answer to', async () => {
     const ada = await signIn();
