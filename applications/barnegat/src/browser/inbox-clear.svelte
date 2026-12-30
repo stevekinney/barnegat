@@ -1,7 +1,8 @@
 <script lang="ts">
   // The Inbox with nothing in it, which is what it is for.
-  import { Button, EmptyState } from '@lostgradient/cinder';
+  import { Button, EmptyState, Link } from '@lostgradient/cinder';
 
+  import { HISTORY_PATH } from '../captures/addresses.ts';
   import { lastClarifiedLabel, type PersonClock } from '../captures/capture-words.ts';
   import ApplicationIcon from '../components/application-icon.svelte';
   import { getLongerCapture } from './longer-capture-context.ts';
@@ -26,6 +27,9 @@
     <Button variant="secondary" label="Capture something" onclick={() => longerCapture.open()} />
     <Button variant="secondary" href="/" label="Go to Home" />
   </div>
+  <span class="history">
+    <Link href={HISTORY_PATH} color="inherit" touchTarget>Find an earlier capture</Link>
+  </span>
 </div>
 
 <style>
@@ -42,6 +46,11 @@
     flex-wrap: wrap;
     gap: var(--cinder-space-2);
     justify-content: center;
+  }
+
+  .history {
+    color: var(--cinder-text-subtle);
+    font-size: var(--cinder-text-sm);
   }
 
   p {

@@ -8,12 +8,15 @@
   let {
     done,
     waiting,
+    clear,
     action,
   }: {
     /** Whether what is done is open, and not what waits. */
     done: boolean;
     /** How much waits, in words. Leave it out when nothing does. */
     waiting?: string | undefined;
+    /** Nothing waits, and the page below has the way to what has left. */
+    clear?: boolean | undefined;
     /** What starts on the captures from the top. */
     action?: Snippet | undefined;
   } = $props();
@@ -33,10 +36,14 @@
     <Segment value="done" href={inboxAddress({ show: 'done' })} current={done}>Done</Segment>
   </SegmentedControl>
   {#if !done}
-    <p>
-      {#if waiting}<span>{waiting}</span>{/if}
-      <Link href={HISTORY_PATH} touchTarget>Capture history</Link>
-    </p>
+    {#if !clear}
+      <p>
+        {#if waiting}<span>{waiting}</span>{/if}
+        <span class="history">
+          <Link href={HISTORY_PATH} color="inherit" touchTarget>Capture history</Link>
+        </span>
+      </p>
+    {/if}
     {#if action}<div class="action">{@render action()}</div>{/if}
   {/if}
 </header>
@@ -49,8 +56,11 @@
     gap: var(--cinder-space-2);
   }
 
-  header > :global(.inbox-view) {
-    align-self: flex-start;
+  /* The design's views are a step larger than Cinder's and in full-strength words. They keep
+     Cinder's weight: a bold one beside a regular one is a style too many for the page (UI-024). */
+  header :global(.inbox-view) {
+    --cinder-text-sm: var(--cinder-text-base);
+    --cinder-text-muted: var(--cinder-text-default);
   }
 
   p {
@@ -61,6 +71,10 @@
     color: var(--cinder-text-subtle);
     font-size: var(--cinder-text-sm);
     font-variant-numeric: tabular-nums;
+  }
+
+  .history {
+    color: var(--cinder-text-muted);
   }
 
   .action {

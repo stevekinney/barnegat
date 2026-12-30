@@ -286,6 +286,9 @@
   }
 
   form > :global(.history-search) {
+    /* The page's own size, a step larger than Cinder's field. A phone's stays larger still. */
+    --cinder-text-sm: var(--cinder-text-base);
+
     /* The 260px the design gives the words, and its field's own padding and edges. */
     flex: 1 1 286px;
   }

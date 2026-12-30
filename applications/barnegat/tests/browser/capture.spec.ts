@@ -46,6 +46,16 @@ const css = (locator: Locator, property: string, part?: string) =>
     [property, part] as const,
   );
 
+/** What the page's own color of this name comes to. */
+const tokenColor = (page: Page, name: string) =>
+  page.evaluate((token) => {
+    const swatch = document.body.appendChild(document.createElement('i'));
+    swatch.style.color = `var(${token})`;
+    const { color } = getComputedStyle(swatch);
+    swatch.remove();
+    return color;
+  }, name);
+
 const FIVE: readonly Seed[] = [
   { text: 'First of five', capturedAt: daysAgo(9), draft: { stage: 'Details' } },
   { text: 'Second of five', capturedAt: daysAgo(8), source: 'phone' },
@@ -304,6 +314,26 @@ test.describe('the Inbox', () => {
     );
   });
 
+  test('sets its header link and views in the design’s type (B02-004)', async ({ page }) => {
+    await withCaptures(page, FIVE);
+    const views = page.getByRole('navigation', { name: 'Show tasks' });
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      const [words, muted] = [
+        await tokenColor(page, '--cinder-text-default'),
+        await tokenColor(page, '--cinder-text-muted'),
+      ];
+      const history = summary(page).getByRole('link', { name: 'Capture history' });
+      await expect(history).toHaveCSS('color', muted);
+      await expect(history).toHaveCSS('text-decoration-line', 'underline');
+      for (const view of ['To do', 'Done']) {
+        const link = views.getByRole('link', { name: view });
+        await expect(link).toHaveCSS('font-size', '14px');
+        await expect(link).toHaveCSS('color', words);
+      }
+    }
+  });
+
   test('says it is clear, keeps the field, and fills again (B02-019, 020, 040 to 042)', async ({
     page,
   }) => {
@@ -315,7 +345,11 @@ test.describe('the Inbox', () => {
     await expect(page.getByText(/^Last capture clarified .+, \d+:\d\d\s[ap]m\.$/)).toBeVisible();
     await expect(page.getByRole('tab')).toHaveText(['All 0', 'Drafts 0', 'Skipped 0']);
     await expect(summary(page)).not.toContainText(/unprocessed|waiting/i);
-    await expect(page.getByRole('link', { name: 'Capture history' })).toBeVisible();
+    // With nothing waiting, the way to what has left is under the buttons and not in the header.
+    await expect(summary(page).getByRole('link', { name: 'Capture history' })).toHaveCount(0);
+    const earlier = page.getByRole('main').getByRole('link', { name: 'Find an earlier capture' });
+    await expect(earlier).toHaveAttribute('href', '/history');
+    await expect(earlier).toHaveCSS('color', await tokenColor(page, '--cinder-text-subtle'));
     await expect(tasks(page)).toHaveCount(0);
     await expect(page.getByRole('main').getByRole('link', { name: 'Go to Home' })).toHaveAttribute(
       'href',
@@ -788,6 +822,15 @@ test.describe('Capture history', () => {
     });
     await expect(trail.locator('[aria-current="page"]')).toHaveCSS('font-size', /^(28|30)px$/);
     expect(await whole()).toBe(true);
+  });
+
+  test('sets the search in the page’s own size', async ({ page }) => {
+    await signIn(page);
+    await open(page, '/history');
+    for (const viewport of [WIDTHS.tablet, WIDTHS.desktop]) {
+      await page.setViewportSize(viewport);
+      await expect(search(page)).toHaveCSS('font-size', '14px');
+    }
   });
 
   test('says what became of each, the last one first (B59-001, 002, 005 to 010, 013, 014)', async ({

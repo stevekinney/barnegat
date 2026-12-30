@@ -288,6 +288,7 @@
       : countRead.initialError == null && countRead.refreshError == null
         ? 'Loading'
         : undefined}
+    clear={count?.unprocessed === 0}
   />
 
   {#if address.show === 'done'}
