@@ -15,6 +15,7 @@
     saved = false,
     failed = false,
     onRetry,
+    controlWidth = '17rem',
     control,
   }: {
     /** The control's id. */
@@ -29,6 +30,8 @@
     failed?: boolean | undefined;
     /** Saves what was picked again. */
     onRetry?: (() => void) | undefined;
+    /** Room for the control with "Try again" beside it. The words have the rest of the row. */
+    controlWidth?: string | undefined;
     /**
      * A Cinder control, which takes its description from the row. One that can be marked invalid
      * takes both of these, and a switch, which can't, takes neither.
@@ -58,7 +61,7 @@
   {description}
   descriptionAction={failed ? failure : undefined}
   disclosure={failed && description === undefined ? failure : undefined}
-  controlWidth="17rem"
+  {controlWidth}
   stacked={narrow.current}
   class="setting-row"
   control={settable}

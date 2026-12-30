@@ -116,6 +116,7 @@
       <SettingRow
         id="single-key-shortcuts"
         label="Single-key shortcuts"
+        controlWidth="10rem"
         description="C and / open “Capture or search” when you aren’t typing."
         saved={keys.saved}
         failed={singleKeys.progress.status === 'failed'}

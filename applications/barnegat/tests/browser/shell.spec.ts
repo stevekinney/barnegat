@@ -821,6 +821,9 @@ test.describe('Settings that could not be saved', () => {
     const keys = page.getByRole('switch', { name: 'Single-key shortcuts' });
     await expect(keys).toHaveAccessibleDescription(HELP);
     await expect(page.getByText(HELP)).toBeVisible();
+    // On a tablet it still has room for one line.
+    await page.setViewportSize(WIDTHS.tablet);
+    expect((await page.getByText(HELP).boundingBox())?.height).toBeLessThan(26);
     expect(await read(HELP)).toBe(1);
 
     await refuseSettings(page);
