@@ -1,6 +1,6 @@
 <script lang="ts">
-  // The page that says something is missing or broken, and what to do about it. An address nobody
-  // has is drawn without the shell, because the server answers it before it knows any page.
+  // The page that says something is missing or broken, and what to do about it. A signed-in person
+  // sees it inside the shell, and it brings a frame of its own when there is none.
   import { Button, PageHeader } from '@lostgradient/cinder';
 
   import ApplicationIcon from './application-icon.svelte';

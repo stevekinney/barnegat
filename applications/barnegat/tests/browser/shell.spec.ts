@@ -796,6 +796,14 @@ test.describe('Settings that could not be saved', () => {
   });
 });
 
+/** The message has its own styles and Cinder's. Without either, it is plain text at the edge. */
+const expectStyled = async (page: Page) => {
+  await expect(page.getByText('404', { exact: true })).toHaveCSS('border-radius', /^[1-9]/);
+  const action = page.getByRole('link', { name: 'Go to your Inbox' });
+  await expect(action).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(action).toHaveCSS('text-decoration-line', 'none');
+};
+
 test.describe('an address nobody has', () => {
   test.use({ quiet: undefined });
 
@@ -803,11 +811,72 @@ test.describe('an address nobody has', () => {
     await signIn(page);
     await open(page, '/nowhere');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('We couldn’t find that');
-    await page.getByRole('link', { name: 'Barnegat' }).click();
+    await main(page).getByRole('link', { name: 'Home' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Home');
     expect(new URL(page.url()).pathname).toBe('/');
     await open(page, '/nowhere');
     await page.getByRole('link', { name: 'Go to your Inbox' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Inbox');
+  });
+
+  for (const path of ['/no-such-page', '/settings/nope']) {
+    test(`${path} keeps the frame when it is loaded, and is styled`, async ({ page }) => {
+      await signIn(page);
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(404);
+      await started(page);
+      await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText(
+        'We couldn’t find that',
+      );
+      await expect(main(page)).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Search or capture' })).toBeVisible();
+      await expectStyled(page);
+    });
+
+    test(`${path} keeps the frame when a link leads to it, and is styled`, async ({ page }) => {
+      await signIn(page);
+      // The page has no link to an address nobody has, so the test adds the one it follows. The
+      // mark on the navigation is lost if the browser loads the page again or it is drawn again.
+      await main(page).evaluate((navigation) => {
+        navigation.dataset['kept'] = 'yes';
+      });
+      await page.getByRole('main').evaluate((element, href) => {
+        const link = Object.assign(document.createElement('a'), { href, textContent: 'Astray' });
+        element.insertAdjacentElement('beforeend', link);
+      }, path);
+      await page.getByRole('link', { name: 'Astray' }).click();
+      await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText(
+        'We couldn’t find that',
+      );
+      expect(new URL(page.url()).pathname).toBe(path);
+      await expect(main(page)).toHaveAttribute('data-kept', 'yes');
+      await expectStyled(page);
+      // The frame still works from here.
+      await main(page)
+        .getByRole('link', { name: /^Inbox/ })
+        .click();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Inbox');
+    });
+  }
+
+  test('says so to a signed-out person without the frame, and is styled', async ({ page }) => {
+    const response = await page.goto('/no-such-page');
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('We couldn’t find that');
+    await expect(main(page)).toHaveCount(0);
+    await expectStyled(page);
+    await page.getByRole('link', { name: 'Barnegat' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('You’re signed out.');
+    expect(new URL(page.url()).pathname).toBe('/');
+  });
+
+  test('is the signed-out page to a signed-out person, below a page that needs them', async ({
+    page,
+  }) => {
+    const response = await page.goto('/settings/nope');
+    expect(response?.status()).toBe(401);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('You’re signed out.');
+    await expect(main(page)).toHaveCount(0);
+    await expect(page.getByRole('main')).toHaveCSS('display', 'flex');
   });
 });
