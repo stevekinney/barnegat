@@ -116,6 +116,12 @@
     font-size: var(--cinder-text-sm);
   }
 
+  /* Its words end where the field does, as the label's words start where it starts. The shape it
+     has under the pointer reaches past that, into the sheet's own padding. */
+  .fields :global(.cinder-form-field__label-row > .cinder-button.cinder-markdown-field__toggle) {
+    margin-inline-end: calc(-1 * (var(--cinder-button-padding-x-sm) + var(--cinder-border-width)));
+  }
+
   /* The writing area fills its frame, so a press anywhere in it starts writing. */
   .fields :global(.markdown-editor.surface) {
     min-block-size: 96px;

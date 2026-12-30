@@ -300,6 +300,21 @@ test.describe('the capture sheet', () => {
     expect(saves[0]?.params.text).toBe('**Bring milk**\n\n- eggs');
   });
 
+  test('ends the words that hide the toolbar where the field ends', async ({ page }) => {
+    await signIn(page);
+    await openSheet(page);
+    const toggle = button(page, 'Hide formatting');
+    const wordsEnd = await toggle.evaluate((element) => {
+      const words = document.createRange();
+      words.selectNodeContents(element);
+      return words.getBoundingClientRect().right;
+    });
+    const field = await box(sheet(page).locator('.markdown-editor').first());
+    expect(Math.abs(wordsEnd - field.right)).toBeLessThanOrEqual(1);
+    // Its shape reaches past the field, and stays inside the sheet.
+    expect((await box(toggle)).right).toBeLessThan((await box(sheet(page))).right);
+  });
+
   test('takes pasted markup as words that can’t run (AC-3)', async ({ page }) => {
     await signIn(page);
     const saves = await watchSaves(page);
@@ -509,6 +524,20 @@ test.describe('a capture sheet that can’t save', () => {
       for (const held of [button(page, 'Saving…'), another(page)]) {
         await expect(held).toBeInViewport({ ratio: 1 });
       }
+    }
+  });
+
+  test('holds its buttons in a small window when the typeface is wide', async ({ page }) => {
+    await signIn(page);
+    await openSheet(page, 'Alpha');
+    for (const held of [add(page), another(page)]) {
+      await held.evaluate((element) => {
+        element.style.letterSpacing = '1.5px';
+      });
+    }
+    await page.setViewportSize({ width: 320, height: 256 });
+    for (const held of [add(page), another(page)]) {
+      await expect(held).toBeInViewport({ ratio: 1 });
     }
   });
 

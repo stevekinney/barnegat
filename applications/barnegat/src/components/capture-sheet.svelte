@@ -439,8 +439,19 @@
       padding-block-end: env(safe-area-inset-bottom);
     }
 
+    /* A wider typeface may leave no room for both in a row. The main action is then the upper one. */
+    .actions {
+      flex-wrap: wrap-reverse;
+    }
+
     .actions :global(.cinder-button) {
       padding-inline: var(--cinder-space-3);
+    }
+  }
+
+  @media (max-height: 400px) and (max-width: 340px) {
+    .actions :global(.cinder-button) {
+      padding-inline: var(--cinder-space-2);
     }
   }
 </style>
