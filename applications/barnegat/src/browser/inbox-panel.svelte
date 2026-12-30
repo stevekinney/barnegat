@@ -356,16 +356,18 @@
       {/snippet}
     </Input>
     {#snippet said()}{#if captured}Captured “{captured.text}”.{/if}{/snippet}
-    <div class="notes">
-      {#if problem}<p class="problem" id={PROBLEM_ID} role="alert">{problem}</p>{/if}
-      <div role="status">
-        {#if saidInFull}
-          <p>{@render said()}</p>
-        {:else}
-          <VisuallyHidden>{@render said()}</VisuallyHidden>
-        {/if}
+    {#if problem || counted}
+      <div class="notes">
+        {#if problem}<p class="problem" id={PROBLEM_ID} role="alert">{problem}</p>{/if}
+        {#if counted}<p class="counted">{counted}</p>{/if}
       </div>
-      {#if counted}<p class="counted">{counted}</p>{/if}
+    {/if}
+    <div role="status">
+      {#if saidInFull}
+        <p class="said">{@render said()}</p>
+      {:else}
+        <VisuallyHidden>{@render said()}</VisuallyHidden>
+      {/if}
     </div>
   </form>
 
@@ -498,21 +500,28 @@
     color: var(--cinder-accent-contrast);
   }
 
-  /* What the field has to say fits the gap below it, so nothing under the form moves for it. */
+  /* What the field has to say is as far from it as the page's other parts are from each other. The
+     filters move down for it and back once it goes. */
+  .notes,
+  .said {
+    margin-block-start: var(--page-gap);
+    font-size: var(--cinder-text-sm);
+    line-height: 1.25;
+  }
+
   .notes {
     display: flex;
     flex-wrap: wrap;
     gap: 0 var(--cinder-space-3);
     justify-content: space-between;
-    min-block-size: max(var(--page-gap), calc(var(--cinder-space-1) + 1.25em));
-    margin-block-end: calc(-1 * var(--page-gap));
-    padding-block-start: var(--cinder-space-1);
-    font-size: var(--cinder-text-sm);
-    line-height: 1.25;
   }
 
   .notes p {
     margin: 0;
+  }
+
+  .said {
+    margin-block-end: 0;
     overflow-wrap: anywhere;
   }
 

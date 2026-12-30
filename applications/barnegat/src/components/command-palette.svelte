@@ -76,6 +76,9 @@
     <span>
       <kbd aria-hidden="true">↵</kbd><VisuallyHidden>Return:</VisuallyHidden> add to Inbox
     </span>
+    <span>
+      <kbd aria-hidden="true">↑↓</kbd><VisuallyHidden>Up and Down:</VisuallyHidden> move to a result
+    </span>
   {/snippet}
 </CommandPalette>
 

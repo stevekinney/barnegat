@@ -112,6 +112,28 @@ test.describe('the Inbox', () => {
     await expect(page.getByText(/clarify|resume|sort it out/i)).toHaveCount(0);
   });
 
+  test('says how much waits on the title’s line, over the views (B02-003)', async ({ page }) => {
+    await withCaptures(page, FIVE);
+    const [title, waits, history, views] = [
+      heading(page),
+      summary(page).getByText(/unprocessed/),
+      summary(page).getByRole('link', { name: 'Capture history' }),
+      page
+        .getByRole('radiogroup', { name: 'Show tasks' })
+        .or(page.getByRole('navigation', { name: 'Show tasks' })),
+    ];
+    for (const viewport of [WIDTHS.tablet, WIDTHS.desktop]) {
+      await page.setViewportSize(viewport);
+      for (const part of [waits, history]) {
+        const { y, bottom } = await box(part);
+        expect(y).toBeGreaterThanOrEqual((await box(title)).y);
+        expect(bottom).toBeLessThanOrEqual((await box(views)).y);
+      }
+      const { right } = await box(page.locator('.capture-field'));
+      expect(Math.abs((await box(waits.locator('..'))).right - right)).toBeLessThanOrEqual(1);
+    }
+  });
+
   test('says one draft in the singular, and leaves out none (B02-003)', async ({ page }) => {
     await withCaptures(page, [{ text: 'A draft', draft: { stage: 'Details' } }, { text: 'Not' }]);
     await expect(summary(page)).toContainText('2 unprocessed, 1 draft in progress, oldest from');
@@ -192,19 +214,56 @@ test.describe('the Inbox', () => {
     await expect(field(page)).toBeFocused();
   });
 
-  test('keeps its filters still, whatever it has to say (UI-290)', async ({ page }) => {
+  test('marks the open filter with the accent at every width (B02-017)', async ({ page }) => {
+    await withCaptures(page, FIVE);
+    for (const viewport of Object.values(WIDTHS)) {
+      await page.setViewportSize(viewport);
+      const line = await tab(page, 'All 5').evaluate((element) => {
+        const probe = document.createElement('i');
+        probe.style.background = 'var(--cinder-accent-solid)';
+        element.insertAdjacentElement('beforeend', probe);
+        const accent = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        const { backgroundColor, height } = getComputedStyle(element, '::after');
+        return { height, isAccent: backgroundColor === accent };
+      });
+      expect(line).toEqual({ height: '2px', isAccent: true });
+    }
+  });
+
+  test('gives what the field says a place of its own, and moves the filters only for it (B02-007 to 009, UI-290)', async ({
+    page,
+  }) => {
     for (const viewport of [WIDTHS.desktop, WIDTHS.phone]) {
       await page.setViewportSize(viewport);
       await withCaptures(page, FIVE.slice(0, 2));
       const filters = page.getByRole('tablist', { name: 'Inbox filter' });
-      const place = async () => (await filters.boundingBox())?.y ?? 0;
-      const rest = await place();
+      const capture = page.locator('.capture-field');
+      const navigation = main(page).first();
+      const rest = { filters: (await box(filters)).y, navigation: await box(navigation) };
+      const gap = rest.filters - (await box(capture)).bottom;
+
+      /** The filters are down by the message and one more gap, and the main navigation isn't. */
+      const expectRoomFor = async (message: Locator) => {
+        await expect(message).toBeVisible();
+        const { y, bottom, height } = await box(message);
+        expect(Math.abs(y - (await box(capture)).bottom - gap)).toBeLessThanOrEqual(1);
+        const now = (await box(filters)).y;
+        expect(Math.abs(now - bottom - gap)).toBeLessThanOrEqual(1);
+        expect(Math.abs(now - rest.filters - gap - height)).toBeLessThanOrEqual(1);
+        expect(await box(navigation)).toEqual(rest.navigation);
+      };
+
       await field(page).press('Enter');
-      await expect(page.getByText('Enter something to capture.')).toBeVisible();
-      expect(Math.abs((await place()) - rest)).toBeLessThanOrEqual(1);
+      await expectRoomFor(page.getByText('Enter something to capture.'));
       await field(page).fill('word '.repeat(92));
-      await expect(page.getByText('/ 500')).toBeVisible();
-      expect(Math.abs((await place()) - rest)).toBeLessThanOrEqual(1);
+      await expectRoomFor(page.getByText('460 / 500'));
+      await field(page).fill('word '.repeat(110));
+      await field(page).press('Enter');
+      await expectRoomFor(page.getByText('Keep it under 500 characters.'));
+      await expect(page.getByText('550 / 500')).toBeVisible();
+      await field(page).fill('');
+      await expect.poll(async () => (await box(filters)).y).toBe(rest.filters);
     }
   });
 
@@ -292,7 +351,13 @@ test.describe('the Inbox', () => {
     // A capture joins the end, which this page doesn't show, so the page says it was saved.
     await field(page).fill('Task 54');
     await field(page).press('Enter');
-    await expect(page.getByRole('main').getByText('Captured “Task 54”.')).toBeInViewport();
+    const said = page.getByRole('main').getByText('Captured “Task 54”.');
+    await expect(said).toBeInViewport();
+    // It has a place of its own, between the field and the filters.
+    const above = (await box(said)).y - (await box(page.locator('.capture-field'))).bottom;
+    const below = (await box(page.getByRole('tablist'))).y - (await box(said)).bottom;
+    expect(above).toBeGreaterThanOrEqual(16);
+    expect(Math.abs(above - below)).toBeLessThanOrEqual(1);
     await expect(tab(page, 'All 54')).toBeVisible();
     await pages.getByRole('link', { name: 'Newer tasks' }).press('Enter');
     await expect(titles(page)).toHaveCount(4);
@@ -444,6 +509,9 @@ test.describe('the palette', () => {
     // A placeholder goes once somebody types, so the label stays in sight and there is no other
     // (UI-041).
     await expect(query(page)).toHaveAttribute('placeholder', '');
+    for (const hint of ['add to Inbox', 'move to a result']) {
+      await expect(palette(page).getByText(hint)).toBeVisible();
+    }
     const label = await palette(page).locator('label').boundingBox();
     expect(label?.height).toBeGreaterThan(10);
     await expect(query(page)).toHaveAttribute('aria-expanded', 'true');
@@ -544,6 +612,13 @@ test.describe('the palette', () => {
     await expect.poll(async () => (await box(sheet)).bottom).toBe(WIDTHS.phone.height);
     expect(await css(sheet.locator('.palette'), 'border-bottom-left-radius')).toBe('0px');
     expect(await css(sheet.locator('.palette'), 'border-top-left-radius')).not.toBe('0px');
+    const handle = sheet.locator('.cinder-command-palette__grabber');
+    const { x, y, width, height } = await box(handle);
+    expect([width, height, x]).toEqual([36, 4, (WIDTHS.phone.width - 36) / 2]);
+    expect(y).toBeGreaterThan((await box(sheet)).y);
+    expect(await css(handle, 'background-color')).not.toBe(
+      await css(sheet.locator('.palette'), 'background-color'),
+    );
     await expect(sheet.getByText('add to Inbox')).toBeHidden();
     await query(page).fill('Bought on the way home');
     const option = sheet.getByRole('option').first();
@@ -555,7 +630,80 @@ test.describe('the palette', () => {
     await phone.close();
   });
 
-  test('is one button wide on a desktop, with no Capture beside it (B00-029, 044, B24-022)', async ({
+  test('shows no keys on a tablet somebody touches (B00-027)', async ({ browser, baseURL }) => {
+    for (const [hasTouch, keys] of [
+      [true, 0],
+      [false, 2],
+    ] as const) {
+      const tablet = await browser.newContext({
+        viewport: WIDTHS.tablet,
+        isMobile: hasTouch,
+        hasTouch,
+        ignoreHTTPSErrors: true,
+        ...(baseURL === undefined ? {} : { baseURL }),
+      });
+      const page = await tablet.newPage();
+      await signIn(page);
+      expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(hasTouch);
+      await expect(trigger(page).getByText('Search or capture')).toBeVisible();
+      await expect(trigger(page).locator('kbd').filter({ visible: true })).toHaveCount(keys);
+      await tablet.close();
+    }
+  });
+
+  test('dims the page behind it (B24-022)', async ({ page }) => {
+    await signIn(page);
+    /** The colors the page is painted at its corners, whatever put them there. */
+    const painted = async () => {
+      const { width, height } = WIDTHS.desktop;
+      await page.setViewportSize({ width, height });
+      const image = (await page.screenshot({ animations: 'disabled' })).toString('base64');
+      return page.evaluate(
+        async ([bytes, points]) => {
+          const binary = Uint8Array.from(atob(bytes), (letter) => letter.charCodeAt(0));
+          const bitmap = await createImageBitmap(new Blob([binary], { type: 'image/png' }));
+          const canvas = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d', {
+            willReadFrequently: true,
+          });
+          canvas?.drawImage(bitmap, 0, 0);
+          return points.map(([x, y]) =>
+            [...(canvas?.getImageData(x, y, 1, 1).data ?? [])]
+              .slice(0, 3)
+              .reduce((a, b) => a + b, 0),
+          );
+        },
+        [
+          image,
+          [
+            [2, height - 2],
+            [width - 20, height - 2],
+            [width - 20, 2],
+          ],
+        ] as const,
+      );
+    };
+    await page.emulateMedia({ colorScheme: 'light' });
+    const before = await painted();
+    await trigger(page).click();
+    await expect(palette(page)).toBeVisible();
+    const token = await palette(page).evaluate((dialog) => {
+      const probe = document.createElement('i');
+      probe.style.background = 'var(--cinder-overlay-backdrop)';
+      dialog.insertAdjacentElement('beforeend', probe);
+      const color = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return color;
+    });
+    await expect.poll(() => css(palette(page), 'background-color', '::backdrop')).toBe(token);
+    // Every corner of a light page is darker once it is there.
+    const after = await painted();
+    for (const [index, light] of before.entries()) expect(after[index]).toBeLessThan(light - 60);
+    await page.keyboard.press('Escape');
+    await expect(palette(page)).toHaveCount(0);
+    expect(await painted()).toEqual(before);
+  });
+
+  test('is one button wide on a desktop, with no Capture beside it (B00-029, 044)', async ({
     page,
   }) => {
     await signIn(page);
@@ -565,12 +713,6 @@ test.describe('the palette', () => {
     await expect(
       page.getByRole('banner').getByRole('button', { name: 'Capture', exact: true }),
     ).toHaveCount(0);
-    await trigger(page).click();
-    const behind = await page.evaluate(() => {
-      const top = document.elementFromPoint(5, 5);
-      return top?.closest('nav, main') === null;
-    });
-    expect(behind).toBe(true);
   });
 
   for (const theme of ['light', 'dark'] as const) {
