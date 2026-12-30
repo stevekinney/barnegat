@@ -123,6 +123,12 @@
     display: contents;
   }
 
+  /* The row shows what the setting does. A switch brings its own hidden copy, which is still read
+     with the switch from here, and not a second time after it. */
+  .held :global(.cinder-toggle-field > .cinder-sr-only) {
+    display: none;
+  }
+
   .status {
     color: var(--cinder-text-muted);
     font-size: var(--cinder-text-sm);

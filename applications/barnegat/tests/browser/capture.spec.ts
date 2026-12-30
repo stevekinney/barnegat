@@ -502,6 +502,8 @@ test.describe('the palette', () => {
     await expect(keys).toHaveAccessibleDescription(
       'C and / open “Capture or search” when you aren’t typing.',
     );
+    // It is on the page once, where it can be read, and not again beside the switch.
+    await expect(page.getByText(/^C and \/ open/).filter({ visible: true })).toHaveCount(1);
     // The words beside the switch are its label, so a press on them changes it too.
     await page.getByText('Single-key shortcuts', { exact: true }).first().click();
     await expect(keys).not.toBeChecked();
