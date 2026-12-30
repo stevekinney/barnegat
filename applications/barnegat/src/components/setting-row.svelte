@@ -14,7 +14,7 @@
     control,
   }: {
     label: string;
-    /** The id of a control a label can name, such as a field. A group names itself. */
+    /** The id of a control a label can name, such as a field or a switch. A group names itself. */
     controlId?: string | undefined;
     description?: string | undefined;
     /** What was last picked is saved. */
@@ -47,7 +47,7 @@
     {#if controlId === undefined}
       <span class="label">{label}</span>
     {:else}
-      <label class="label" for={controlId} id={`${controlId}-label`}>{label}</label>
+      <label class="label" for={controlId} id={`${controlId}-name`}>{label}</label>
     {/if}
     {#if description}<span class="description">{description}</span>{/if}
     {#if failed}

@@ -115,6 +115,7 @@
       </SettingRow>
       <SettingRow
         label="Single-key shortcuts"
+        controlId="single-key-shortcuts"
         description={SHORTCUTS_HELP}
         saved={keys.saved}
         failed={singleKeys.progress.status === 'failed'}

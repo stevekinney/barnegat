@@ -502,7 +502,9 @@ test.describe('the palette', () => {
     await expect(keys).toHaveAccessibleDescription(
       'C and / open “Capture or search” when you aren’t typing.',
     );
-    await keys.click();
+    // The words beside the switch are its label, so a press on them changes it too.
+    await page.getByText('Single-key shortcuts', { exact: true }).first().click();
+    await expect(keys).not.toBeChecked();
     await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
     await open(page, '/');
     await page.keyboard.press('c');
@@ -630,6 +632,22 @@ test.describe('a palette that can’t save', () => {
 });
 
 test.describe('Capture history', () => {
+  test('names the Inbox on a phone, also in wide text twice the size', async ({ page }) => {
+    await page.setViewportSize(WIDTHS.phone);
+    await signIn(page);
+    await open(page, '/history');
+    const trail = page.getByRole('navigation', { name: 'Breadcrumb' });
+    const inbox = trail.getByRole('link', { name: 'Inbox' });
+    const whole = () => inbox.evaluate((link) => link.scrollWidth <= link.clientWidth);
+    expect(await whole()).toBe(true);
+    await trail.locator('ol').evaluate((element) => {
+      element.style.letterSpacing = '2px';
+      element.style.fontSize = `${2 * Number.parseFloat(getComputedStyle(element).fontSize)}px`;
+    });
+    await expect(trail.locator('[aria-current="page"]')).toHaveCSS('font-size', /^(28|30)px$/);
+    expect(await whole()).toBe(true);
+  });
+
   test('says what became of each, the last one first (B59-001, 002, 005 to 010, 013, 014)', async ({
     page,
   }) => {

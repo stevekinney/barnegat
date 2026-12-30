@@ -520,9 +520,10 @@
       display: none;
     }
 
+    /* It leaves room for the name of the step before it, also in text twice the size. */
     .shell :global(.shell-trail .cinder-breadcrumbs__item:last-child) {
       flex-shrink: 0;
-      max-inline-size: 65%;
+      max-inline-size: 55%;
     }
 
     .search {

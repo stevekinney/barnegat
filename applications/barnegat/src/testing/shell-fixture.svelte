@@ -123,7 +123,7 @@
                   <div style:inline-size="160px">
                     <Input
                       id="second"
-                      aria-labelledby="second-label"
+                      aria-labelledby="second-name"
                       value="Typed"
                       aria-invalid={invalid}
                     />

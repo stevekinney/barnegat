@@ -295,7 +295,7 @@ test.describe('the top bar', () => {
     expect(Math.max(...boxes.map(({ height }) => height))).toBeLessThan(30);
     expect(boxes.at(-1)?.right).toBeLessThanOrEqual(bar.width);
     const trail = await box(page.getByRole('navigation', { name: 'Breadcrumb' }));
-    expect((boxes.at(-1)?.width ?? 0) / trail.width).toBeLessThanOrEqual(0.65);
+    expect((boxes.at(-1)?.width ?? 0) / trail.width).toBeLessThanOrEqual(0.55);
   });
 });
 
