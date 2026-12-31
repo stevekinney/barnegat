@@ -99,14 +99,13 @@
           appearance.retry();
         }}
       >
-        {#snippet control({ invalid, describedBy })}
+        {#snippet control()}
           <ThemeSwitch
             id="appearance"
             label="Appearance"
             value={theme.value}
             disabled={change !== undefined}
-            aria-invalid={invalid || undefined}
-            aria-describedby={change === undefined ? describedBy : SESSION_ALERT_ID}
+            aria-describedby={change === undefined ? undefined : SESSION_ALERT_ID}
             onValueChange={(value) => {
               appearance.pick(value);
             }}

@@ -609,6 +609,15 @@ test.describe('the capture sheet', () => {
       'Bold',
       'What has your attention?',
     ]);
+    // The buttons have the design's names, not the editor's (B03-019).
+    for (const name of ['Bold', 'Italic', 'Link', 'Bulleted list']) {
+      await expect(
+        sheet(page).getByRole('toolbar', { name: 'Formatting' }).getByRole('button', {
+          name,
+          exact: true,
+        }),
+      ).toBeVisible();
+    }
     // Escape closes the link panel first, and the sheet after it.
     await text(page).press('ControlOrMeta+a');
     await page.keyboard.press('ControlOrMeta+k');

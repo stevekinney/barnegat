@@ -7,7 +7,6 @@ import {
   afterFailing,
   afterSaving,
   afterSending,
-  asMarkdown,
   attemptAt,
   holdsWords,
   keepLongerDraft,
@@ -444,31 +443,5 @@ describe('a longer draft kept while its person is signed out', () => {
         takeKeptLongerDraft(() => ({ ...storage()(), getItem: () => stored }), 'ada'),
       ).toBeUndefined();
     }
-  });
-});
-
-describe('what the editor holds, as Markdown to save', () => {
-  test.each([
-    ['one line', 'Alpha\n', 'Alpha'],
-    ['two paragraphs', 'Alpha\n\nBeta\n', 'Alpha\n\nBeta'],
-    ['a blank line between', 'Alpha\n\n<br />\n\nBeta\n', 'Alpha\n\n\n\nBeta'],
-    ['blank lines at both ends', '<br />\n\nAlpha\n\n<br />\n\n<br />\n', 'Alpha'],
-    ['nothing but Return', '<br />\n', ''],
-    ['a list item with nothing in it', '- eggs\n- <br />\n', '- eggs'],
-    ['an empty item inside an empty item', '- - <br />\n', ''],
-    ['an empty task', '- a\n- [ ] <br />\n', '- a'],
-    ['only an empty item', '- <br />\n', ''],
-    ['a blank line in a quote', '> a\n>\n> <br />\n>\n> b\n', '> a\n>\n>\n>\n> b'],
-    ['a line break written out', 'Use \\<br /> here\n', 'Use \\<br /> here'],
-    ['a line of that markup, written out', '\\<br />\n', '\\<br />'],
-    ['code that holds one', '```\n<br />\n\nx\n```\n', '```\n<br />\n\nx\n```'],
-    [
-      'code, then a blank line',
-      '````\n```\n<br />\n````\n\n<br />\n\nx\n',
-      '````\n```\n<br />\n````\n\n\n\nx',
-    ],
-    ['words with no editor behind them', 'Alpha', 'Alpha'],
-  ])('%s', (_, held, saved) => {
-    expect(asMarkdown(held)).toBe(saved);
   });
 });

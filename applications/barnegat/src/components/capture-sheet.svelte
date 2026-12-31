@@ -24,11 +24,7 @@
   } from '@lostgradient/cinder';
   import { tick, untrack } from 'svelte';
 
-  import {
-    asMarkdown,
-    type CaptureWords,
-    type WordProblems,
-  } from '../browser/longer-capture-draft.ts';
+  import type { CaptureWords, WordProblems } from '../browser/longer-capture-draft.ts';
 
   let {
     open = $bindable(false),
@@ -109,7 +105,7 @@
     const held = new FormData(form);
     const [text, note] = [held.get('text'), held.get('note')];
     if (typeof text !== 'string' || typeof note !== 'string') return;
-    onWords({ text: asMarkdown(text), note: asMarkdown(note) });
+    onWords({ text, note });
   }
 
   /** Saves what is written now. The lines come from it too, not from what the last pause left. */
@@ -124,22 +120,13 @@
     open = false;
   }
 
-  // The editor would keep these keys to itself, so the sheet hears them first. Return means what
-  // it always does on a control, and Escape closes what is open over the editor by itself.
-  function handleKey(event: KeyboardEvent): void {
-    if (!open || event.isComposing || event.altKey || !(event.target instanceof Element)) return;
+  /** Saves on Shift or Command with Return. Return alone, and every other key, is the editor's. */
+  function takeKey(event: KeyboardEvent): boolean {
     const { key, shiftKey } = event;
     const command = event.metaKey || event.ctrlKey;
-    const act =
-      key === 'Escape'
-        ? close
-        : key === 'Enter' && shiftKey !== command
-          ? () => save(shiftKey ? 'another' : 'inbox')
-          : undefined;
-    if (act === undefined || event.target.closest('button, a, input, summary') !== null) return;
-    event.preventDefault();
-    event.stopPropagation();
-    if (!event.repeat) act();
+    if (key !== 'Enter' || shiftKey === command || event.altKey || event.isComposing) return false;
+    if (!event.repeat) save(shiftKey ? 'another' : 'inbox');
+    return true;
   }
 
   /** Whether the keyboard is anywhere but in the words, such as on the button that saved them. */
@@ -176,8 +163,6 @@
     return held === null || !held.matches('button, summary, input, [role="textbox"]');
   }
 </script>
-
-<svelte:window onkeydowncapture={handleKey} />
 
 <Modal
   bind:open={
@@ -258,6 +243,7 @@
           bind:formatting
           bind:noteOpen
           {takeFocus}
+          onKeyDown={takeKey}
           onChange={read}
           onLines={(next) => {
             lines = next;
@@ -307,6 +293,9 @@
   :global(.capture-sheet) {
     --cinder-overlay-blur: 0px;
     --sheet-inset: var(--cinder-space-6);
+    /* As large as a page's own title, and everything below it is regular or medium. The page behind
+       is still in sight, and one size or weight more would be one too many to tell apart. */
+    --cinder-modal-title-font-size: var(--cinder-text-3xl);
   }
 
   :global(.capture-sheet:not([data-cinder-sheet])) {
@@ -325,22 +314,15 @@
 
   :global(.capture-sheet[data-cinder-sheet]) {
     --sheet-inset: var(--cinder-space-4);
+    --cinder-modal-title-font-size: var(--cinder-text-2xl);
 
     max-block-size: calc(100dvh - 48px - var(--_cinder-keyboard-inset, 0px));
   }
 
-  /* As large as a page's own title, and everything below it is regular or medium. The page behind
-     is still in sight, and one size or weight more would be one too many to tell apart. */
-  :global(.capture-sheet .cinder-modal__title) {
-    font-size: var(--cinder-text-3xl);
-  }
-
-  :global(.capture-sheet[data-cinder-sheet] .cinder-modal__title) {
-    font-size: var(--cinder-text-2xl);
-  }
-
   .content {
-    --cinder-font-semibold: var(--cinder-font-medium);
+    --cinder-alert-heading-font-weight: var(--cinder-font-medium);
+    --cinder-callout-title-font-weight: var(--cinder-font-medium);
+    --cinder-collapsible-label-font-weight: var(--cinder-font-medium);
   }
 
   :global(.capture-sheet .cinder-modal__header) {

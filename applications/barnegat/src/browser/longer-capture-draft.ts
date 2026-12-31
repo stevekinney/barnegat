@@ -125,30 +125,6 @@ function joined(kept: LongerDraft, { text, sent }: HandedWords): LongerDraft {
   return { text, note, sent: tried };
 }
 
-/** What the editor writes for an empty paragraph or list item. It escapes a `<br />` somebody typed. */
-const EMPTY_LINE = /^((?:\s|>)*)((?:(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?)+)?<br \/>\s*$/;
-
-/**
- * The editor's Markdown as it is saved: a blank line is one, and not markup nobody typed, which
- * would be read as words and as a line to split off. An empty list item says nothing, so it goes.
- */
-export function asMarkdown(held: string): string {
-  const kept: string[] = [];
-  let fence: string | undefined;
-  for (const line of held.split('\n')) {
-    const mark = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
-    const empty = fence === undefined ? EMPTY_LINE.exec(line) : null;
-    if (empty !== null) {
-      if (empty[2] === undefined) kept.push((empty[1] ?? '').trimEnd());
-      continue;
-    }
-    if (fence === undefined) fence = mark;
-    else if (mark?.startsWith(fence) === true && line.trim() === mark) fence = undefined;
-    kept.push(line);
-  }
-  return kept.join('\n').replaceAll(/^\n+|\n+$/g, '');
-}
-
 /** What is wrong with each field, asked before anything is sent. */
 export interface WordProblems {
   readonly text?: string;

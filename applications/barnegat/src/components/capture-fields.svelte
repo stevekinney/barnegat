@@ -12,11 +12,7 @@
   import { untrack } from 'svelte';
 
   import { captureLinesOf } from '../browser/capture-markdown.ts';
-  import {
-    asMarkdown,
-    type CaptureWords,
-    type WordProblems,
-  } from '../browser/longer-capture-draft.ts';
+  import type { CaptureWords, WordProblems } from '../browser/longer-capture-draft.ts';
   import { whenShown } from './when-shown.ts';
 
   let {
@@ -26,6 +22,7 @@
     formatting = $bindable(),
     noteOpen = $bindable(),
     takeFocus,
+    onKeyDown,
     onChange,
     onLines,
   }: {
@@ -39,6 +36,8 @@
     noteOpen: boolean;
     /** Whether the main editor takes the keyboard once it can be typed in. */
     takeFocus: () => boolean;
+    /** Offered each key typed in an editor first. Returns true for a key the editor must leave. */
+    onKeyDown: (event: KeyboardEvent) => boolean;
     /** The words have settled after a change. */
     onChange: () => void;
     /** The lines the settled words would split into, or nothing when they are one capture. */
@@ -46,6 +45,11 @@
   } = $props();
 
   const TEXT_ID = 'longer-capture-text';
+  const toolbar = {
+    toolbarButtons: ['bold', 'italic', 'link', 'bullet-list'],
+    toolbarButtonLabels: { link: 'Link', 'bullet-list': 'Bulleted list' },
+    toolbarLabel: 'Formatting',
+  } as const;
   const start = untrack(() => words);
 
   // Reading Markdown takes time that grows with its length, so it waits for a pause in typing.
@@ -70,13 +74,13 @@
       value={start.text}
       label="What has your attention?"
       error={problems.text ?? ''}
-      toolbarButtons={['bold', 'italic', 'link', 'bullet-list']}
-      toolbarLabel="Formatting"
+      {...toolbar}
       bind:toolbarVisible={formatting.text}
       suppressRemoteImages
+      onBeforeKeyDown={onKeyDown}
       onValueChange={(text) => {
         onChange();
-        onLines(linesIn(asMarkdown(text)));
+        onLines(linesIn(text));
       }}
     />
   </div>
@@ -93,10 +97,10 @@
         label="Note"
         rows={2}
         error={problems.note ?? ''}
-        toolbarButtons={['bold', 'italic', 'link', 'bullet-list']}
-        toolbarLabel="Formatting"
+        {...toolbar}
         bind:toolbarVisible={formatting.note}
         suppressRemoteImages
+        onBeforeKeyDown={onKeyDown}
         onValueChange={onChange}
       />
     </div>

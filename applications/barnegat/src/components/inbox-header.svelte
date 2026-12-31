@@ -59,8 +59,8 @@
   /* The design's views are a step larger than Cinder's and in full-strength words. They keep
      Cinder's weight: a bold one beside a regular one is a style too many for the page (UI-024). */
   header :global(.inbox-view) {
-    --cinder-text-sm: var(--cinder-text-base);
-    --cinder-text-muted: var(--cinder-text-default);
+    --cinder-segmented-control-font-size: var(--cinder-text-base);
+    --cinder-segmented-control-option-color: var(--cinder-text-default);
   }
 
   p {

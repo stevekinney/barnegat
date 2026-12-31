@@ -4,38 +4,9 @@ import { SPLIT_MAXIMUM_CAPTURES } from '@barnegat/protocol';
 import { parse, type Content, type Root } from '@lostgradient/markdown/pipeline';
 import { renderMarkdown } from '@lostgradient/markdown/rendering';
 
-type MarkdownNode = Root | Content;
-
-const childrenOf = (node: MarkdownNode): readonly Content[] =>
-  'children' in node ? node.children : [];
-
-function* nodesIn(node: MarkdownNode): Generator<MarkdownNode> {
-  yield node;
-  for (const child of childrenOf(node)) yield* nodesIn(child);
-}
-
 function documentOf(markdown: string): Root | undefined {
   const parsed = parse(markdown);
   return parsed.success ? parsed.ast : undefined;
-}
-
-/**
- * `markdown` with its HTML turned into text. The renderer drops HTML with the words inside it, and
- * a capture that reads `<div>Buy milk</div>` has to show what the person wrote.
- */
-function withHtmlAsText(markdown: string): string {
-  const root = documentOf(markdown);
-  if (root === undefined) return markdown;
-  let shown = '';
-  let from = 0;
-  for (const node of nodesIn(root)) {
-    const start = node.position?.start.offset;
-    const end = node.position?.end.offset;
-    if (node.type !== 'html' || start === undefined || end === undefined) continue;
-    shown += markdown.slice(from, start) + markdown.slice(start, end).replaceAll('<', '\\<');
-    from = end;
-  }
-  return shown + markdown.slice(from);
 }
 
 /**
@@ -44,7 +15,7 @@ function withHtmlAsText(markdown: string): string {
  * would tell that site when a person read their own capture.
  */
 export function renderCaptureMarkdown(markdown: string): string {
-  return renderMarkdown(withHtmlAsText(markdown), { suppressRemoteImages: true }).html;
+  return renderMarkdown(markdown, { rawHtml: 'source', suppressRemoteImages: true }).html;
 }
 
 /** The source from the start of `first` to the end of `last`, as it would read on its own. */

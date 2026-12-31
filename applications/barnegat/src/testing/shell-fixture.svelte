@@ -117,17 +117,12 @@
               failed={words.has('failed')}
               onRetry={() => undefined}
             >
-              {#snippet control({ invalid, describedBy })}
+              {#snippet control()}
                 {#if title === 'First'}
-                  <ThemeSwitch
-                    id="first"
-                    label="Appearance"
-                    aria-invalid={invalid || undefined}
-                    aria-describedby={describedBy}
-                  />
+                  <ThemeSwitch id="first" label="Appearance" />
                 {:else}
                   <div style:inline-size="160px">
-                    <Input id="second" value="Typed" aria-invalid={invalid || undefined} />
+                    <Input id="second" value="Typed" />
                   </div>
                 {/if}
               {/snippet}
