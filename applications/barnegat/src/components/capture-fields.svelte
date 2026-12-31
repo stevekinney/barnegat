@@ -9,11 +9,10 @@
   // file only when it opens. What they hold goes to the form named by `form` as it is typed.
   import { Collapsible } from '@lostgradient/cinder';
   import { MarkdownField } from '@lostgradient/editor';
-  import { untrack } from 'svelte';
+  import { onMount, untrack } from 'svelte';
 
   import { captureLinesOf } from '../browser/capture-markdown.ts';
   import type { CaptureWords, WordProblems } from '../browser/longer-capture-draft.ts';
-  import { whenShown } from './when-shown.ts';
 
   let {
     words,
@@ -34,7 +33,7 @@
     /** Whether each editor shows its toolbar. */
     formatting: { text: boolean; note: boolean };
     noteOpen: boolean;
-    /** Whether the main editor takes the keyboard once it can be typed in. */
+    /** Whether the main editor may take the keyboard, asked as the fields open. */
     takeFocus: () => boolean;
     /** Offered each key typed in an editor first. Returns true for a key the editor must leave. */
     onKeyDown: (event: KeyboardEvent) => boolean;
@@ -55,35 +54,32 @@
   // Reading Markdown takes time that grows with its length, so it waits for a pause in typing.
   untrack(() => onLines(linesIn(start.text)));
 
-  /** Puts the cursor after what is written, so typing carries on from it. */
-  function writeAfter(surface: HTMLElement): void {
-    if (!takeFocus()) return;
-    surface.focus();
-    const selection = getSelection();
-    selection?.selectAllChildren(surface);
-    selection?.collapseToEnd();
-  }
+  let field: ReturnType<typeof MarkdownField>;
+
+  // The cursor goes after what is written, so typing carries on from it.
+  onMount(() => {
+    if (takeFocus()) field.focus('end');
+  });
 </script>
 
 <div class="fields">
-  <div {@attach whenShown('[role="textbox"]', writeAfter)}>
-    <MarkdownField
-      id={TEXT_ID}
-      name="text"
-      {form}
-      value={start.text}
-      label="What has your attention?"
-      error={problems.text ?? ''}
-      {...toolbar}
-      bind:toolbarVisible={formatting.text}
-      suppressRemoteImages
-      onBeforeKeyDown={onKeyDown}
-      onValueChange={(text) => {
-        onChange();
-        onLines(linesIn(text));
-      }}
-    />
-  </div>
+  <MarkdownField
+    bind:this={field}
+    id={TEXT_ID}
+    name="text"
+    {form}
+    value={start.text}
+    label="What has your attention?"
+    error={problems.text ?? ''}
+    {...toolbar}
+    bind:toolbarVisible={formatting.text}
+    suppressRemoteImages
+    onBeforeKeyDown={onKeyDown}
+    onValueChange={(text) => {
+      onChange();
+      onLines(linesIn(text));
+    }}
+  />
   <!-- The note stays in the page while it is folded away, so what is in it is kept and sent. It is
        hidden there, so nothing can reach a control nobody can see. -->
   <Collapsible bind:open={noteOpen} variant="flat" chevron="start" class="note">
@@ -109,6 +105,9 @@
 
 <style>
   .fields {
+    /* As heavy as the sheet's other labels, so the link panel adds no style of its own (UI-024). */
+    --cinder-markdown-editor-link-panel-title-font-weight: var(--cinder-font-medium);
+
     display: flex;
     flex-direction: column;
     gap: var(--cinder-space-4);
