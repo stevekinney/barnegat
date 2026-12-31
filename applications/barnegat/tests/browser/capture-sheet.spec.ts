@@ -488,7 +488,7 @@ test.describe('the capture sheet', () => {
     await expect(inboxTitles(page)).toHaveText(['Alpha Beta Gamma', 'Delta', 'Epsilon']);
     expect(saves.map(({ method }) => method)).toEqual(['inbox.capture', 'inbox.split']);
     expect(saves[0]?.params).toMatchObject({
-      text: 'Alpha\n\n\n\nBeta\n\nGamma',
+      text: 'Alpha\n\nBeta\n\nGamma',
       note: 'For the weekend',
     });
     expect(saves[1]?.params.captures?.map((one) => one.text)).toEqual(['Delta', 'Epsilon']);

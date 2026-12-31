@@ -771,7 +771,7 @@ const refuseSettings = (page: Page) =>
   );
 /** What is said once it happens, wherever the keyboard is. */
 const announced = (page: Page) =>
-  page.getByRole('main').getByRole('alert').filter({ hasText: NOT_SAVED });
+  page.getByRole('main').locator('[aria-live="polite"]').filter({ hasText: NOT_SAVED });
 
 test.describe('Settings that could not be saved', () => {
   // The browser itself logs a request that fails, here and for the missing page below.
@@ -831,9 +831,9 @@ test.describe('Settings that could not be saved', () => {
     await expect(announced(page)).toBeVisible();
     await expect(keys).toHaveAccessibleDescription(`${HELP} ${NOT_SAVED}`);
     expect([await read(HELP), await read(NOT_SAVED)]).toEqual([1, 1]);
-    // Both start on the switch's own label (UI-284).
-    const [label, help, failure] = await Promise.all(
-      ['Single-key shortcuts', HELP, NOT_SAVED].map((words) =>
+    // Both start on the switch's own label, the failure with its icon (UI-284).
+    const [label, help] = await Promise.all(
+      ['Single-key shortcuts', HELP].map((words) =>
         page
           .getByRole('main')
           .getByText(words)
@@ -845,7 +845,8 @@ test.describe('Settings that could not be saved', () => {
           }),
       ),
     );
-    expect([help, failure]).toEqual([label, label]);
+    const icon = await announced(page).locator('svg').boundingBox();
+    expect([help, icon?.x]).toEqual([label, label]);
     await expect(keys).not.toBeChecked();
   });
 });
