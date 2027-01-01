@@ -315,6 +315,18 @@ test.describe('the Inbox', () => {
     );
   });
 
+  test('starts its done tasks where the ones to do start', async ({ page }) => {
+    await withCaptures(page, [...LEFT, ...FIVE]);
+    for (const viewport of [WIDTHS.phone, WIDTHS.desktop]) {
+      await page.setViewportSize(viewport);
+      await page.getByRole('link', { name: 'To do', exact: true }).click();
+      const waiting = await box(titles(page).first());
+      await page.getByRole('link', { name: 'Done', exact: true }).click();
+      const done = await box(page.getByRole('img', { name: 'Completed' }).first());
+      expect(Math.abs(done.x - waiting.x)).toBeLessThanOrEqual(1);
+    }
+  });
+
   test('sets its header link and views in the design’s type (B02-004)', async ({ page }) => {
     await withCaptures(page, FIVE);
     const views = page.getByRole('navigation', { name: 'Show tasks' });
