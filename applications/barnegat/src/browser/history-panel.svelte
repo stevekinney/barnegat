@@ -20,7 +20,7 @@
   } from '@lostgradient/cinder';
   import { useToast } from '@lostgradient/cinder/toast-region';
   import { getNavigation } from '@lostgradient/velveteen/navigation';
-  import { onDestroy, untrack } from 'svelte';
+  import { onDestroy, tick, untrack } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
 
   import {
@@ -96,10 +96,13 @@
     void show({ show: address.show, search: typed }, address.search !== '');
   }
 
-  function showAll(): void {
+  async function showAll(): Promise<void> {
     typed = '';
     document.getElementById(SEARCH_ID)?.focus();
-    void show({ show: 'all', search: '' }, false);
+    await show({ show: 'all', search: '' }, false);
+    // The search goes when there turns out to be nothing at all, and the keyboard was in it.
+    await tick();
+    keepKeyboard();
   }
 
   // A page of the list that a link in the list opened takes the keyboard, since the link is gone.
@@ -110,15 +113,16 @@
     if (document.activeElement === document.body) document.getElementById(LIST_ID)?.focus();
   });
 
-  let listRead: OperationOutput<'history.list'> | undefined = $state.raw();
-  // Nothing has left the Inbox yet, so there is nothing to filter or search.
-  const nothingYet = $derived(
+  // With nothing out of the Inbox yet there is nothing to filter or search. The list says so of its
+  // own address, because one address's empty answer is no answer for the next.
+  let listSaysNothing: boolean | undefined = $state();
+  const serverSaysNothing = $derived(
     address.show === 'all' &&
-      address.search === '' &&
+      address.search.trim() === '' &&
       address.after === undefined &&
-      typed === '' &&
-      (listRead ?? history)?.items.length === 0,
+      history?.items.length === 0,
   );
+  const nothingYet = $derived(typed === '' && (listSaysNothing ?? serverSaysNothing));
 
   let listFailure: unknown = $state.raw();
   let failure: unknown = $state.raw();
@@ -137,9 +141,9 @@
       : {},
   );
 
-  function hearList(why: unknown, list: OperationOutput<'history.list'> | undefined): void {
+  function hearList(why: unknown, nothing: boolean | undefined): void {
     listFailure = why;
-    listRead = list;
+    listSaysNothing = nothing;
     // A list read after a change was refused shows the session is this person's again.
     if (why === undefined && sessionChangeIn(failure) !== undefined) failure = undefined;
   }
@@ -259,7 +263,7 @@
         isRestoring={(item) => restoring.has(item.id)}
         onRestore={(item) => void restore(item)}
         onRead={hearList}
-        onShowAll={showAll}
+        onShowAll={() => void showAll()}
         {keepKeyboard}
       />
     {/key}

@@ -39,8 +39,11 @@
     stopped: { disabled?: boolean; 'aria-describedby'?: string; title?: string };
     isRestoring: (item: Capture) => boolean;
     onRestore: (item: Capture) => void;
-    /** Tells the page each time the list is read, or fails to be. */
-    onRead: (failure: unknown, list: OperationOutput<'history.list'> | undefined) => void;
+    /**
+     * Tells the page each time the list is read, or fails to be, and whether nothing at all has left
+     * the Inbox. Only an address that asks for everything can say so.
+     */
+    onRead: (failure: unknown, nothingYet: boolean | undefined) => void;
     /** Clears the search and the filter. */
     onShowAll: () => void;
     keepKeyboard: () => void;
@@ -62,12 +65,13 @@
   );
   const next = $derived(list?.nextCursor ?? undefined);
   const narrowed = show !== 'all' || search.trim() !== '';
+  const everything = !narrowed && after === undefined;
 
   $effect(() => {
     const failure = read.initialError ?? read.refreshError ?? undefined;
     const current = read.data;
     untrack(() => {
-      onRead(failure, current);
+      onRead(failure, current && everything && current.items.length === 0);
     });
   });
   onMount(() => () => {

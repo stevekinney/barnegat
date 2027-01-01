@@ -841,8 +841,7 @@ test.describe('Capture history', () => {
   });
 
   test('sets the search in the page’s own size', async ({ page }) => {
-    await signIn(page);
-    await open(page, '/history');
+    await withCaptures(page, LEFT, '/history');
     for (const viewport of [WIDTHS.tablet, WIDTHS.desktop]) {
       await page.setViewportSize(viewport);
       await expect(search(page)).toHaveCSS('font-size', '14px');
@@ -948,6 +947,7 @@ test.describe('Capture history', () => {
     await page.getByRole('button', { name: 'Show all captures' }).click();
     await expect(page.getByRole('link', { name: 'Go to your Inbox' })).toBeVisible();
     await expect(search(page)).toHaveCount(0);
+    await expect(page.locator('#history-list')).toBeFocused();
   });
 
   test('goes through a long history a page at a time', async ({ page }) => {

@@ -281,8 +281,8 @@
     {:else}
       <div class="loading" role="status" tabindex="-1" data-cinder-initial-focus>
         <VisuallyHidden>Loading the editor</VisuallyHidden>
-        {#if !written}<Skeleton height="100%" />{/if}
         {@render held()}
+        <Skeleton height="100%" />
       </div>
     {/if}
   </div>
