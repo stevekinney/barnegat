@@ -47,10 +47,10 @@ function closed(id: string, closedAt: string, state: Capture['state'] = 'done'):
 describe('a capture’s times', () => {
   it.each([
     ['2026-11-09T17:12:00.000Z', losAngeles, 'Captured today, 9:12\u00a0am'],
-    ['2026-11-09T07:30:00.000Z', losAngeles, 'Captured Nov 8'],
+    ['2026-11-09T07:30:00.000Z', losAngeles, 'Captured Nov\u00a08'],
     ['2026-11-09T17:12:00.000Z', tokyo, 'Captured today, 2:12\u00a0am'],
-    ['2026-11-07T18:00:00.000Z', losAngeles, 'Captured Nov 7'],
-    ['2025-11-07T18:00:00.000Z', losAngeles, 'Captured Nov 7, 2025'],
+    ['2026-11-07T18:00:00.000Z', losAngeles, 'Captured Nov\u00a07'],
+    ['2025-11-07T18:00:00.000Z', losAngeles, 'Captured Nov\u00a07,\u00a02025'],
   ])('reads %s as %#', (time, clock, words) => {
     expect(capturedLabel(time, clock)).toBe(words);
   });
@@ -76,22 +76,22 @@ describe('a capture’s times', () => {
   it('gives a closed capture’s time only on the day itself', () => {
     expect(closedLabel('2026-11-09T17:12:00.000Z', losAngeles)).toBe('Today, 9:12\u00a0am');
     expect(closedLabel('2026-11-08T17:12:00.000Z', losAngeles)).toBe('Yesterday');
-    expect(closedLabel('2026-11-06T17:12:00.000Z', losAngeles)).toBe('Nov 6');
+    expect(closedLabel('2026-11-06T17:12:00.000Z', losAngeles)).toBe('Nov\u00a06');
   });
 
   it('says when a capture was skipped and last clarified', () => {
-    expect(skippedLabel('2026-11-08T17:12:00.000Z', losAngeles)).toBe('Skipped Nov 8');
+    expect(skippedLabel('2026-11-08T17:12:00.000Z', losAngeles)).toBe('Skipped Nov\u00a08');
     expect(lastClarifiedLabel('2026-11-09T00:10:00.000Z', losAngeles)).toBe(
-      'Last capture clarified Nov 8, 4:10\u00a0pm.',
+      'Last capture clarified Nov\u00a08, 4:10\u00a0pm.',
     );
   });
 });
 
 describe('what waits', () => {
   it.each([
-    [{ unprocessed: 9, drafts: 2 }, '9 unprocessed, 2 drafts in progress, oldest from Oct 28'],
-    [{ unprocessed: 3, drafts: 1 }, '3 unprocessed, 1 draft in progress, oldest from Oct 28'],
-    [{ unprocessed: 1, drafts: 0 }, '1 unprocessed, oldest from Oct 28'],
+    [{ unprocessed: 9, drafts: 2 }, '9 unprocessed, 2 drafts in progress, oldest from Oct\u00a028'],
+    [{ unprocessed: 3, drafts: 1 }, '3 unprocessed, 1 draft in progress, oldest from Oct\u00a028'],
+    [{ unprocessed: 1, drafts: 0 }, '1 unprocessed, oldest from Oct\u00a028'],
   ])('sums up %o', (count, words) => {
     const oldestCapturedAt = '2026-10-28T18:00:00.000Z';
     expect(waitingLabel({ ...count, oldestCapturedAt }, losAngeles)).toBe(words);
@@ -115,7 +115,7 @@ describe('done captures by day', () => {
     const days = byDayClosed(items, losAngeles);
     expect(days.map((day) => [day.label, day.items.map(({ id }) => id)])).toEqual([
       ['Yesterday', ['a', 'b']],
-      ['Nov 6', ['c']],
+      ['Nov\u00a06', ['c']],
     ]);
     expect(items.map((item) => finishedLabel(item, 'America/Los_Angeles'))).toEqual([
       'Checked off 4:10\u00a0pm',

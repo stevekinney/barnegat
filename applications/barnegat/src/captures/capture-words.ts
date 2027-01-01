@@ -44,11 +44,11 @@ function dayBefore(day: WholeDay): string {
   return date.toISOString().slice(0, 10);
 }
 
-/** `Nov 7`, with the year when it isn't this one. */
+/** `Nov 7`, with the year when it isn't this one. No line breaks inside it. */
 function dateLabel(day: WholeDay, today: WholeDay): string {
   const [year = '', month = '', date = ''] = day.split('-');
-  const label = `${MONTHS[Number(month) - 1] ?? month} ${String(Number(date))}`;
-  return year === today.slice(0, 4) ? label : `${label}, ${year}`;
+  const label = `${MONTHS[Number(month) - 1] ?? month}\u00a0${String(Number(date))}`;
+  return year === today.slice(0, 4) ? label : `${label},\u00a0${year}`;
 }
 
 /** `4:10 pm`, which no line breaks inside. */
