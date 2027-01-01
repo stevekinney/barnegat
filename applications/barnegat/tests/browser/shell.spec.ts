@@ -406,6 +406,9 @@ test.describe('a page left open while the session changes in another tab', () =>
     await signIn(page);
     const other = await context.newPage();
     await open(other, '/inbox');
+    await capture(other, 'Already here');
+    const hint = page.getByText('Check a task to mark it done.');
+    await expect(hint).toBeVisible();
     // Only the save is refused, so nothing but another save would say the session is back.
     await page.route('**/api/jsonrpc', (route) =>
       route.request().postData()?.includes('inbox.capture') === true
@@ -416,11 +419,14 @@ test.describe('a page left open while the session changes in another tab', () =>
     await field(page).press('Enter');
     await expect(pageAlert(page)).toContainText('Your session ended');
     await expect(field(page)).toBeDisabled();
+    // No box works now, so nothing says to check one.
+    await expect(hint).toHaveCount(0);
 
     await page.unroute('**/api/jsonrpc');
     await capture(other, 'From another tab');
     await expect(inboxTitles(page).filter({ hasText: 'From another tab' })).toBeVisible();
     await expect(pageAlert(page)).toHaveCount(0);
+    await expect(hint).toBeVisible();
     await expect(field(page)).toHaveValue('Half a thought');
     await send(page);
     await expect(inboxTitles(page).filter({ hasText: 'Half a thought' })).toBeVisible();

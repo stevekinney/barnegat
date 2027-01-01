@@ -554,9 +554,12 @@ test.describe('the palette', () => {
     // A placeholder goes once somebody types, so the label stays in sight and there is no other
     // (UI-041).
     await expect(query(page)).toHaveAttribute('placeholder', '');
-    for (const hint of ['add to Inbox', 'move to a result']) {
-      await expect(palette(page).getByText(hint)).toBeVisible();
-    }
+    // Return adds only once there is something to add, and the hint comes with it (UI-295).
+    await expect(palette(page).getByText('move to a result')).toBeVisible();
+    await expect(palette(page).getByText('add to Inbox')).toHaveCount(0);
+    await query(page).fill('Buy stamps');
+    await expect(palette(page).getByText('add to Inbox')).toBeVisible();
+    await query(page).fill('');
     const label = await palette(page).locator('label').boundingBox();
     expect(label?.height).toBeGreaterThan(10);
     await expect(query(page)).toHaveAttribute('aria-expanded', 'true');
@@ -932,6 +935,19 @@ test.describe('Capture history', () => {
       page.getByText('Nothing has been checked off, clarified or discarded yet.'),
     ).toBeVisible();
     await expect(records(page)).toHaveCount(0);
+    // There is nothing to filter or search yet, so the one thing to do is go back (UI-293).
+    await expect(page.getByRole('search', { name: 'Capture history' })).toHaveCount(0);
+    await page.getByRole('link', { name: 'Go to your Inbox' }).click();
+    await expect(heading(page)).toHaveText('Inbox');
+  });
+
+  test('keeps the filters and the search while either is in use', async ({ page }) => {
+    await withCaptures(page, FIVE, '/history?show=discarded');
+    await expect(filter(page, 'Discarded')).toBeChecked();
+    await expect(search(page)).toBeVisible();
+    await page.getByRole('button', { name: 'Show all captures' }).click();
+    await expect(page.getByRole('link', { name: 'Go to your Inbox' })).toBeVisible();
+    await expect(search(page)).toHaveCount(0);
   });
 
   test('goes through a long history a page at a time', async ({ page }) => {

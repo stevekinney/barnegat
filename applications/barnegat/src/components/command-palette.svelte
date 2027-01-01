@@ -73,9 +73,12 @@
     </li>
   {/snippet}
   {#snippet footer()}
-    <span>
-      <kbd aria-hidden="true">↵</kbd><VisuallyHidden>Return:</VisuallyHidden> add to Inbox
-    </span>
+    <!-- With nothing typed, Return writes a longer capture, and that row says so. -->
+    {#if shown !== ''}
+      <span>
+        <kbd aria-hidden="true">↵</kbd><VisuallyHidden>Return:</VisuallyHidden> add to Inbox
+      </span>
+    {/if}
     <span>
       <kbd aria-hidden="true">↑↓</kbd><VisuallyHidden>Up and Down:</VisuallyHidden> move to a result
     </span>

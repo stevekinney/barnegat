@@ -871,9 +871,28 @@ test.describe('a capture sheet that can’t save', () => {
     await page.keyboard.press('Shift+Enter');
     await expect(sheet(page).getByRole('alert')).toContainText('Couldn’t open the editor');
     await expect(button(page, 'Try again')).toBeFocused();
+    // The words stay in sight, and can still be saved.
+    await expect(sheet(page).getByRole('alert')).toContainText('What you wrote is kept.');
+    await expect(sheet(page).getByLabel('What has your attention?')).toHaveValue('Alpha');
+    await expect(add(page)).toBeEnabled();
     await page.unroute(/capture-fields/);
     await button(page, 'Try again').click();
     await expect(text(page)).toHaveText('Alpha');
     await expect(text(page)).toBeFocused();
+  });
+
+  test('offers no save while there are no words and no editor', async ({ page }) => {
+    await signIn(page);
+    await page.route(/capture-fields/, (route) => route.abort());
+    await page.keyboard.press('ControlOrMeta+k');
+    await expect(query(page)).toBeFocused();
+    await page.keyboard.press('Shift+Enter');
+    await expect(sheet(page).getByRole('alert')).toContainText('Couldn’t open the editor');
+    await expect(sheet(page).getByRole('alert')).not.toContainText('What you wrote');
+    await expect(add(page)).toBeDisabled();
+    await expect(button(page, /^Add and capture another/)).toBeDisabled();
+    await page.unroute(/capture-fields/);
+    await button(page, 'Try again').click();
+    await expect(add(page)).toBeEnabled();
   });
 });

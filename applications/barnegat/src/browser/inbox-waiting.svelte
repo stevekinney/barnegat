@@ -100,10 +100,13 @@
     <InboxClear lastClarifiedAt={count?.lastClarifiedAt ?? null} {clock} />
   {:else if items.length > 0}
     <InboxTasks {items} {clock} {isTicked} {stopped} onTick={tick} />
-    <p class="hint">
-      <span class="wide">Check a task to mark it done.</span>
-      <span class="narrow">Tap a task’s box to mark it done.</span>
-    </p>
+    <!-- No box works once the session has ended, so nothing says to use one. -->
+    {#if !ended}
+      <p class="hint">
+        <span class="wide">Check a task to mark it done.</span>
+        <span class="narrow">Tap a task’s box to mark it done.</span>
+      </p>
+    {/if}
   {:else if after !== undefined}
     <p>No more tasks here.</p>
   {:else if more === undefined}

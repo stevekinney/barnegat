@@ -5,7 +5,12 @@
   import { Button } from '@lostgradient/cinder';
   import { onMount, untrack } from 'svelte';
 
-  import { historyAddress, historyListInput, type HistoryAddress } from '../captures/addresses.ts';
+  import {
+    INBOX_PATH,
+    historyAddress,
+    historyListInput,
+    type HistoryAddress,
+  } from '../captures/addresses.ts';
   import CaptureRecords from '../components/capture-records.svelte';
   import LoadingRows from '../components/loading-rows.svelte';
   import PageSteps from '../components/page-steps.svelte';
@@ -35,7 +40,7 @@
     isRestoring: (item: Capture) => boolean;
     onRestore: (item: Capture) => void;
     /** Tells the page each time the list is read, or fails to be. */
-    onRead: (failure: unknown) => void;
+    onRead: (failure: unknown, list: OperationOutput<'history.list'> | undefined) => void;
     /** Clears the search and the filter. */
     onShowAll: () => void;
     keepKeyboard: () => void;
@@ -60,13 +65,13 @@
 
   $effect(() => {
     const failure = read.initialError ?? read.refreshError ?? undefined;
-    void read.data;
+    const current = read.data;
     untrack(() => {
-      onRead(failure);
+      onRead(failure, current);
     });
   });
   onMount(() => () => {
-    onRead(undefined);
+    onRead(undefined, undefined);
   });
 </script>
 
@@ -92,6 +97,7 @@
         <Button size="sm" variant="secondary" label="Show all captures" onclick={onShowAll} />
       {:else}
         <p>Nothing has been checked off, clarified or discarded yet.</p>
+        <Button size="sm" variant="secondary" href={INBOX_PATH} label="Go to your Inbox" />
       {/if}
     </div>
   {/if}

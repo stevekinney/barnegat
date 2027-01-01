@@ -20,6 +20,7 @@
     Kbd,
     Modal,
     Skeleton,
+    Textarea,
     VisuallyHidden,
   } from '@lostgradient/cinder';
   import { tick, untrack } from 'svelte';
@@ -70,6 +71,9 @@
 
   /** Closing keeps the words, but a stray press outside the sheet shouldn't take them away. */
   const written = $derived(!isBlankCapture(words.text) || !isBlankCapture(words.note));
+
+  /** With no editor there is no field to say that words are needed in. */
+  const nothingToSave = $derived(Fields === undefined && isBlankCapture(words.text));
 
   $effect(() => {
     if (!open) return;
@@ -164,6 +168,21 @@
   }
 </script>
 
+<!-- What is written, in sight while there is no editor to hold it. -->
+{#snippet held()}
+  {#if !isBlankCapture(words.text)}
+    <Textarea
+      id="longer-capture-held-text"
+      label="What has your attention?"
+      value={words.text}
+      readonly
+    />
+  {/if}
+  {#if !isBlankCapture(words.note)}
+    <Textarea id="longer-capture-held-note" label="Note" value={words.note} readonly />
+  {/if}
+{/snippet}
+
 <Modal
   bind:open={
     () => open,
@@ -253,15 +272,17 @@
       {/key}
     {:else if unloaded}
       <Alert variant="danger" heading="Couldn’t open the editor">
-        Check your connection, then try again.
+        {written ? 'What you wrote is kept. ' : ''}Check your connection, then try again.
         {#snippet actions()}
           <Button size="sm" variant="secondary" label="Try again" onclick={() => void load()} />
         {/snippet}
       </Alert>
+      {@render held()}
     {:else}
       <div class="loading" role="status" tabindex="-1" data-cinder-initial-focus>
         <VisuallyHidden>Loading the editor</VisuallyHidden>
-        <Skeleton height="100%" />
+        {#if !written}<Skeleton height="100%" />{/if}
+        {@render held()}
       </div>
     {/if}
   </div>
@@ -270,7 +291,7 @@
     <div class="actions">
       <Button
         variant="secondary"
-        disabled={saving}
+        disabled={saving || nothingToSave}
         aria-keyshortcuts="Shift+Enter"
         onclick={() => save('another')}
       >
@@ -283,6 +304,7 @@
         variant={offer ? 'secondary' : 'primary'}
         label={saving ? 'Saving…' : 'Add to Inbox'}
         loading={saving}
+        disabled={nothingToSave}
       />
     </div>
   {/snippet}
@@ -370,7 +392,14 @@
 
   /* As tall as the fields that take its place, so the sheet doesn't grow under the pointer. */
   .content > .loading {
-    block-size: 230px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--cinder-space-4);
+    min-block-size: 230px;
+  }
+
+  .loading > :global(.cinder-skeleton) {
+    flex: 1;
   }
 
   .actions {

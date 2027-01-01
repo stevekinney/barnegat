@@ -110,6 +110,16 @@
     if (document.activeElement === document.body) document.getElementById(LIST_ID)?.focus();
   });
 
+  let listRead: OperationOutput<'history.list'> | undefined = $state.raw();
+  // Nothing has left the Inbox yet, so there is nothing to filter or search.
+  const nothingYet = $derived(
+    address.show === 'all' &&
+      address.search === '' &&
+      address.after === undefined &&
+      typed === '' &&
+      (listRead ?? history)?.items.length === 0,
+  );
+
   let listFailure: unknown = $state.raw();
   let failure: unknown = $state.raw();
   const sessionChange = $derived(sessionChangeIn(failure) ?? sessionChangeIn(listFailure));
@@ -127,8 +137,9 @@
       : {},
   );
 
-  function hearList(why: unknown): void {
+  function hearList(why: unknown, list: OperationOutput<'history.list'> | undefined): void {
     listFailure = why;
+    listRead = list;
     // A list read after a change was refused shows the session is this person's again.
     if (why === undefined && sessionChangeIn(failure) !== undefined) failure = undefined;
   }
@@ -177,47 +188,49 @@
 {/if}
 
 <div class="records">
-  <!-- Without the page's script the form asks for the same address. -->
-  <form
-    method="get"
-    action={HISTORY_PATH}
-    role="search"
-    aria-label="Capture history"
-    onsubmit={(event) => {
-      event.preventDefault();
-      searchNow();
-    }}
-  >
-    <SegmentedControl
-      id="history-filter"
-      name="show"
-      label="Show"
-      labelVisible={false}
-      value={address.show}
-      onValueChange={(value) => {
-        const filter = HISTORY_FILTERS.find((candidate) => candidate === value);
-        if (filter !== undefined) void show({ show: filter, search: typed }, false);
+  {#if !nothingYet}
+    <!-- Without the page's script the form asks for the same address. -->
+    <form
+      method="get"
+      action={HISTORY_PATH}
+      role="search"
+      aria-label="Capture history"
+      onsubmit={(event) => {
+        event.preventDefault();
+        searchNow();
       }}
-      class="history-filter"
     >
-      {#each HISTORY_FILTERS as filter (filter)}
-        <Segment value={filter}>{LABELS[filter]}</Segment>
-      {/each}
-    </SegmentedControl>
-    <SearchField
-      id={SEARCH_ID}
-      name="search"
-      aria-label="Search captures"
-      placeholder="Search captures"
-      autocomplete="off"
-      size="lg"
-      maxlength={SEARCH_MAXIMUM_LENGTH}
-      bind:value={typed}
-      onValueChange={searchSoon}
-      onClear={searchNow}
-      class="history-search"
-    />
-  </form>
+      <SegmentedControl
+        id="history-filter"
+        name="show"
+        label="Show"
+        labelVisible={false}
+        value={address.show}
+        onValueChange={(value) => {
+          const filter = HISTORY_FILTERS.find((candidate) => candidate === value);
+          if (filter !== undefined) void show({ show: filter, search: typed }, false);
+        }}
+        class="history-filter"
+      >
+        {#each HISTORY_FILTERS as filter (filter)}
+          <Segment value={filter}>{LABELS[filter]}</Segment>
+        {/each}
+      </SegmentedControl>
+      <SearchField
+        id={SEARCH_ID}
+        name="search"
+        aria-label="Search captures"
+        placeholder="Search captures"
+        autocomplete="off"
+        size="lg"
+        maxlength={SEARCH_MAXIMUM_LENGTH}
+        bind:value={typed}
+        onValueChange={searchSoon}
+        onClear={searchNow}
+        class="history-search"
+      />
+    </form>
+  {/if}
 
   {#if unrestored && !blocked}
     {const item = $derived(unrestored)}
