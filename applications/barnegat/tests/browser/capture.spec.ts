@@ -107,7 +107,7 @@ test.describe('the Inbox', () => {
     }
     const rows = tasks(page).getByRole('listitem');
     await expect(rows.nth(0)).toContainText('Draft, at Details');
-    await expect(rows.nth(1)).toContainText(/Captured \w{3} \d+\s*Typed on phone/);
+    await expect(rows.nth(1)).toContainText(/Captured \w{3} \d+(, \d{4})?\s*Typed on phone/);
     await expect(rows.nth(2)).toContainText(/Typed on desktop\s*Skipped \w{3} \d+/);
     await expect(summary(page)).toContainText(
       /5 unprocessed, 2 drafts in progress, oldest from \w{3} \d+/,
@@ -299,8 +299,9 @@ test.describe('the Inbox', () => {
     await expect(page).toHaveURL(/\/inbox\?show=done$/);
     await expect(page.getByRole('heading', { level: 2 })).toHaveText([
       'Today',
-      /^\w{3} \d+$/,
-      /^\w{3} \d+$/,
+      // A day in an earlier year says which.
+      /^\w{3} \d+(, \d{4})?$/,
+      /^\w{3} \d+(, \d{4})?$/,
     ]);
     await expect(page.getByRole('list', { name: 'Completed tasks' }).first()).toHaveText(
       /First of five\s*Checked off \d+:\d\d\s[ap]m/,
